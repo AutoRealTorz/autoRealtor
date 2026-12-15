@@ -1,0 +1,104 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Container, PageIntro, Panel } from "@/components/ui";
+import { StatusPill } from "@/components/status-pill";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { ROLES, SHOWING_LABEL, homeForRole } from "@/lib/domain";
+import { formatCad } from "@/lib/format";
+import { formatHalifax } from "@/lib/time";
+
+export const metadata: Metadata = { title: "My file" };
+
+export default async function BuyerPage() {
+  const session = await getSession();
+  if (!session) redirect("/login?next=/buyer");
+  if (session.role !== ROLES.BUYER) redirect(homeForRole(session.role));
+
+  const [showings, journeys] = await Promise.all([
+    prisma.showing.findMany({
+      where: { buyerId: session.userId },
+      orderBy: { startsAt: "desc" },
+      include: { realtor: { include: { user: true } } },
+    }),
+    prisma.purchaseJourney.findMany({
+      where: { buyerId: session.userId },
+      orderBy: { createdAt: "desc" },
+      include: { tasks: true, showing: true },
+    }),
+  ]);
+
+  const now = new Date();
+
+  return (
+    <Container className="py-12">
+      <PageIntro
+        eyebrow="Buyer"
+        title={`Hello, ${session.name.split(" ")[0]}.`}
+        lede="Showings you have requested, and the purchase files that open once a realtor accepts."
+      />
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link className="rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-cream" href="/listings">
+          Book another showing
+        </Link>
+        <Link className="rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/listings/paste">
+          Paste an address
+        </Link>
+      </div>
+
+      <section className="mt-10">
+        <h2 className="font-serif text-3xl text-forest-950">Showings</h2>
+        <div className="mt-4 grid gap-4">
+          {showings.length === 0 ? <p className="text-sm text-muted">No showings yet.</p> : null}
+          {showings.map((showing) => (
+            <Panel key={showing.id} className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="font-semibold text-forest-950">{showing.addressLabel}</p>
+                <p className="mt-1 text-sm text-muted">{formatHalifax(showing.startsAt)}</p>
+                <p className="mt-1 text-sm text-forest-800">
+                  {showing.realtor ? `Matched with ${showing.realtor.user.name}` : "No realtor assigned"}
+                  {showing.startsAt < now ? " · earlier" : ""}
+                </p>
+              </div>
+              <div className="flex flex-col items-start gap-3 sm:items-end">
+                <StatusPill status={showing.status} label={SHOWING_LABEL[showing.status] ?? showing.status} />
+                <Link className="text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href={`/showings/${showing.id}`}>
+                  Open
+                </Link>
+              </div>
+            </Panel>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="font-serif text-3xl text-forest-950">Purchase files</h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          {journeys.length === 0 ? (
+            <p className="text-sm text-muted">A checklist appears after a realtor accepts a showing.</p>
+          ) : null}
+          {journeys.map((journey) => {
+            const done = journey.tasks.filter((task) => task.status === "DONE").length;
+            return (
+              <Panel key={journey.id}>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">{journey.neighbourhood}</p>
+                <h3 className="mt-2 font-serif text-2xl text-forest-950">{journey.addressLabel}</h3>
+                <p className="mt-2 text-sm text-muted">
+                  {journey.showing ? formatHalifax(journey.showing.startsAt) : "No showing time"} · {done} of{" "}
+                  {journey.tasks.length} steps done · estimate price {formatCad(journey.price)}
+                </p>
+                <Link
+                  className="mt-4 inline-flex text-sm font-semibold text-forest-800 underline-offset-4 hover:underline"
+                  href={`/buyer/journeys/${journey.id}`}
+                >
+                  Open checklist
+                </Link>
+              </Panel>
+            );
+          })}
+        </div>
+      </section>
+    </Container>
+  );
+}
