@@ -1,0 +1,134 @@
+import Link from "next/link";
+import { ListingCard } from "@/components/listing-card";
+import { Container, btnGold, btnLight } from "@/components/ui";
+import { prisma } from "@/lib/db";
+import { estimateCashback } from "@/lib/cashback";
+import { formatCad } from "@/lib/format";
+
+export default async function HomePage() {
+  let featured: Awaited<ReturnType<typeof prisma.listing.findMany>> = [];
+  let databaseReady = true;
+  try {
+    featured = await prisma.listing.findMany({ where: { featured: true }, orderBy: { price: "desc" } });
+  } catch {
+    databaseReady = false;
+  }
+
+  const example = estimateCashback(689_000);
+
+  return (
+    <>
+      <section className="bg-forest-950 text-cream">
+        <Container className="grid items-center gap-12 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-300">
+              Halifax · portfolio demo
+            </p>
+            <h1 className="mt-4 max-w-xl font-serif text-5xl leading-[1.05] tracking-tight text-gold-200 sm:text-6xl">
+              Book the showing. We find the realtor.
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream/85">
+              Pick a home and a time. autoRealtor offers the visit to a licensed realtor who covers that neighbourhood,
+              is free for the hour, and ranks highest. When they accept, the same file carries the buyer from offer to keys.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link className={btnGold} href="/listings">
+                Browse sample homes
+              </Link>
+              <Link className={btnLight} href="/cashback">
+                Estimate cashback
+              </Link>
+            </div>
+            <p className="mt-6 max-w-xl text-sm leading-relaxed text-gold-200/80">
+              Built for Milan Gonda, a realtor with Keller Williams Select Realty in Halifax, Nova Scotia. Listings in
+              this app are fictional.
+            </p>
+          </div>
+          <div className="rounded-3xl border border-gold-500/30 bg-forest-900 p-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-300">A Tuesday at 11:00</p>
+            <p className="mt-3 font-serif text-2xl text-cream">88 Fictional Harbourview</p>
+            <p className="text-sm text-gold-200">South End · sample only</p>
+            <ol className="mt-5 space-y-3 text-sm">
+              <li className="rounded-2xl bg-forest-950 px-4 py-3">
+                <span className="text-gold-300">1 · Offered</span>
+                <p className="mt-1 font-semibold text-cream">Milan Gonda · 4.9</p>
+                <p className="text-gold-200/80">Covers South End, free at 11:00, highest rating.</p>
+              </li>
+              <li className="rounded-2xl border border-gold-500/20 px-4 py-3 text-gold-200">
+                <span>2 · Next in line</span>
+                <p className="mt-1 font-semibold text-cream">Camille Boudreau · 4.7</p>
+                <p>Gets the visit if Milan declines.</p>
+              </li>
+            </ol>
+          </div>
+        </Container>
+      </section>
+
+      <section className="border-b border-forest-900/10">
+        <Container className="grid gap-6 py-12 md:grid-cols-3">
+          {[
+            ["1", "Request", "The buyer picks a sample home, or pastes an address, and a one-hour slot."],
+            ["2", "Match", "Area, then an open hour, then rating. The offer moves down the line if someone declines."],
+            ["3", "Close", "A checklist, advice notes, and tracked bookings for inspection, radon, lawyer, mortgage, and insurance."],
+          ].map(([step, title, body]) => (
+            <article key={step}>
+              <p className="font-serif text-4xl text-gold-500">{step}</p>
+              <h2 className="mt-2 font-serif text-2xl text-forest-950">{title}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
+            </article>
+          ))}
+        </Container>
+      </section>
+
+      <section>
+        <Container className="py-14">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-700">Sample board</p>
+              <h2 className="mt-2 font-serif text-4xl text-forest-950">Homes that are not for sale</h2>
+            </div>
+            <Link className="text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/listings">
+              See all ten
+            </Link>
+          </div>
+          {databaseReady ? (
+            <div className="mt-8 grid gap-5 md:grid-cols-3">
+              {featured.map((listing) => (
+                <ListingCard key={listing.id} listing={listing} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-6 max-w-xl text-sm leading-relaxed text-muted">
+              The sample database is not ready. From the project folder, run <code>bash scripts/setup.sh</code>.
+            </p>
+          )}
+        </Container>
+      </section>
+
+      <section className="bg-forest-900 text-cream">
+        <Container className="grid items-center gap-8 py-14 lg:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-300">Buyer cashback</p>
+            <h2 className="mt-2 font-serif text-4xl text-gold-200">Half the buy-side commission, as an estimate.</h2>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-cream/80">
+              On a {formatCad(example.price)} home at the default {example.buySideRatePercent}% rate, the buy-side
+              commission is {formatCad(example.commission)} and the estimated buyer share is {formatCad(example.cashback)}.
+              The rate is editable. The figure depends on the brokerage agreement and on regulator rules.
+            </p>
+            <Link className={`${btnGold} mt-6`} href="/cashback">
+              Open the calculator
+            </Link>
+          </div>
+          <div className="rounded-3xl border border-gold-500/30 p-6">
+            <p className="font-mono text-sm text-gold-200">price × 2.5% × 50%</p>
+            <p className="mt-4 font-serif text-5xl text-gold-200">{formatCad(example.cashback)}</p>
+            <p className="mt-3 text-sm text-cream/75">
+              Rebates must be disclosed and approved by the brokerage and must comply with the NSREC. This is not legal
+              advice.
+            </p>
+          </div>
+        </Container>
+      </section>
+    </>
+  );
+}

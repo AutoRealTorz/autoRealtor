@@ -1,0 +1,120 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+import { estimateCashback } from "@/lib/cashback";
+import { prisma } from "@/lib/db";
+import { ROLES, SERVICE_STATUS, TASK_STATUS, type ServiceStatus, type TaskStatus } from "@/lib/domain";
+import { serviceByKind } from "@/lib/services";
+
+async function ownedJourney(journeyId: string, userId: string) {
+  const journey = await prisma.purchaseJourney.findUnique({ where: { id: journeyId } });
+  if (!journey || journey.buyerId !== userId) return null;
+  return journey;
+}
+
+function back(journeyId: string, message: string) {
+  redirect(`/buyer/journeys/${journeyId}?error=${encodeURIComponent(message)}`);
+}
+
+export async function setTaskStatus(formData: FormData) {
+  const session = await getSession();
+  if (!session || session.role !== ROLES.BUYER) redirect("/login?next=/buyer");
+  const taskId = String(formData.get("taskId") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (status !== TASK_STATUS.TODO && status !== TASK_STATUS.IN_PROGRESS && status !== TASK_STATUS.DONE) {
+    redirect("/buyer");
+  }
+  const task = await prisma.journeyTask.findUnique({ where: { id: taskId }, include: { journey: true } });
+  if (!task || task.journey.buyerId !== session.userId) redirect("/buyer");
+  await prisma.journeyTask.update({ where: { id: taskId }, data: { status: status satisfies TaskStatus } });
+  revalidatePath(`/buyer/journeys/${task.journeyId}`);
+  revalidatePath("/buyer");
+}
+
+export async function requestService(formData: FormData) {
+  const session = await getSession();
+  if (!session || session.role !== ROLES.BUYER) redirect("/login?next=/buyer");
+  const journeyId = String(formData.get("journeyId") ?? "");
+  const kind = String(formData.get("kind") ?? "");
+  const service = serviceByKind(kind);
+  const journey = await ownedJourney(journeyId, session.userId);
+  if (!journey || !service) redirect("/buyer");
+  await prisma.serviceBooking.upsert({
+    where: { journeyId_kind: { journeyId, kind } },
+    create: {
+      journeyId,
+      kind,
+      providerName: service.providerName,
+      status: SERVICE_STATUS.REQUESTED,
+    },
+    update: {
+      providerName: service.providerName,
+      status: SERVICE_STATUS.REQUESTED,
+      scheduledFor: null,
+    },
+  });
+  revalidatePath(`/buyer/journeys/${journeyId}`);
+  revalidatePath("/admin");
+}
+
+export async function updateService(formData: FormData) {
+  const session = await getSession();
+  if (!session || session.role !== ROLES.BUYER) redirect("/login?next=/buyer");
+  const bookingId = String(formData.get("bookingId") ?? "");
+  const intent = String(formData.get("intent") ?? "");
+  const booking = await prisma.serviceBooking.findUnique({ where: { id: bookingId }, include: { journey: true } });
+  if (!booking || booking.journey.buyerId !== session.userId) redirect("/buyer");
+
+  if (intent === "schedule") {
+    const scheduledFor = String(formData.get("scheduledFor") ?? "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(scheduledFor)) {
+      back(booking.journeyId, "Choose a date before marking the service scheduled.");
+    }
+    await prisma.serviceBooking.update({
+      where: { id: bookingId },
+      data: { status: SERVICE_STATUS.SCHEDULED, scheduledFor },
+    });
+  } else if (intent === "complete") {
+    await prisma.serviceBooking.update({
+      where: { id: bookingId },
+      data: { status: SERVICE_STATUS.COMPLETED },
+    });
+  } else if (intent === "cancel") {
+    await prisma.serviceBooking.update({
+      where: { id: bookingId },
+      data: { status: SERVICE_STATUS.CANCELLED satisfies ServiceStatus },
+    });
+  } else {
+    back(booking.journeyId, "That service update was not recognized.");
+  }
+
+  revalidatePath(`/buyer/journeys/${booking.journeyId}`);
+  revalidatePath("/admin");
+}
+
+export async function saveEstimate(formData: FormData) {
+  const session = await getSession();
+  if (!session || session.role !== ROLES.BUYER) redirect("/login?next=/buyer");
+  const journeyId = String(formData.get("journeyId") ?? "");
+  const journey = await ownedJourney(journeyId, session.userId);
+  if (!journey) redirect("/buyer");
+  const price = Number(formData.get("price"));
+  const rate = Number(formData.get("rate"));
+  try {
+    estimateCashback(price, rate);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Check the price and the rate.";
+    back(journeyId, message);
+  }
+  await prisma.purchaseJourney.update({
+    where: { id: journeyId },
+    data: {
+      price: Math.round(price),
+      commissionRatePercent: rate,
+    },
+  });
+  revalidatePath(`/buyer/journeys/${journeyId}`);
+  redirect(`/buyer/journeys/${journeyId}?saved=1#estimate`);
+}

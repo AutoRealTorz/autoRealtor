@@ -1,0 +1,171 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String
+  createdAt    DateTime @default(now())
+
+  realtorProfile RealtorProfile?
+  showings       Showing[]
+  journeys       PurchaseJourney[]
+}
+
+model RealtorProfile {
+  id            String  @id @default(cuid())
+  userId        String  @unique
+  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  licenceNumber String
+  brokerage     String
+  bio           String
+  rating        Float
+  reviewCount   Int
+  active        Boolean @default(true)
+
+  areas    ServiceArea[]
+  windows  AvailabilityWindow[]
+  showings Showing[]
+  attempts MatchAttempt[]
+  journeys PurchaseJourney[]
+}
+
+model ServiceArea {
+  id            String         @id @default(cuid())
+  realtorId     String
+  realtor       RealtorProfile @relation(fields: [realtorId], references: [id], onDelete: Cascade)
+  neighbourhood String
+
+  @@unique([realtorId, neighbourhood])
+}
+
+model AvailabilityWindow {
+  id           String         @id @default(cuid())
+  realtorId    String
+  realtor      RealtorProfile @relation(fields: [realtorId], references: [id], onDelete: Cascade)
+  dayOfWeek    Int
+  startMinutes Int
+  endMinutes   Int
+
+  @@unique([realtorId, dayOfWeek])
+}
+
+model Listing {
+  id            String  @id @default(cuid())
+  slug          String  @unique
+  address       String
+  neighbourhood String
+  city          String
+  province      String  @default("NS")
+  postalCode    String
+  price         Int
+  beds          Float
+  baths         Float
+  sqft          Int
+  propertyType  String
+  yearBuilt     Int
+  description   String
+  fakeMlsNumber String  @unique
+  featured      Boolean @default(false)
+
+  showings Showing[]
+  journeys PurchaseJourney[]
+}
+
+model Showing {
+  id              String          @id @default(cuid())
+  buyerId         String
+  buyer           User            @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  realtorId       String?
+  realtor         RealtorProfile? @relation(fields: [realtorId], references: [id])
+  listingId       String?
+  listing         Listing?        @relation(fields: [listingId], references: [id])
+  addressLabel    String
+  neighbourhood   String
+  city            String
+  price           Int
+  pastedNotes     String?
+  startsAt        DateTime
+  durationMinutes Int             @default(60)
+  status          String
+  matchNote       String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  attempts MatchAttempt[]
+  journey  PurchaseJourney?
+
+  @@index([buyerId])
+  @@index([realtorId])
+  @@index([status])
+}
+
+model MatchAttempt {
+  id        String         @id @default(cuid())
+  showingId String
+  showing   Showing        @relation(fields: [showingId], references: [id], onDelete: Cascade)
+  realtorId String
+  realtor   RealtorProfile @relation(fields: [realtorId], references: [id])
+  rank      Int
+  outcome   String
+  note      String?
+  createdAt DateTime       @default(now())
+
+  @@index([showingId])
+}
+
+model PurchaseJourney {
+  id                    String          @id @default(cuid())
+  buyerId               String
+  buyer                 User            @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  realtorId             String?
+  realtor               RealtorProfile? @relation(fields: [realtorId], references: [id])
+  showingId             String?         @unique
+  showing               Showing?        @relation(fields: [showingId], references: [id])
+  listingId             String?
+  listing               Listing?        @relation(fields: [listingId], references: [id])
+  addressLabel          String
+  neighbourhood         String
+  price                 Int
+  commissionRatePercent Float           @default(2.5)
+  createdAt             DateTime        @default(now())
+
+  tasks    JourneyTask[]
+  services ServiceBooking[]
+}
+
+model JourneyTask {
+  id        String          @id @default(cuid())
+  journeyId String
+  journey   PurchaseJourney @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  phase     String
+  title     String
+  detail    String
+  advice    String
+  sortOrder Int
+  status    String          @default("TODO")
+
+  @@index([journeyId])
+}
+
+model ServiceBooking {
+  id           String          @id @default(cuid())
+  journeyId    String
+  journey      PurchaseJourney @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  kind         String
+  providerName String
+  status       String
+  scheduledFor String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@unique([journeyId, kind])
+}

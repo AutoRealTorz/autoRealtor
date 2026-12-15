@@ -1,0 +1,53 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { register } from "@/app/actions/auth";
+import { Flash } from "@/components/flash";
+import { Container, Field, PageIntro, Panel, btnPrimary, inputClass } from "@/components/ui";
+import { getSession } from "@/lib/auth";
+import { homeForRole, queryValue } from "@/lib/domain";
+
+export const metadata: Metadata = { title: "Create a buyer account" };
+
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const session = await getSession();
+  if (session) redirect(homeForRole(session.role));
+  const error = queryValue((await searchParams).error);
+
+  return (
+    <Container className="py-12">
+      <PageIntro
+        eyebrow="Buyers"
+        title="Create a buyer account."
+        lede="Registration is for buyers. The realtor and admin accounts are seeded so the dispatch demo has known people in it."
+      />
+      <Panel className="mt-8 max-w-lg">
+        <Flash message={error} />
+        <form action={register} className="mt-4 space-y-4">
+          <Field label="Name">
+            <input className={inputClass} name="name" required autoComplete="name" />
+          </Field>
+          <Field label="Email">
+            <input className={inputClass} type="email" name="email" required autoComplete="email" />
+          </Field>
+          <Field label="Password" hint="At least 8 characters.">
+            <input className={inputClass} type="password" name="password" required minLength={8} autoComplete="new-password" />
+          </Field>
+          <button className={btnPrimary} type="submit">
+            Create account
+          </button>
+        </form>
+        <p className="mt-4 text-sm text-muted">
+          Already have an account?{" "}
+          <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href="/login">
+            Sign in
+          </Link>
+        </p>
+      </Panel>
+    </Container>
+  );
+}

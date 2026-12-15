@@ -1,0 +1,71 @@
+import Link from "next/link";
+
+export function Logo() {
+  return (
+    <Link href="/" className="flex items-center gap-2.5 text-cream">
+      <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden>
+        <rect width="32" height="32" rx="8" fill="#C6A664" />
+        <path d="M7 15.2 16 8l9 7.2V25H7Z" fill="#1B4332" />
+        <path d="M13.5 25v-5.2h5V25" fill="#E8D5A3" />
+      </svg>
+      <span className="font-serif text-xl tracking-tight">autoRealtor</span>
+    </Link>
+  );
+}
+
+export function HomeMark({ type }: { type: string }) {
+  const condo = type === "Condo";
+  const row = type === "Row house" || type === "Townhouse";
+  const semi = type === "Semi-detached";
+  return (
+    <svg viewBox="0 0 640 360" className="block h-auto w-full" aria-hidden>
+      <rect width="640" height="360" fill="#143528" />
+      <circle cx="528" cy="72" r="34" fill="#C6A664" />
+      <path d="M0 268h640" stroke="#E8D5A3" strokeOpacity="0.28" />
+      {condo ? (
+        <g>
+          <rect x="220" y="64" width="200" height="214" fill="#1B4332" stroke="#E8D5A3" strokeWidth="3" />
+          {Array.from({ length: 12 }).map((_, index) => (
+            <rect
+              key={index}
+              x={240 + (index % 3) * 54}
+              y={84 + Math.floor(index / 3) * 46}
+              width="28"
+              height="22"
+              fill="#E8D5A3"
+            />
+          ))}
+        </g>
+      ) : null}
+      {row ? (
+        <g>
+          {[0, 1, 2].map((index) => (
+            <path
+              key={index}
+              d={`M${80 + index * 180} 270 L${155 + index * 180} 120 L${230 + index * 180} 270 Z`}
+              fill={index === 1 ? "#1B4332" : "#0E2419"}
+              stroke="#E8D5A3"
+              strokeWidth="3"
+            />
+          ))}
+        </g>
+      ) : null}
+      {semi ? (
+        <g>
+          <path d="M90 270 L230 110 L370 270 Z" fill="#1B4332" stroke="#E8D5A3" strokeWidth="3" />
+          <path d="M300 270 L450 130 L580 270 Z" fill="#0E2419" stroke="#E8D5A3" strokeWidth="3" />
+        </g>
+      ) : null}
+      {!condo && !row && !semi ? (
+        <g>
+          <path d="M100 270 L320 86 L540 270 V320 H100 Z" fill="#1B4332" stroke="#E8D5A3" strokeWidth="3" />
+          <rect x="430" y="78" width="26" height="64" fill="#C6A664" />
+          <rect x="286" y="214" width="68" height="106" fill="#E8D5A3" />
+        </g>
+      ) : null}
+      <text x="28" y="332" fill="#E8D5A3" fontSize="22" fontFamily="ui-sans-serif, system-ui" letterSpacing="4">
+        SAMPLE
+      </text>
+    </svg>
+  );
+}
