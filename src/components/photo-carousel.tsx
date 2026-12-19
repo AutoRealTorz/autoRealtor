@@ -78,7 +78,7 @@ export function PhotoCarousel({
       </div>
       {slides.length > 1 ? (
         <>
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
+          <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center gap-1.5">
             {slides.map((photo, photoIndex) => (
               <span
                 key={photo.id}

@@ -200,7 +200,7 @@ export function SearchExperience() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-7.25rem-var(--bottom-nav)-env(safe-area-inset-bottom))] flex-col overflow-hidden lg:h-[calc(100dvh-8.5rem)]">
+    <div className="mb-[calc(-1*(var(--bottom-nav)+env(safe-area-inset-bottom)))] flex h-[calc(100dvh-7.6rem-var(--bottom-nav)-env(safe-area-inset-bottom)-env(safe-area-inset-top))] flex-col overflow-hidden lg:mb-0 lg:h-[calc(100dvh-8.5rem)]">
       <div className="sticky top-0 z-20 border-b border-forest-900/10 bg-paper px-3 py-2 lg:px-4 lg:py-3">
         <DesktopSearchFilters values={filters} onChange={patchFilters} signedIn={signedIn} />
         <div className="lg:hidden">
@@ -280,7 +280,7 @@ export function SearchExperience() {
             layoutKey={mobilePane}
           />
         </div>
-        <div className={`min-h-0 overflow-y-auto bg-cream px-4 py-4 ${mobilePane === "map" ? "max-lg:hidden" : ""}`}>
+        <div className={`min-h-0 overflow-y-auto bg-cream px-4 py-4 pb-24 ${mobilePane === "map" ? "max-lg:hidden" : ""}`}>
           <p className="text-sm text-forest-800">
             {total} sample {total === 1 ? "home" : "homes"}
             {truncated ? " · more results on the next page" : ""}
@@ -322,7 +322,7 @@ export function SearchExperience() {
           ) : null}
           <p className="mt-6 text-xs leading-relaxed text-muted">{IDX_DISCLAIMER}</p>
         </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center lg:hidden">
+        <div className={`pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center lg:hidden ${previewId ? "hidden" : ""}`}>
           <div className="pointer-events-auto inline-flex rounded-full bg-forest-950 p-1 shadow-lg">
             <button
               type="button"
@@ -371,7 +371,7 @@ export function SearchExperience() {
         <SearchFilterFields values={filters} onChange={patchFilters} signedIn={signedIn} />
       </BottomSheet>
       {previewId ? (
-        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav)+env(safe-area-inset-bottom)+3.5rem)] z-30 px-3 lg:hidden">
+        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav)+env(safe-area-inset-bottom)+0.75rem)] z-40 px-3 lg:hidden">
           <div className="relative mx-auto max-w-md">
             <button
               type="button"

@@ -2,7 +2,7 @@ import { ListingGridSkeleton, MapSkeleton } from "@/components/skeletons";
 
 export default function ListingsLoading() {
   return (
-    <div className="flex h-[calc(100dvh-11rem)] flex-col overflow-hidden">
+    <div className="flex h-[calc(100dvh-12rem)] flex-col overflow-hidden">
       <div className="border-b border-forest-900/10 bg-paper px-4 py-3">
         <div className="h-11 animate-pulse rounded-xl bg-forest-900/10" />
       </div>

@@ -84,11 +84,11 @@ export function SearchFilterFields({
         </select>
       </label>
       <label className="flex min-h-11 items-center gap-2 text-sm text-forest-900">
-        <input type="checkbox" checked={values.favoritesOnly} onChange={(event) => onChange({ favoritesOnly: event.target.checked })} />
+        <input className="h-5 w-5" type="checkbox" checked={values.favoritesOnly} onChange={(event) => onChange({ favoritesOnly: event.target.checked })} />
         Saved homes only
       </label>
       <label className="flex min-h-11 items-center gap-2 text-sm text-forest-900">
-        <input type="checkbox" checked={values.followMap} onChange={(event) => onChange({ followMap: event.target.checked })} />
+        <input className="h-5 w-5" type="checkbox" checked={values.followMap} onChange={(event) => onChange({ followMap: event.target.checked })} />
         Search this map area
       </label>
       <SaveSearchForm

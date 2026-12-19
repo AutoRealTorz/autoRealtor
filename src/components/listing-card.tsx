@@ -70,8 +70,9 @@ export function ListingCard({
         </p>
         <p className="mt-2 text-sm text-forest-800">{listing.daysOnMarket} days on market</p>
         <p className="mt-3 text-sm font-medium text-forest-800">
-          Est. cashback {formatCad(cashback)}{" "}
-          <Link className="underline-offset-2 hover:underline" href="/cashback/terms">
+          Est. cashback {formatCad(cashback)}
+          {" · "}
+          <Link className="inline-flex min-h-11 items-center underline-offset-2 hover:underline" href="/cashback/terms">
             terms
           </Link>
         </p>

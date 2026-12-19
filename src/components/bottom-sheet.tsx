@@ -36,7 +36,7 @@ export function BottomSheet({
   const titleId = labelledBy ?? "bottom-sheet-title";
 
   return (
-    <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <button className="absolute inset-0 bg-forest-950/50" type="button" aria-label="Close" onClick={onClose} />
       <div
         className="absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col rounded-t-3xl bg-paper shadow-[0_-20px_50px_-28px_rgba(7,21,16,0.8)]"

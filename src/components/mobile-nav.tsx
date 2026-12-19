@@ -53,7 +53,7 @@ export function MobileNav({ variant = "bar" }: { variant?: "header" | "bar" }) {
           {open ? "Close" : "Menu"}
         </button>
         {open ? (
-          <div className="fixed inset-0 z-50" id="mobile-drawer">
+          <div className="fixed inset-0 z-[80]" id="mobile-drawer">
             <button className="absolute inset-0 bg-forest-950/50" type="button" aria-label="Close menu" onClick={() => setOpenPath(null)} />
             <nav
               className="absolute inset-y-0 right-0 flex w-[min(20rem,88vw)] flex-col overflow-y-auto overscroll-contain bg-forest-950 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(5.5rem+env(safe-area-inset-top))] text-gold-200"
