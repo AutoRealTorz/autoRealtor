@@ -7,9 +7,10 @@ import { Flash } from "@/components/flash";
 import { StatusPill } from "@/components/status-pill";
 import { Container, PageIntro, Panel, btnGhost, btnPrimary, inputClass } from "@/components/ui";
 import { getSession } from "@/lib/auth";
-import { processExpiredOffers } from "@/lib/dispatch";
 import { prisma } from "@/lib/db";
 import { ROLES, SERVICE_LABEL, SHOWING_LABEL, SHOWING_STATUS, homeForRole, queryValue } from "@/lib/domain";
+import { parsePageParams } from "@/lib/pagination";
+import { PaginationLinks } from "@/components/pagination-links";
 import { getOfferTimeoutMinutes } from "@/lib/settings";
 import { formatHalifax } from "@/lib/time";
 
@@ -24,23 +25,35 @@ export default async function AdminPage({
   if (!session) redirect("/login?next=/admin");
   if (session.role !== ROLES.ADMIN) redirect(homeForRole(session.role));
   const query = await searchParams;
-  await processExpiredOffers();
+  const showingPage = parsePageParams(query);
+  const servicePage = parsePageParams({ page: query.servicePage, pageSize: query.pageSize });
   const timeoutMinutes = await getOfferTimeoutMinutes();
 
-  const [showings, services, realtors] = await Promise.all([
+  const [showings, showingTotal, services, serviceTotal, fallback, fallbackTotal, realtors, openShowings] = await Promise.all([
     prisma.showing.findMany({
       orderBy: { startsAt: "desc" },
       include: { buyer: true, realtor: { include: { user: true } } },
+      skip: showingPage.skip,
+      take: showingPage.take,
     }),
+    prisma.showing.count(),
     prisma.serviceBooking.findMany({
       orderBy: { updatedAt: "desc" },
       include: { journey: { include: { buyer: true } } },
+      skip: servicePage.skip,
+      take: servicePage.take,
     }),
-    prisma.realtorProfile.findMany({ include: { user: true }, orderBy: { rating: "desc" } }),
+    prisma.serviceBooking.count(),
+    prisma.showing.findMany({
+      where: { status: SHOWING_STATUS.FALLBACK },
+      include: { buyer: true },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    }),
+    prisma.showing.count({ where: { status: SHOWING_STATUS.FALLBACK } }),
+    prisma.realtorProfile.findMany({ include: { user: true }, orderBy: { rating: "desc" }, take: 50 }),
+    prisma.showing.count({ where: { status: { in: ["MATCHED", "CLAIMED", "ACCEPTED"] } } }),
   ]);
-
-  const fallback = showings.filter((showing) => showing.status === SHOWING_STATUS.FALLBACK);
-  const openShowings = showings.filter((showing) => showing.status === "MATCHED" || showing.status === "CLAIMED" || showing.status === "ACCEPTED").length;
 
   return (
     <Container className="py-12">
@@ -72,7 +85,10 @@ export default async function AdminPage({
         </Panel>
         <Panel>
           <h2 className="font-serif text-2xl text-forest-950">Broker fallback queue</h2>
-          {fallback.length === 0 ? <p className="mt-2 text-sm text-muted">No showings are waiting on the broker.</p> : null}
+          {fallbackTotal === 0 ? <p className="mt-2 text-sm text-muted">No showings are waiting on the broker.</p> : null}
+          {fallbackTotal > fallback.length ? (
+            <p className="mt-2 text-sm text-muted">Showing the first {fallback.length} of {fallbackTotal} fallback requests.</p>
+          ) : null}
           <ul className="mt-3 space-y-3">
             {fallback.map((showing) => (
               <li key={showing.id} className="rounded-2xl border border-forest-900/10 px-3 py-3">
@@ -98,9 +114,9 @@ export default async function AdminPage({
       </div>
       <dl className="mt-8 grid gap-4 sm:grid-cols-3">
         {[
-          ["Showings", String(showings.length)],
+          ["Showings", String(showingTotal)],
           ["Open visits", String(openShowings)],
-          ["Service bookings", String(services.length)],
+          ["Service bookings", String(serviceTotal)],
         ].map(([label, value]) => (
           <div key={label} className="rounded-3xl border border-forest-900/10 bg-white px-5 py-4">
             <dt className="text-xs uppercase tracking-wider text-muted">{label}</dt>
@@ -141,6 +157,7 @@ export default async function AdminPage({
             </tbody>
           </table>
         </div>
+        <PaginationLinks page={showingPage.page} pageSize={showingPage.pageSize} total={showingTotal} path="/admin" />
       </section>
 
       <section className="mt-10">
@@ -180,6 +197,14 @@ export default async function AdminPage({
             </tbody>
           </table>
         </div>
+        <PaginationLinks
+          page={servicePage.page}
+          pageSize={servicePage.pageSize}
+          total={serviceTotal}
+          path="/admin"
+          extraParams={{ page: String(showingPage.page) }}
+          pageKey="servicePage"
+        />
       </section>
     </Container>
   );

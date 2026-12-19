@@ -54,6 +54,8 @@ model RealtorProfile {
   journeys     PurchaseJourney[]
   transactions TransactionFile[]
   slotLocks    RealtorSlotLock[]
+
+  @@index([active])
 }
 
 model ServiceArea {
@@ -63,6 +65,7 @@ model ServiceArea {
   neighbourhood String
 
   @@unique([realtorId, neighbourhood])
+  @@index([neighbourhood])
 }
 
 model AvailabilityWindow {
@@ -127,6 +130,15 @@ model Listing {
   @@index([city])
   @@index([neighbourhood])
   @@index([price])
+  @@index([status, price])
+  @@index([status, city])
+  @@index([status, neighbourhood])
+  @@index([status, propertyType])
+  @@index([status, listedAt])
+  @@index([lat, lng])
+  @@index([featured, status])
+  @@index([beds])
+  @@index([baths])
 }
 
 model Favorite {
@@ -175,6 +187,13 @@ model Showing {
   @@index([realtorId])
   @@index([status])
   @@index([offerExpiresAt])
+  @@index([startsAt])
+  @@index([status, startsAt])
+  @@index([status, offerExpiresAt])
+  @@index([realtorId, status, startsAt])
+  @@index([listingId])
+  @@index([neighbourhood, status])
+  @@index([buyerId, startsAt])
 }
 
 model RealtorSlotLock {
@@ -204,6 +223,7 @@ model MatchAttempt {
   createdAt  DateTime       @default(now())
 
   @@index([showingId])
+  @@index([realtorId, outcome])
 }
 
 model PurchaseJourney {
@@ -227,6 +247,9 @@ model PurchaseJourney {
   tasks       JourneyTask[]
   services    ServiceBooking[]
   transaction TransactionFile?
+
+  @@index([buyerId, createdAt])
+  @@index([realtorId, createdAt])
 }
 
 model JourneyTask {
@@ -255,6 +278,7 @@ model ServiceBooking {
   updatedAt    DateTime        @updatedAt
 
   @@unique([journeyId, kind])
+  @@index([updatedAt])
 }
 
 model Message {
@@ -309,6 +333,7 @@ model SavedSearch {
   hits            AlertHit[]
 
   @@index([userId])
+  @@index([active, alertFrequency, lastRunAt])
 }
 
 model AlertHit {
@@ -326,6 +351,7 @@ model AlertHit {
 
   @@unique([savedSearchId, dedupeKey])
   @@index([savedSearchId, createdAt])
+  @@index([listingId])
 }
 
 model TransactionFile {
@@ -368,6 +394,7 @@ model TransactionFile {
   @@index([buyerId])
   @@index([realtorId])
   @@index([status])
+  @@index([status, updatedAt])
 }
 
 model OfferCondition {
@@ -471,9 +498,28 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([eventType])
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
 }
 
 model AppSetting {
   key   String @id
   value String
+}
+
+model OutboxJob {
+  id          String    @id @default(cuid())
+  kind        String
+  payloadJson String
+  status      String    @default("PENDING")
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(8)
+  availableAt DateTime  @default(now())
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  processedAt DateTime?
+
+  @@index([status, availableAt])
+  @@index([kind, status])
 }

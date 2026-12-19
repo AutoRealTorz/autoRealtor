@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { claimUnmatched } from "@/app/actions/showings";
 import { markCashbackPaid, updateJourneyMilestone } from "@/app/actions/journey";
 import { openTransactionFile } from "@/app/actions/transactions";
-import { processExpiredOffers } from "@/lib/dispatch";
 import { Flash } from "@/components/flash";
 import { StatusPill } from "@/components/status-pill";
 import { Container, PageIntro, Panel, btnGhost, btnPrimary } from "@/components/ui";
@@ -13,6 +12,8 @@ import { prisma } from "@/lib/db";
 import { JOURNEY_MILESTONES, MILESTONE_LABEL, ROLES, SHOWING_LABEL, SHOWING_STATUS, homeForRole, queryValue } from "@/lib/domain";
 import { weekdayLabel } from "@/lib/format";
 import { unclaimedBuyerLabel } from "@/lib/privacy";
+import { parsePageParams } from "@/lib/pagination";
+import { PaginationLinks } from "@/components/pagination-links";
 import { formatClock, formatHalifax } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Dispatch" };
@@ -25,22 +26,15 @@ export default async function RealtorPage({
   const session = await getSession();
   if (!session) redirect("/login?next=/realtor");
   if (session.role !== ROLES.REALTOR) redirect(homeForRole(session.role));
-  const error = queryValue((await searchParams).error);
-  await processExpiredOffers();
+  const query = await searchParams;
+  const error = queryValue(query.error);
+  const page = parsePageParams(query);
 
   const profile = await prisma.realtorProfile.findUnique({
     where: { userId: session.userId },
     include: {
       areas: { orderBy: { neighbourhood: "asc" } },
       windows: { orderBy: { dayOfWeek: "asc" } },
-      showings: {
-        orderBy: { startsAt: "asc" },
-        include: { buyer: true },
-      },
-      journeys: {
-        orderBy: { createdAt: "desc" },
-        include: { buyer: true, showing: true, transaction: true },
-      },
     },
   });
   if (!profile) {
@@ -52,23 +46,66 @@ export default async function RealtorPage({
   }
 
   const areaNames = profile.areas.map((area) => area.neighbourhood);
-  const unmatched = await prisma.showing.findMany({
-    where: { status: { in: [SHOWING_STATUS.UNMATCHED, SHOWING_STATUS.FALLBACK] }, neighbourhood: { in: areaNames } },
-    include: { buyer: true },
-    orderBy: { createdAt: "desc" },
-  });
-
   const now = new Date();
-  const waiting = profile.showings.filter((showing) => showing.status === SHOWING_STATUS.MATCHED);
-  const accepted = profile.showings.filter(
-    (showing) =>
-      (showing.status === SHOWING_STATUS.ACCEPTED ||
-        showing.status === SHOWING_STATUS.CLAIMED ||
-        showing.status === SHOWING_STATUS.BOOKED_IN_SHOWINGTIME ||
-        showing.status === SHOWING_STATUS.CONFIRMED) &&
-      showing.startsAt >= now,
-  );
-  const earlier = profile.showings.filter((showing) => !waiting.includes(showing) && !accepted.includes(showing));
+  const claimedStatuses = [
+    SHOWING_STATUS.ACCEPTED,
+    SHOWING_STATUS.CLAIMED,
+    SHOWING_STATUS.BOOKED_IN_SHOWINGTIME,
+    SHOWING_STATUS.CONFIRMED,
+  ];
+  const [unmatched, unmatchedTotal, waiting, accepted, earlier, earlierTotal, journeys, journeyTotal] = await Promise.all([
+    prisma.showing.findMany({
+      where: { status: { in: [SHOWING_STATUS.UNMATCHED, SHOWING_STATUS.FALLBACK] }, neighbourhood: { in: areaNames } },
+      include: { buyer: true },
+      orderBy: { createdAt: "desc" },
+      take: page.take,
+    }),
+    prisma.showing.count({
+      where: { status: { in: [SHOWING_STATUS.UNMATCHED, SHOWING_STATUS.FALLBACK] }, neighbourhood: { in: areaNames } },
+    }),
+    prisma.showing.findMany({
+      where: { realtorId: profile.id, status: SHOWING_STATUS.MATCHED },
+      include: { buyer: true },
+      orderBy: { startsAt: "asc" },
+      take: page.take,
+    }),
+    prisma.showing.findMany({
+      where: { realtorId: profile.id, status: { in: claimedStatuses }, startsAt: { gte: now } },
+      include: { buyer: true },
+      orderBy: { startsAt: "asc" },
+      take: page.take,
+    }),
+    prisma.showing.findMany({
+      where: {
+        realtorId: profile.id,
+        OR: [
+          { status: { notIn: [SHOWING_STATUS.MATCHED, ...claimedStatuses] } },
+          { status: { in: claimedStatuses }, startsAt: { lt: now } },
+        ],
+      },
+      include: { buyer: true },
+      orderBy: { startsAt: "desc" },
+      skip: page.skip,
+      take: page.take,
+    }),
+    prisma.showing.count({
+      where: {
+        realtorId: profile.id,
+        OR: [
+          { status: { notIn: [SHOWING_STATUS.MATCHED, ...claimedStatuses] } },
+          { status: { in: claimedStatuses }, startsAt: { lt: now } },
+        ],
+      },
+    }),
+    prisma.purchaseJourney.findMany({
+      where: { realtorId: profile.id },
+      orderBy: { createdAt: "desc" },
+      include: { buyer: true, showing: true, transaction: true },
+      skip: page.skip,
+      take: page.take,
+    }),
+    prisma.purchaseJourney.count({ where: { realtorId: profile.id } }),
+  ]);
 
   return (
     <Container className="py-12">
@@ -114,6 +151,9 @@ export default async function RealtorPage({
         <h2 className="font-serif text-3xl text-forest-950">Unmatched and fallback in your areas</h2>
         <div className="mt-4 grid gap-4">
           {unmatched.length === 0 ? <p className="text-sm text-muted">No unmatched requests in your neighbourhoods.</p> : null}
+          {unmatchedTotal > unmatched.length ? (
+            <p className="text-sm text-muted">Showing {unmatched.length} of {unmatchedTotal} unmatched requests.</p>
+          ) : null}
           {unmatched.map((showing) => (
             <Panel key={showing.id} className="flex flex-wrap items-start justify-between gap-4">
               <div>
@@ -146,8 +186,8 @@ export default async function RealtorPage({
       <section className="mt-10">
         <h2 className="font-serif text-3xl text-forest-950">Buyer journeys</h2>
         <div className="mt-4 grid gap-4">
-          {profile.journeys.length === 0 ? <p className="text-sm text-muted">A file opens when you accept a showing.</p> : null}
-          {profile.journeys.map((journey) => (
+          {journeys.length === 0 ? <p className="text-sm text-muted">A file opens when you accept a showing.</p> : null}
+          {journeys.map((journey) => (
             <Panel key={journey.id}>
               <p className="font-semibold text-forest-950">{journey.addressLabel}</p>
               <p className="mt-1 text-sm text-muted">
@@ -183,6 +223,7 @@ export default async function RealtorPage({
             </Panel>
           ))}
         </div>
+        <PaginationLinks page={page.page} pageSize={page.pageSize} total={journeyTotal} path="/realtor" />
       </section>
 
       {earlier.length > 0 ? (
@@ -193,6 +234,7 @@ export default async function RealtorPage({
               <ShowingRow key={showing.id} showing={showing} />
             ))}
           </div>
+          <PaginationLinks page={page.page} pageSize={page.pageSize} total={earlierTotal} path="/realtor" />
         </section>
       ) : null}
     </Container>

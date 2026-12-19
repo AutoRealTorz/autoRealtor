@@ -26,7 +26,6 @@ import { formatRemaining, remainingOfferMs } from "@/lib/timeouts";
 import { formatCad } from "@/lib/format";
 import { isDemoModeEnabled } from "@/lib/demo-mode";
 import { DEMO_EMAIL_SUFFIX, DEMO_PASSWORD } from "@/lib/sample-data";
-import { processExpiredOffers } from "@/lib/dispatch";
 import { formatHalifax } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Showing" };
@@ -41,7 +40,6 @@ export default async function ShowingPage({
   const session = await getSession();
   const { id } = await params;
   if (!session) redirect(`/login?next=/showings/${id}`);
-  await processExpiredOffers();
 
   const showing = await prisma.showing.findUnique({
     where: { id },

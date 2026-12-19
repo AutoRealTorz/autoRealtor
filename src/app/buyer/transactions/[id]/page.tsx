@@ -24,7 +24,7 @@ export default async function BuyerTransactionPage({
   const query = await searchParams;
   const file = await loadTransactionWorkspace(id);
   if (!file || (session.role === ROLES.BUYER && file.buyerId !== session.userId)) notFound();
-  const partners = await prisma.partner.findMany({ where: { active: true }, orderBy: { kind: "asc" } });
+  const partners = await prisma.partner.findMany({ where: { active: true }, orderBy: { kind: "asc" }, take: 50 });
 
   return (
     <Container className="py-12">

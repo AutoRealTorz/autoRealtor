@@ -6,8 +6,10 @@ import { Flash } from "@/components/flash";
 import { Container, PageIntro, Panel, btnGhost, btnPrimary, inputClass } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { complianceChecklist } from "@/lib/compliance";
+import { PaginationLinks } from "@/components/pagination-links";
 import { prisma } from "@/lib/db";
 import { FINTRAC_LABEL, ROLES, homeForRole, queryValue } from "@/lib/domain";
+import { parsePageParams } from "@/lib/pagination";
 
 export const metadata: Metadata = { title: "Compliance queue" };
 
@@ -20,12 +22,18 @@ export default async function ComplianceQueuePage({
   if (!session) redirect("/login?next=/admin/compliance");
   if (session.role !== ROLES.ADMIN) redirect(homeForRole(session.role));
   const query = await searchParams;
+  const page = parsePageParams(query);
 
-  const files = await prisma.transactionFile.findMany({
-    where: { status: "OPEN" },
-    include: { buyer: true, realtor: { include: { user: true } } },
-    orderBy: { updatedAt: "desc" },
-  });
+  const [files, total] = await Promise.all([
+    prisma.transactionFile.findMany({
+      where: { status: "OPEN" },
+      include: { buyer: true, realtor: { include: { user: true } } },
+      orderBy: { updatedAt: "desc" },
+      skip: page.skip,
+      take: page.take,
+    }),
+    prisma.transactionFile.count({ where: { status: "OPEN" } }),
+  ]);
 
   return (
     <Container className="py-12">
@@ -93,6 +101,7 @@ export default async function ComplianceQueuePage({
           );
         })}
       </div>
+      <PaginationLinks page={page.page} pageSize={page.pageSize} total={total} path="/admin/compliance" />
     </Container>
   );
 }

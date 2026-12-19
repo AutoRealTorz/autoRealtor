@@ -36,6 +36,7 @@ export async function favoriteIdsForSession(): Promise<string[]> {
   const rows = await prisma.favorite.findMany({
     where: { userId: session.userId },
     select: { listingId: true },
+    take: 200,
   });
   return rows.map((row) => row.listingId);
 }

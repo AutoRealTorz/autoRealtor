@@ -24,8 +24,34 @@ function isUniqueConflict(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 }
 
-export async function loadCandidates(excludeShowingId?: string, db: DbClient = prisma): Promise<MatchCandidate[]> {
+export type DispatchWindow = {
+  neighbourhood: string;
+  startsAt: Date;
+  durationMinutes: number;
+};
+
+export async function loadCandidates(
+  excludeShowingId?: string,
+  db: DbClient = prisma,
+  window?: DispatchWindow,
+): Promise<MatchCandidate[]> {
+  const overlapPadMs = 24 * 60 * 60 * 1000;
+  const windowStart = window ? new Date(window.startsAt.getTime() - overlapPadMs) : new Date(Date.now() - HOLD_GRACE_MS);
+  const windowEnd = window
+    ? new Date(window.startsAt.getTime() + window.durationMinutes * 60_000 + overlapPadMs)
+    : undefined;
+
   const profiles = await db.realtorProfile.findMany({
+    where: {
+      active: true,
+      ...(window
+        ? {
+            areas: {
+              some: { neighbourhood: window.neighbourhood },
+            },
+          }
+        : {}),
+    },
     include: {
       user: true,
       areas: true,
@@ -33,13 +59,41 @@ export async function loadCandidates(excludeShowingId?: string, db: DbClient = p
       showings: {
         where: {
           status: { in: [...OPEN_SHOWING_STATUSES] },
-          startsAt: { gte: new Date(Date.now() - HOLD_GRACE_MS) },
+          startsAt: {
+            gte: window ? windowStart : new Date(Date.now() - HOLD_GRACE_MS),
+            ...(windowEnd ? { lt: windowEnd } : {}),
+          },
           ...(excludeShowingId ? { id: { not: excludeShowingId } } : {}),
         },
       },
-      slotLocks: excludeShowingId ? { where: { showingId: { not: excludeShowingId } } } : true,
+      slotLocks: {
+        where: {
+          ...(excludeShowingId ? { showingId: { not: excludeShowingId } } : {}),
+          ...(window
+            ? {
+                slotStart: { gte: windowStart, lt: windowEnd },
+              }
+            : {}),
+        },
+      },
     },
   });
+
+  const realtorIds = profiles.map((profile) => profile.id);
+  const openLoads =
+    realtorIds.length === 0
+      ? []
+      : await db.showing.groupBy({
+          by: ["realtorId"],
+          where: {
+            realtorId: { in: realtorIds },
+            status: { in: [...OPEN_SHOWING_STATUSES] },
+            startsAt: { gte: new Date(Date.now() - HOLD_GRACE_MS) },
+            ...(excludeShowingId ? { id: { not: excludeShowingId } } : {}),
+          },
+          _count: { _all: true },
+        });
+  const loadByRealtor = new Map(openLoads.map((row) => [row.realtorId, row._count._all]));
 
   return profiles.map((profile) => ({
     id: profile.id,
@@ -49,10 +103,10 @@ export async function loadCandidates(excludeShowingId?: string, db: DbClient = p
     active: profile.active,
     licensed: profile.licenceNumber.trim().length > 0,
     serviceAreas: profile.areas.map((area) => area.neighbourhood),
-    availability: profile.windows.map((window) => ({
-      dayOfWeek: window.dayOfWeek,
-      startMinutes: window.startMinutes,
-      endMinutes: window.endMinutes,
+    availability: profile.windows.map((availability) => ({
+      dayOfWeek: availability.dayOfWeek,
+      startMinutes: availability.startMinutes,
+      endMinutes: availability.endMinutes,
     })),
     busy: [
       ...profile.showings.map((showing) => ({
@@ -64,7 +118,7 @@ export async function loadCandidates(excludeShowingId?: string, db: DbClient = p
         durationMinutes: 60,
       })),
     ],
-    activeLoad: profile.showings.length,
+    activeLoad: loadByRealtor.get(profile.id) ?? 0,
   }));
 }
 
@@ -110,10 +164,13 @@ export async function realtorSlotTaken(
   });
   if (lock) return true;
 
+  const windowStart = new Date(startsAt.getTime() - 24 * 60 * 60 * 1000);
+  const windowEnd = new Date(startsAt.getTime() + durationMinutes * 60_000);
   const overlapping = await db.showing.findFirst({
     where: {
       realtorId,
       status: { in: [...OPEN_SHOWING_STATUSES] },
+      startsAt: { gte: windowStart, lt: windowEnd },
       ...(excludeShowingId ? { id: { not: excludeShowingId } } : {}),
     },
   });
@@ -123,9 +180,11 @@ export async function realtorSlotTaken(
     where: {
       realtorId,
       status: { in: [...OPEN_SHOWING_STATUSES] },
+      startsAt: { gte: windowStart, lt: windowEnd },
       ...(excludeShowingId ? { id: { not: excludeShowingId } } : {}),
     },
     select: { startsAt: true, durationMinutes: true },
+    take: 50,
   });
   const start = startsAt.getTime();
   const end = start + durationMinutes * 60_000;
@@ -195,7 +254,11 @@ export async function dispatchShowing(showingId: string) {
         startsAt: showing.startsAt,
         durationMinutes: showing.durationMinutes,
       },
-      await loadCandidates(showingId, tx),
+      await loadCandidates(showingId, tx, {
+        neighbourhood: showing.neighbourhood,
+        startsAt: showing.startsAt,
+        durationMinutes: showing.durationMinutes,
+      }),
     );
 
     await tx.matchAttempt.deleteMany({ where: { showingId } });
@@ -292,7 +355,11 @@ async function offerNextOrFallback(showingId: string, timedOutRealtorId: string,
         startsAt: showing.startsAt,
         durationMinutes: showing.durationMinutes,
       },
-      await loadCandidates(showingId),
+      await loadCandidates(showingId, prisma, {
+        neighbourhood: showing.neighbourhood,
+        startsAt: showing.startsAt,
+        durationMinutes: showing.durationMinutes,
+      }),
     ).map((match) => match.id),
   );
 
@@ -440,6 +507,8 @@ export async function processExpiredOffers(now: Date = new Date()) {
       offerExpiresAt: { lte: now },
     },
     select: { id: true },
+    take: 100,
+    orderBy: { offerExpiresAt: "asc" },
   });
   const results = [];
   for (const showing of expired) {

@@ -3,10 +3,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Container, PageIntro, Panel } from "@/components/ui";
 import { StatusPill } from "@/components/status-pill";
+import { PaginationLinks } from "@/components/pagination-links";
 import { getSession } from "@/lib/auth";
 import { estimateCashback } from "@/lib/cashback";
 import { prisma } from "@/lib/db";
 import { MILESTONE_LABEL, ROLES, SHOWING_LABEL, homeForRole, queryValue } from "@/lib/domain";
+import { parsePageParams } from "@/lib/pagination";
 import { formatCad } from "@/lib/format";
 import { formatHalifax } from "@/lib/time";
 
@@ -20,19 +22,27 @@ export default async function BuyerPage({
   const session = await getSession();
   if (!session) redirect("/login?next=/buyer");
   if (session.role !== ROLES.BUYER) redirect(homeForRole(session.role));
-  const requested = queryValue((await searchParams).requested) === "1";
+  const query = await searchParams;
+  const requested = queryValue(query.requested) === "1";
+  const page = parsePageParams(query);
 
-  const [showings, journeys, favorites, unread] = await Promise.all([
+  const [showings, showingTotal, journeys, journeyTotal, favorites, unread] = await Promise.all([
     prisma.showing.findMany({
       where: { buyerId: session.userId },
       orderBy: { startsAt: "desc" },
       include: { realtor: { include: { user: true } } },
+      skip: page.skip,
+      take: page.take,
     }),
+    prisma.showing.count({ where: { buyerId: session.userId } }),
     prisma.purchaseJourney.findMany({
       where: { buyerId: session.userId },
       orderBy: { createdAt: "desc" },
       include: { tasks: true, showing: true },
+      skip: page.skip,
+      take: page.take,
     }),
+    prisma.purchaseJourney.count({ where: { buyerId: session.userId } }),
     prisma.favorite.count({ where: { userId: session.userId } }),
     prisma.message.count({ where: { userId: session.userId, channel: "IN_APP", readAt: null } }),
   ]);
@@ -108,6 +118,7 @@ export default async function BuyerPage({
             </Panel>
           ))}
         </div>
+        <PaginationLinks page={page.page} pageSize={page.pageSize} total={showingTotal} path="/buyer" />
       </section>
 
       <section className="mt-10">
@@ -137,6 +148,7 @@ export default async function BuyerPage({
             );
           })}
         </div>
+        <PaginationLinks page={page.page} pageSize={page.pageSize} total={journeyTotal} path="/buyer" />
       </section>
     </Container>
   );

@@ -1,38 +1,35 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { favoriteIdsForSession } from "@/app/actions/favorites";
+import { Suspense } from "react";
 import { CashbackCalculator } from "@/components/cashback-calculator";
-import { FavoriteButton } from "@/components/favorite-button";
+import { ListingFavorite } from "@/components/listing-favorite";
 import { ListingGallery } from "@/components/listing-gallery";
 import { PaymentEstimator } from "@/components/payment-estimator";
 import { ShowingRequestForm } from "@/components/showing-request-form";
 import { Container, Panel } from "@/components/ui";
-import { getSession } from "@/lib/auth";
 import { ASSESSMENT_NOTE, BROKERAGE_ATTRIBUTION, IDX_DISCLAIMER, SAMPLE_LISTING_BANNER } from "@/lib/copy";
-import { ROLES, queryValue } from "@/lib/domain";
 import { formatCad, formatCount } from "@/lib/format";
-import { getListingSource } from "@/lib/listings/sample-source";
-import { halifaxDateInputValue, nextSharedShowingSlot } from "@/lib/time";
+import { prisma } from "@/lib/db";
+import { getCachedComparables, getCachedListingBySlug } from "@/lib/public-cache";
 
 export const metadata: Metadata = { title: "Sample home" };
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const listings = await prisma.listing.findMany({ select: { slug: true }, take: 500 });
+  return listings.map((listing) => ({ slug: listing.slug }));
+}
 
 export default async function ListingDetailPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { slug } = await params;
-  const error = queryValue((await searchParams).error);
-  const source = getListingSource();
-  const listing = await source.getBySlug(slug);
+  const listing = await getCachedListingBySlug(slug);
   if (!listing) notFound();
-  const comparables = await source.comparables(listing);
-  const session = await getSession();
-  const savedIds = session?.role === ROLES.BUYER ? await favoriteIdsForSession() : [];
-  const slot = nextSharedShowingSlot();
+  const comparables = await getCachedComparables(listing.id);
   const returnTo = `/listings/${listing.slug}`;
 
   return (
@@ -52,7 +49,7 @@ export default async function ListingDetailPage({
               <h1 className="mt-2 font-serif text-4xl tracking-tight text-forest-950 sm:text-5xl">{listing.address}</h1>
               <p className="mt-3 font-serif text-4xl text-forest-800">{formatCad(listing.price)}</p>
             </div>
-            <FavoriteButton listingId={listing.id} initialSaved={savedIds.includes(listing.id)} signedIn={session?.role === ROLES.BUYER} />
+            <ListingFavorite listingId={listing.id} />
           </div>
           <p className="text-sm text-forest-900">
             {listing.fakeMlsNumber} · {listing.status} · Listed by {listing.sellerBrokerage}
@@ -129,15 +126,9 @@ export default async function ListingDetailPage({
               Pick preferred times. A licensed realtor who covers {listing.neighbourhood} can accept from the dispatch board.
             </p>
             {listing.status === "ACTIVE" ? (
-              <ShowingRequestForm
-                listingId={listing.id}
-                returnTo={returnTo}
-                signedInBuyer={session?.role === ROLES.BUYER}
-                defaultDate={slot.date}
-                defaultTime={slot.time}
-                minDate={halifaxDateInputValue(new Date())}
-                error={error}
-              />
+              <Suspense fallback={<p className="mt-4 text-sm text-muted">Loading showing form…</p>}>
+                <ShowingRequestForm listingId={listing.id} returnTo={returnTo} />
+              </Suspense>
             ) : (
               <p className="mt-4 text-sm text-forest-900">This sample listing is {listing.status.toLowerCase()} and is not open for showings.</p>
             )}

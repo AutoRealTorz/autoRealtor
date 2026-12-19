@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { ListingSummary } from "@/lib/listings/types";
+import type { MapPin } from "@/lib/map-cluster";
 import type { MapBounds } from "@/components/listing-map";
 
 const ListingMap = dynamic(() => import("@/components/listing-map").then((mod) => mod.ListingMap), {
@@ -10,7 +10,7 @@ const ListingMap = dynamic(() => import("@/components/listing-map").then((mod) =
 });
 
 export function SearchMap(props: {
-  listings: ListingSummary[];
+  pins: MapPin[];
   hoveredId: string | null;
   selectedId: string | null;
   onHover: (id: string | null) => void;

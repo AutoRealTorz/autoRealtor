@@ -2,21 +2,33 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Container, PageIntro, Panel } from "@/components/ui";
+import { PaginationLinks } from "@/components/pagination-links";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ROLES, homeForRole } from "@/lib/domain";
+import { MESSAGE_PAGE_SIZE, parsePageParams } from "@/lib/pagination";
 
 export const metadata: Metadata = { title: "Messages" };
 
-export default async function BuyerMessagesPage() {
+export default async function BuyerMessagesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const session = await getSession();
   if (!session) redirect("/login?next=/buyer/messages");
   if (session.role !== ROLES.BUYER) redirect(homeForRole(session.role));
+  const page = parsePageParams(await searchParams, { pageSize: MESSAGE_PAGE_SIZE });
 
-  const messages = await prisma.message.findMany({
-    where: { userId: session.userId },
-    orderBy: { createdAt: "desc" },
-  });
+  const [messages, total] = await Promise.all([
+    prisma.message.findMany({
+      where: { userId: session.userId },
+      orderBy: { createdAt: "desc" },
+      skip: page.skip,
+      take: page.take,
+    }),
+    prisma.message.count({ where: { userId: session.userId } }),
+  ]);
 
   await prisma.message.updateMany({
     where: { userId: session.userId, readAt: null, channel: "IN_APP" },
@@ -47,6 +59,7 @@ export default async function BuyerMessagesPage() {
           </Panel>
         ))}
       </div>
+      <PaginationLinks page={page.page} pageSize={page.pageSize} total={total} path="/buyer/messages" />
     </Container>
   );
 }
