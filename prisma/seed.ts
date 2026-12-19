@@ -2,12 +2,16 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { DEFAULT_BUY_SIDE_COMMISSION_PERCENT } from "../src/lib/cashback";
 import { JOURNEY_TASKS } from "../src/lib/journey";
-import { DEMO_ACCOUNTS, DEMO_PASSWORD, LISTINGS, REALTORS } from "../src/lib/sample-data";
+import { SAMPLE_LISTINGS } from "../src/lib/listings/sample-feed";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, REALTORS } from "../src/lib/sample-data";
 import { zonedDateTimeToUtc } from "../src/lib/time";
 
 const prisma = new PrismaClient();
 
 async function main() {
+  await prisma.consentRecord.deleteMany();
+  await prisma.message.deleteMany();
+  await prisma.favorite.deleteMany();
   await prisma.serviceBooking.deleteMany();
   await prisma.journeyTask.deleteMany();
   await prisma.purchaseJourney.deleteMany();
@@ -28,6 +32,7 @@ async function main() {
         name: account.name,
         role: account.role,
         passwordHash,
+        phone: account.role === "BUYER" ? "902-555-0148" : null,
       },
     });
   }
@@ -49,9 +54,50 @@ async function main() {
     });
   }
 
-  await prisma.listing.createMany({
-    data: LISTINGS.map((listing) => ({ ...listing, province: "NS" })),
-  });
+  for (const listing of SAMPLE_LISTINGS) {
+    await prisma.listing.create({
+      data: {
+        slug: listing.slug,
+        address: listing.address,
+        neighbourhood: listing.neighbourhood,
+        city: listing.city,
+        province: listing.province,
+        postalCode: listing.postalCode,
+        municipality: listing.municipality,
+        price: listing.price,
+        beds: listing.beds,
+        baths: listing.baths,
+        sqft: listing.sqft,
+        lotSqft: listing.lotSqft,
+        propertyType: listing.propertyType,
+        yearBuilt: listing.yearBuilt,
+        description: listing.description,
+        fakeMlsNumber: listing.fakeMlsNumber,
+        featured: listing.featured,
+        status: listing.status,
+        lat: listing.lat,
+        lng: listing.lng,
+        taxesAnnual: listing.taxesAnnual,
+        assessmentValue: listing.assessmentValue,
+        daysOnMarket: listing.daysOnMarket,
+        listedAt: new Date(listing.listedAt),
+        sellerBrokerage: listing.sellerBrokerage,
+        heating: listing.heating,
+        water: listing.water,
+        sewer: listing.sewer,
+        parking: listing.parking,
+        basement: listing.basement,
+        condoFees: listing.condoFees,
+        pidSample: listing.pidSample,
+        photosJson: JSON.stringify(listing.photos),
+        featuresJson: JSON.stringify(listing.features),
+        assessmentHistoryJson: JSON.stringify(listing.assessmentHistory),
+        taxHistoryJson: JSON.stringify(listing.taxHistory),
+        priceHistoryJson: JSON.stringify(listing.priceHistory),
+        source: listing.source,
+      },
+    });
+  }
 
   const avery = await prisma.user.findUniqueOrThrow({ where: { email: "avery@demo.autorealtor.test" } });
   const milan = await prisma.user.findUniqueOrThrow({
@@ -66,6 +112,10 @@ async function main() {
   if (!milan.realtorProfile || !camille.realtorProfile) {
     throw new Error("Sample realtor profiles were not created.");
   }
+
+  await prisma.favorite.create({
+    data: { userId: avery.id, listingId: listing.id },
+  });
 
   const showing = await prisma.showing.create({
     data: {
@@ -110,6 +160,8 @@ async function main() {
       neighbourhood: listing.neighbourhood,
       price: listing.price,
       commissionRatePercent: DEFAULT_BUY_SIDE_COMMISSION_PERCENT,
+      milestone: "SHOWING",
+      cashbackStatus: "ESTIMATED",
       createdAt: new Date("2026-12-01T16:00:00.000Z"),
       tasks: {
         create: JOURNEY_TASKS.map((task, index) => ({
@@ -131,7 +183,19 @@ async function main() {
     },
   });
 
-  console.log(`Seeded ${LISTINGS.length} fictional listings, ${REALTORS.length} realtors, and one purchase in progress.`);
+  await prisma.message.create({
+    data: {
+      userId: avery.id,
+      showingId: showing.id,
+      channel: "IN_APP",
+      template: "showing_confirmed",
+      subject: "Showing confirmed for 88 Fictional Harbourview",
+      body: "Sample confirmation for Avery Chen. Milan Gonda accepted the seeded visit.",
+      status: "DELIVERED",
+    },
+  });
+
+  console.log(`Seeded ${SAMPLE_LISTINGS.length} fictional listings, ${REALTORS.length} realtors, and one purchase in progress.`);
 }
 
 main()

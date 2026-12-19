@@ -8,16 +8,21 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  name         String
-  role         String
-  createdAt    DateTime @default(now())
+  id                 String   @id @default(cuid())
+  email              String   @unique
+  passwordHash       String
+  name               String
+  phone              String?
+  role               String
+  marketingConsent   Boolean  @default(false)
+  createdAt          DateTime @default(now())
 
   realtorProfile RealtorProfile?
   showings       Showing[]
   journeys       PurchaseJourney[]
+  favorites      Favorite[]
+  messages       Message[]
+  consents       ConsentRecord[]
 }
 
 model RealtorProfile {
@@ -59,25 +64,66 @@ model AvailabilityWindow {
 }
 
 model Listing {
-  id            String  @id @default(cuid())
-  slug          String  @unique
-  address       String
-  neighbourhood String
-  city          String
-  province      String  @default("NS")
-  postalCode    String
-  price         Int
-  beds          Float
-  baths         Float
-  sqft          Int
-  propertyType  String
-  yearBuilt     Int
-  description   String
-  fakeMlsNumber String  @unique
-  featured      Boolean @default(false)
+  id                    String   @id @default(cuid())
+  slug                  String   @unique
+  address               String
+  neighbourhood         String
+  city                  String
+  province              String   @default("NS")
+  postalCode            String
+  municipality          String   @default("Halifax Regional Municipality")
+  price                 Int
+  beds                  Float
+  baths                 Float
+  sqft                  Int
+  lotSqft               Int?
+  propertyType          String
+  yearBuilt             Int
+  description           String
+  fakeMlsNumber         String   @unique
+  featured              Boolean  @default(false)
+  status                String   @default("ACTIVE")
+  lat                   Float
+  lng                   Float
+  taxesAnnual           Int
+  assessmentValue       Int
+  daysOnMarket          Int
+  listedAt              DateTime
+  sellerBrokerage       String
+  heating               String
+  water                 String
+  sewer                 String
+  parking               String
+  basement              String
+  condoFees             Int?
+  pidSample             String
+  photosJson            String
+  featuresJson          String
+  assessmentHistoryJson String
+  taxHistoryJson        String
+  priceHistoryJson      String
+  source                String   @default("sample-idx")
 
-  showings Showing[]
-  journeys PurchaseJourney[]
+  showings  Showing[]
+  journeys  PurchaseJourney[]
+  favorites Favorite[]
+
+  @@index([status])
+  @@index([city])
+  @@index([neighbourhood])
+  @@index([price])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, listingId])
+  @@index([userId])
 }
 
 model Showing {
@@ -97,11 +143,14 @@ model Showing {
   durationMinutes Int             @default(60)
   status          String
   matchNote       String?
+  preferredJson   String?
+  confirmedAt     DateTime?
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
 
   attempts MatchAttempt[]
   journey  PurchaseJourney?
+  messages Message[]
 
   @@index([buyerId])
   @@index([realtorId])
@@ -136,6 +185,8 @@ model PurchaseJourney {
   neighbourhood         String
   price                 Int
   commissionRatePercent Float           @default(2.5)
+  milestone             String          @default("SHOWING")
+  cashbackStatus        String          @default("ESTIMATED")
   createdAt             DateTime        @default(now())
 
   tasks    JourneyTask[]
@@ -168,4 +219,34 @@ model ServiceBooking {
   updatedAt    DateTime        @updatedAt
 
   @@unique([journeyId, kind])
+}
+
+model Message {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  showingId String?
+  showing   Showing?  @relation(fields: [showingId], references: [id], onDelete: SetNull)
+  channel   String
+  direction String    @default("OUTBOUND")
+  template  String
+  subject   String
+  body      String
+  status    String
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+
+  @@index([userId, createdAt])
+}
+
+model ConsentRecord {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  channel   String
+  textShown String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

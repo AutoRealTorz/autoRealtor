@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { ListingCard } from "@/components/listing-card";
 import { Container, btnGold, btnLight } from "@/components/ui";
-import { prisma } from "@/lib/db";
 import { estimateCashback } from "@/lib/cashback";
 import { formatCad } from "@/lib/format";
+import { getListingSource } from "@/lib/listings/sample-source";
+import type { ListingSummary } from "@/lib/listings/types";
 
 export default async function HomePage() {
-  let featured: Awaited<ReturnType<typeof prisma.listing.findMany>> = [];
+  let featured: ListingSummary[] = [];
   let databaseReady = true;
   try {
-    featured = await prisma.listing.findMany({ where: { featured: true }, orderBy: { price: "desc" } });
+    const result = await getListingSource().search({ sort: "price-desc" });
+    featured = result.listings.filter((listing) => listing.featured).slice(0, 6);
   } catch {
     databaseReady = false;
   }
@@ -33,7 +35,7 @@ export default async function HomePage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link className={btnGold} href="/listings">
-                Browse sample homes
+                Search the map
               </Link>
               <Link className={btnLight} href="/cashback">
                 Estimate cashback
@@ -88,7 +90,7 @@ export default async function HomePage() {
               <h2 className="mt-2 font-serif text-4xl text-forest-950">Homes that are not for sale</h2>
             </div>
             <Link className="text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/listings">
-              See all ten
+              Open search
             </Link>
           </div>
           {databaseReady ? (

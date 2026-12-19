@@ -43,3 +43,14 @@ body {
   outline: 2px solid #8c6a2f;
   outline-offset: 2px;
 }
+
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  font-family: var(--font-sans);
+}
+
+.ar-pin {
+  background: transparent;
+  border: 0;
+}

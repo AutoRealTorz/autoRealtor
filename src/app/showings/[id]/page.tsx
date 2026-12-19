@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { login } from "@/app/actions/auth";
-import { acceptRequest, cancelShowing, completeShowing, declineRequest } from "@/app/actions/showings";
+import { acceptRequest, cancelShowing, completeShowing, confirmShowing, declineRequest } from "@/app/actions/showings";
+import { WhenFields } from "@/components/when-fields";
+import { formatClock, halifaxDateInputValue, zonedParts } from "@/lib/time";
 import { Flash } from "@/components/flash";
 import { StatusPill } from "@/components/status-pill";
 import { Container, Panel, btnDanger, btnGhost, btnPrimary, inputClass } from "@/components/ui";
@@ -104,6 +106,29 @@ export default async function ShowingPage({
         </Panel>
 
         <div className="space-y-4">
+          {isAssigned && (showing.status === SHOWING_STATUS.ACCEPTED || showing.status === SHOWING_STATUS.CONFIRMED) ? (
+            <Panel>
+              <h2 className="font-serif text-2xl text-forest-950">Confirm the time</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                After you book with the listing brokerage, confirm the time here. The buyer gets an automated reply.
+              </p>
+              {showing.status === SHOWING_STATUS.CONFIRMED ? (
+                <p className="mt-3 text-sm text-forest-800">This time is confirmed. You can still change it below.</p>
+              ) : null}
+              <form action={confirmShowing} className="mt-4 space-y-4">
+                <input type="hidden" name="showingId" value={showing.id} />
+                <WhenFields
+                  date={halifaxDateInputValue(showing.startsAt)}
+                  time={formatClock(zonedParts(showing.startsAt).minutes)}
+                  minDate={halifaxDateInputValue(new Date())}
+                />
+                <button className={btnPrimary} type="submit">
+                  Confirm showing time
+                </button>
+              </form>
+            </Panel>
+          ) : null}
+
           {isAssigned && showing.status === SHOWING_STATUS.MATCHED ? (
             <Panel>
               <h2 className="font-serif text-2xl text-forest-950">Your response</h2>
@@ -157,7 +182,7 @@ export default async function ShowingPage({
             </form>
           ) : null}
 
-          {isBuyer && showing.status === SHOWING_STATUS.ACCEPTED ? (
+          {isBuyer && (showing.status === SHOWING_STATUS.ACCEPTED || showing.status === SHOWING_STATUS.CONFIRMED) ? (
             <form action={completeShowing}>
               <input type="hidden" name="showingId" value={showing.id} />
               <button className={btnGhost} type="submit">

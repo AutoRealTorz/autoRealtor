@@ -10,6 +10,7 @@ export const SHOWING_STATUS = {
   REQUESTED: "REQUESTED",
   MATCHED: "MATCHED",
   ACCEPTED: "ACCEPTED",
+  CONFIRMED: "CONFIRMED",
   UNMATCHED: "UNMATCHED",
   CANCELLED: "CANCELLED",
   COMPLETED: "COMPLETED",
@@ -42,12 +43,31 @@ export const SERVICE_STATUS = {
 
 export type ServiceStatus = (typeof SERVICE_STATUS)[keyof typeof SERVICE_STATUS];
 
-export const OPEN_SHOWING_STATUSES = [SHOWING_STATUS.MATCHED, SHOWING_STATUS.ACCEPTED] as const;
+export const OPEN_SHOWING_STATUSES = [SHOWING_STATUS.MATCHED, SHOWING_STATUS.ACCEPTED, SHOWING_STATUS.CONFIRMED] as const;
+
+export const JOURNEY_MILESTONES = ["SHOWING", "OFFER", "INSPECTION", "CLOSING", "CASHBACK"] as const;
+export type JourneyMilestone = (typeof JOURNEY_MILESTONES)[number];
+
+export const MILESTONE_LABEL: Record<string, string> = {
+  SHOWING: "Showing",
+  OFFER: "Offer",
+  INSPECTION: "Inspection",
+  CLOSING: "Closing",
+  CASHBACK: "Cashback payout",
+};
+
+export const CASHBACK_STATUS = {
+  ESTIMATED: "ESTIMATED",
+  PENDING_BROKER: "PENDING_BROKER",
+  APPROVED: "APPROVED",
+  PAID: "PAID",
+} as const;
 
 export const SHOWING_LABEL: Record<string, string> = {
   REQUESTED: "Finding a realtor",
   MATCHED: "Waiting on realtor",
   ACCEPTED: "Realtor accepted",
+  CONFIRMED: "Time confirmed",
   UNMATCHED: "No realtor free",
   CANCELLED: "Cancelled",
   COMPLETED: "Visit complete",

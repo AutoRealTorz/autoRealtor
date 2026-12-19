@@ -1,0 +1,52 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Container, PageIntro, Panel } from "@/components/ui";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { ROLES, homeForRole } from "@/lib/domain";
+
+export const metadata: Metadata = { title: "Messages" };
+
+export default async function BuyerMessagesPage() {
+  const session = await getSession();
+  if (!session) redirect("/login?next=/buyer/messages");
+  if (session.role !== ROLES.BUYER) redirect(homeForRole(session.role));
+
+  const messages = await prisma.message.findMany({
+    where: { userId: session.userId },
+    orderBy: { createdAt: "desc" },
+  });
+
+  await prisma.message.updateMany({
+    where: { userId: session.userId, readAt: null, channel: "IN_APP" },
+    data: { readAt: new Date() },
+  });
+
+  return (
+    <Container className="py-12">
+      <PageIntro
+        eyebrow="Notification centre"
+        title="Messages and auto-replies"
+        lede="Confirmations are stored here and also recorded as demo email and SMS deliveries. No live provider keys are required."
+      />
+      <div className="mt-8 grid gap-4">
+        {messages.length === 0 ? <p className="text-sm text-muted">No messages yet.</p> : null}
+        {messages.map((message) => (
+          <Panel key={message.id}>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">
+              {message.channel} · {message.status}
+            </p>
+            <h2 className="mt-2 font-serif text-2xl text-forest-950">{message.subject}</h2>
+            <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-forest-900">{message.body}</p>
+            {message.showingId ? (
+              <Link className="mt-4 inline-flex text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href={`/showings/${message.showingId}`}>
+                Open showing
+              </Link>
+            ) : null}
+          </Panel>
+        ))}
+      </div>
+    </Container>
+  );
+}
