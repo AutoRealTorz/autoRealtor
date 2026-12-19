@@ -46,7 +46,7 @@ export default async function JourneyPage({
   const servicesByKind = new Map(journey.services.map((service) => [service.kind, service]));
 
   return (
-    <Container className="py-12">
+    <Container className="py-8 lg:py-12">
       <Link className="text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/buyer">
         My file
       </Link>

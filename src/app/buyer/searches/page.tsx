@@ -37,7 +37,7 @@ export default async function SavedSearchesPage({
   ]);
 
   return (
-    <Container className="py-12">
+    <Container className="py-8 lg:py-12">
       <PageIntro
         eyebrow="Buyer"
         title="Saved searches and alerts"

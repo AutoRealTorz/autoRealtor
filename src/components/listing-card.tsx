@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FavoriteButton } from "@/components/favorite-button";
-import { ListingPhotoArt } from "@/components/listing-photo";
+import { PhotoCarousel } from "@/components/photo-carousel";
 import { estimateCashback } from "@/lib/cashback";
 import { formatCad, formatCount } from "@/lib/format";
 import type { ListingSummary } from "@/lib/listings/types";
@@ -42,21 +42,19 @@ export function ListingCard({
   const cashback = estimateCashback(listing.price).cashback;
   return (
     <article
-      className={`group flex h-full flex-col overflow-hidden rounded-3xl border bg-white transition ${
+      className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border bg-white transition ${
         active ? "border-gold-500 shadow-[0_16px_40px_-28px_rgba(7,21,16,0.8)]" : "border-forest-900/10 hover:-translate-y-0.5 hover:border-gold-500"
       }`}
       onMouseEnter={() => onHover?.(listing.id)}
       onMouseLeave={() => onHover?.(null)}
     >
-      <Link href={`/listings/${listing.slug}`} className="relative block overflow-hidden bg-forest-800">
-        <div className="aspect-[16/10]">
-          <ListingPhotoArt photo={listing.photos[0]} propertyType={listing.propertyType} />
-        </div>
-        <span className="absolute left-3 top-3 rounded-full bg-gold-400 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-forest-950">
+      <div className="relative overflow-hidden bg-forest-800">
+        <PhotoCarousel photos={listing.photos} propertyType={listing.propertyType} href={`/listings/${listing.slug}`} label={`${listing.address} photos`} />
+        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-gold-400 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-forest-950">
           {listing.status === "ACTIVE" ? "Sample" : listing.status}
         </span>
-      </Link>
-      <div className="flex flex-1 flex-col p-5">
+      </div>
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">
             {listing.neighbourhood} · {listing.city}
@@ -72,8 +70,9 @@ export function ListingCard({
         </p>
         <p className="mt-2 text-sm text-forest-800">{listing.daysOnMarket} days on market</p>
         <p className="mt-3 text-sm font-medium text-forest-800">
-          Est. cashback {formatCad(cashback)}{" "}
-          <Link className="underline-offset-2 hover:underline" href="/cashback/terms">
+          Est. cashback {formatCad(cashback)}
+          {" · "}
+          <Link className="inline-flex min-h-11 items-center underline-offset-2 hover:underline" href="/cashback/terms">
             terms
           </Link>
         </p>

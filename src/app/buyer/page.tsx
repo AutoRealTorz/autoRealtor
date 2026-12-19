@@ -50,7 +50,7 @@ export default async function BuyerPage({
   const now = new Date();
 
   return (
-    <Container className="py-12">
+    <Container className="py-8 lg:py-12">
       <PageIntro
         eyebrow="Buyer"
         title={`Hello, ${session.name.split(" ")[0]}.`}
@@ -62,22 +62,22 @@ export default async function BuyerPage({
         </p>
       ) : null}
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link className="rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-cream" href="/listings">
+        <Link className="inline-flex min-h-11 items-center rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-cream" href="/listings">
           Search homes
         </Link>
-        <Link className="rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/saved">
+        <Link className="inline-flex min-h-11 items-center rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/saved">
           Saved homes ({favorites})
         </Link>
-        <Link className="rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/searches">
+        <Link className="inline-flex min-h-11 items-center rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/searches">
           Saved searches
         </Link>
-        <Link className="rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/consent">
+        <Link className="inline-flex min-h-11 items-center rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/consent">
           Consent centre
         </Link>
-        <Link className="rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/messages">
+        <Link className="inline-flex min-h-11 items-center rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/messages">
           Messages{unread ? ` (${unread})` : ""}
         </Link>
-        <Link className="rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/listings/paste">
+        <Link className="inline-flex min-h-11 items-center rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/listings/paste">
           Paste an address
         </Link>
       </div>
@@ -111,8 +111,8 @@ export default async function BuyerPage({
               </div>
               <div className="flex flex-col items-start gap-3 sm:items-end">
                 <StatusPill status={showing.status} label={SHOWING_LABEL[showing.status] ?? showing.status} />
-                <Link className="text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href={`/showings/${showing.id}`}>
-                  Open
+                <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href={`/showings/${showing.id}`}>
+                  Open showing
                 </Link>
               </div>
             </Panel>

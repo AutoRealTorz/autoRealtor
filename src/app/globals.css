@@ -21,9 +21,16 @@
   --color-muted: #5c6b63;
 }
 
+:root {
+  --app-header: 6.75rem;
+  --bottom-nav: 4.25rem;
+}
+
 html {
   color-scheme: light;
   background: #f6f1e7;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 body {
@@ -32,6 +39,33 @@ body {
   background-repeat: no-repeat;
   color: var(--color-ink);
   font-family: var(--font-sans);
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+main {
+  padding-bottom: calc(var(--bottom-nav) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  main {
+    padding-bottom: 0;
+  }
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
 }
 
 ::selection {
@@ -48,9 +82,24 @@ body {
   height: 100%;
   width: 100%;
   font-family: var(--font-sans);
+  touch-action: pan-x pan-y;
+  isolation: isolate;
+  z-index: 0;
 }
 
-.ar-pin {
+.leaflet-control-zoom a {
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+  font-size: 20px !important;
+}
+
+.ar-pin,
+.ar-cluster {
   background: transparent;
   border: 0;
+}
+
+.overscroll-contain {
+  overscroll-behavior: contain;
 }

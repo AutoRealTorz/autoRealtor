@@ -28,7 +28,7 @@ export default async function RealtorTransactionPage({
   const partners = await prisma.partner.findMany({ where: { active: true }, orderBy: { kind: "asc" }, take: 50 });
 
   return (
-    <Container className="py-12">
+    <Container className="py-8 lg:py-12">
       <Link className="text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/realtor">
         Dispatch
       </Link>

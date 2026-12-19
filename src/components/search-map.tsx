@@ -1,12 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { MapSkeleton } from "@/components/skeletons";
 import type { MapPin } from "@/lib/map-cluster";
 import type { MapBounds } from "@/components/listing-map";
 
 const ListingMap = dynamic(() => import("@/components/listing-map").then((mod) => mod.ListingMap), {
   ssr: false,
-  loading: () => <div className="flex h-full items-center justify-center bg-forest-900 text-sm text-gold-200">Loading map…</div>,
+  loading: () => <MapSkeleton />,
 });
 
 export function SearchMap(props: {
@@ -16,6 +17,7 @@ export function SearchMap(props: {
   onHover: (id: string | null) => void;
   onSelect: (id: string) => void;
   onBounds: (bounds: MapBounds) => void;
+  layoutKey?: string;
 }) {
   return <ListingMap {...props} />;
 }

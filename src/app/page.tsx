@@ -22,12 +22,12 @@ export default async function HomePage() {
   return (
     <>
       <section className="bg-forest-950 text-cream">
-        <Container className="grid items-center gap-12 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
+        <Container className="grid items-center gap-8 py-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-24">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-300">
               Halifax · portfolio demo
             </p>
-            <h1 className="mt-4 max-w-xl font-serif text-5xl leading-[1.05] tracking-tight text-gold-200 sm:text-6xl">
+            <h1 className="mt-4 max-w-xl font-serif text-4xl leading-[1.05] tracking-tight text-gold-200 sm:text-6xl">
               Book the showing. We find the realtor.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream/85">
@@ -88,14 +88,14 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-700">Sample board</p>
-              <h2 className="mt-2 font-serif text-4xl text-forest-950">Homes that are not for sale</h2>
+              <h2 className="mt-2 font-serif text-3xl text-forest-950 sm:text-4xl">Homes that are not for sale</h2>
             </div>
             <Link className="text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/listings">
               Open search
             </Link>
           </div>
           {databaseReady ? (
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {featured.map((listing) => (
                 <ListingCard key={listing.id} listing={listing} />
               ))}
@@ -112,7 +112,7 @@ export default async function HomePage() {
         <Container className="grid items-center gap-8 py-14 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-300">Buyer cashback</p>
-            <h2 className="mt-2 font-serif text-4xl text-gold-200">Half the buy-side commission, as an estimate.</h2>
+            <h2 className="mt-2 font-serif text-3xl text-gold-200 sm:text-4xl">Half the buy-side commission, as an estimate.</h2>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-cream/80">
               On a {formatCad(example.price)} home at the default {example.buySideRatePercent}% rate, the buy-side
               commission is {formatCad(example.commission)} and the estimated buyer share is {formatCad(example.cashback)}.
@@ -124,7 +124,7 @@ export default async function HomePage() {
           </div>
           <div className="rounded-3xl border border-gold-500/30 p-6">
             <p className="font-mono text-sm text-gold-200">price × 2.5% × 50%</p>
-            <p className="mt-4 font-serif text-5xl text-gold-200">{formatCad(example.cashback)}</p>
+            <p className="mt-4 font-serif text-4xl text-gold-200 sm:text-5xl">{formatCad(example.cashback)}</p>
             <p className="mt-3 text-sm text-cream/75">
               Rebates must be disclosed and approved by the brokerage and must comply with the NSREC. This is not legal
               advice.

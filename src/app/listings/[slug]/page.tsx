@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { CashbackCalculator } from "@/components/cashback-calculator";
 import { ListingFavorite } from "@/components/listing-favorite";
 import { ListingGallery } from "@/components/listing-gallery";
+import { ListingMobileBooking } from "@/components/listing-mobile-booking";
 import { PaymentEstimator } from "@/components/payment-estimator";
 import { ShowingRequestForm } from "@/components/showing-request-form";
 import { Container, Panel } from "@/components/ui";
@@ -33,24 +34,27 @@ export default async function ListingDetailPage({
   const returnTo = `/listings/${listing.slug}`;
 
   return (
-    <Container className="py-10">
-      <Link className="text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/listings">
+    <Container className="overflow-x-hidden py-6 pb-48 lg:py-10 lg:pb-10">
+      <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/listings">
         Back to map search
       </Link>
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="space-y-6">
-          <ListingGallery photos={listing.photos} propertyType={listing.propertyType} />
-          <p className="rounded-2xl bg-gold-200/80 px-4 py-3 text-sm font-medium text-forest-950">{SAMPLE_LISTING_BANNER}</p>
+      <div className="mt-4 grid min-w-0 gap-8 lg:mt-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="min-w-0 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-700">
                 {listing.neighbourhood} · {listing.city}, {listing.province}
               </p>
-              <h1 className="mt-2 font-serif text-4xl tracking-tight text-forest-950 sm:text-5xl">{listing.address}</h1>
-              <p className="mt-3 font-serif text-4xl text-forest-800">{formatCad(listing.price)}</p>
+              <h1 className="mt-2 font-serif text-3xl tracking-tight text-forest-950 sm:text-5xl">{listing.address}</h1>
+              <p className="mt-3 font-serif text-3xl text-forest-800 sm:text-4xl">{formatCad(listing.price)}</p>
+              <p className="mt-2 text-sm text-muted">
+                {formatCount(listing.beds)} bd · {formatCount(listing.baths)} ba · {listing.sqft.toLocaleString("en-CA")} sq ft · {listing.propertyType}
+              </p>
             </div>
             <ListingFavorite listingId={listing.id} />
           </div>
+          <ListingGallery photos={listing.photos} propertyType={listing.propertyType} />
+          <p className="rounded-2xl bg-gold-200/80 px-4 py-3 text-sm font-medium text-forest-950">{SAMPLE_LISTING_BANNER}</p>
           <p className="text-sm text-forest-900">
             {listing.fakeMlsNumber} · {listing.status} · Listed by {listing.sellerBrokerage}
           </p>
@@ -74,9 +78,9 @@ export default async function ListingDetailPage({
               ["Condo fees", listing.condoFees ? formatCad(listing.condoFees) : "—"],
               ["Sample PID", listing.pidSample],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-2xl border border-forest-900/10 bg-white px-3 py-3">
+              <div key={label} className="min-w-0 rounded-2xl border border-forest-900/10 bg-white px-3 py-3">
                 <dt className="text-xs uppercase tracking-wider text-muted">{label}</dt>
-                <dd className="mt-1 font-semibold text-forest-950">{value}</dd>
+                <dd className="mt-1 break-words font-semibold text-forest-950">{value}</dd>
               </div>
             ))}
           </dl>
@@ -93,14 +97,39 @@ export default async function ListingDetailPage({
             <ul className="mt-4 space-y-2 text-sm">
               {listing.priceHistory.map((event) => (
                 <li key={`${event.date}-${event.event}`} className="flex justify-between gap-3 border-b border-forest-900/5 py-2">
-                  <span>
+                  <span className="min-w-0 break-words">
                     {event.date} · {event.event}
                   </span>
-                  <span className="font-semibold">{formatCad(event.price)}</span>
+                  <span className="shrink-0 font-semibold">{formatCad(event.price)}</span>
                 </li>
               ))}
             </ul>
           </Panel>
+          <div className="space-y-5 lg:hidden">
+            <Panel>
+              <h2 className="font-serif text-2xl text-forest-950">Monthly payment and closing costs</h2>
+              <div className="mt-4">
+                <PaymentEstimator
+                  price={listing.price}
+                  taxesAnnual={listing.taxesAnnual}
+                  condoFees={listing.condoFees}
+                  assessmentValue={listing.assessmentValue}
+                  municipality={listing.municipality}
+                />
+              </div>
+            </Panel>
+            <Panel>
+              <h2 className="font-serif text-2xl text-forest-950">Buyer cashback estimate</h2>
+              <div className="mt-4">
+                <CashbackCalculator initialPrice={listing.price} />
+              </div>
+              <p className="mt-3 text-sm">
+                <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href="/cashback/terms">
+                  Read the rebate terms
+                </Link>
+              </p>
+            </Panel>
+          </div>
           <Panel>
             <h2 className="font-serif text-2xl text-forest-950">Nearby sample comparables</h2>
             <ul className="mt-4 space-y-3">
@@ -119,7 +148,7 @@ export default async function ListingDetailPage({
           <p className="text-xs leading-relaxed text-muted">{IDX_DISCLAIMER}</p>
           <p className="text-xs leading-relaxed text-muted">{BROKERAGE_ATTRIBUTION}</p>
         </div>
-        <div className="space-y-5">
+        <div className="hidden space-y-5 lg:block">
           <Panel>
             <h2 className="font-serif text-3xl text-forest-950">Request a showing</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -158,13 +187,14 @@ export default async function ListingDetailPage({
           </Panel>
         </div>
       </div>
+      <ListingMobileBooking listingId={listing.id} returnTo={returnTo} price={listing.price} status={listing.status} />
     </Container>
   );
 }
 
 function HistoryTable({ title, rows }: { title: string; rows: { year: number; value: number }[] }) {
   return (
-    <div>
+    <div className="min-w-0">
       <h3 className="text-sm font-semibold text-forest-950">{title}</h3>
       <table className="mt-2 w-full text-left text-sm">
         <tbody>
