@@ -4,19 +4,25 @@ import { redirect } from "next/navigation";
 import { Container, PageIntro, Panel } from "@/components/ui";
 import { StatusPill } from "@/components/status-pill";
 import { getSession } from "@/lib/auth";
+import { estimateCashback } from "@/lib/cashback";
 import { prisma } from "@/lib/db";
-import { ROLES, SHOWING_LABEL, homeForRole } from "@/lib/domain";
+import { MILESTONE_LABEL, ROLES, SHOWING_LABEL, homeForRole, queryValue } from "@/lib/domain";
 import { formatCad } from "@/lib/format";
 import { formatHalifax } from "@/lib/time";
 
 export const metadata: Metadata = { title: "My file" };
 
-export default async function BuyerPage() {
+export default async function BuyerPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const session = await getSession();
   if (!session) redirect("/login?next=/buyer");
   if (session.role !== ROLES.BUYER) redirect(homeForRole(session.role));
+  const requested = queryValue((await searchParams).requested) === "1";
 
-  const [showings, journeys] = await Promise.all([
+  const [showings, journeys, favorites, unread] = await Promise.all([
     prisma.showing.findMany({
       where: { buyerId: session.userId },
       orderBy: { startsAt: "desc" },
@@ -27,6 +33,8 @@ export default async function BuyerPage() {
       orderBy: { createdAt: "desc" },
       include: { tasks: true, showing: true },
     }),
+    prisma.favorite.count({ where: { userId: session.userId } }),
+    prisma.message.count({ where: { userId: session.userId, channel: "IN_APP", readAt: null } }),
   ]);
 
   const now = new Date();
@@ -36,16 +44,40 @@ export default async function BuyerPage() {
       <PageIntro
         eyebrow="Buyer"
         title={`Hello, ${session.name.split(" ")[0]}.`}
-        lede="Showings you have requested, and the purchase files that open once a realtor accepts."
+        lede="Showings you have requested, saved homes, messages, and the purchase files that open once a realtor accepts."
       />
+      {requested ? (
+        <p className="mt-6 rounded-2xl border border-forest-600/30 bg-forest-100 px-4 py-3 text-sm text-forest-950">
+          Your showing request is in. A confirmation is in your message log, and a licensed realtor can accept it from the dispatch board.
+        </p>
+      ) : null}
       <div className="mt-8 flex flex-wrap gap-3">
         <Link className="rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-cream" href="/listings">
-          Book another showing
+          Search homes
+        </Link>
+        <Link className="rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/saved">
+          Saved homes ({favorites})
+        </Link>
+        <Link className="rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/messages">
+          Messages{unread ? ` (${unread})` : ""}
         </Link>
         <Link className="rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/listings/paste">
           Paste an address
         </Link>
       </div>
+      {journeys[0] ? (
+        <p className="mt-6 text-sm text-forest-800">
+          Latest cashback estimate {formatCad(estimateCashback(journeys[0].price, journeys[0].commissionRatePercent).cashback)} ·{" "}
+          {MILESTONE_LABEL[journeys[0].milestone] ?? journeys[0].milestone}
+        </p>
+      ) : showings[0] ? (
+        <p className="mt-6 text-sm text-forest-800">
+          Cashback estimate on your latest request: {formatCad(estimateCashback(showings[0].price).cashback)}.{" "}
+          <Link className="underline-offset-4 hover:underline" href="/cashback/terms">
+            Terms
+          </Link>
+        </p>
+      ) : null}
 
       <section className="mt-10">
         <h2 className="font-serif text-3xl text-forest-950">Showings</h2>
@@ -86,7 +118,8 @@ export default async function BuyerPage() {
                 <h3 className="mt-2 font-serif text-2xl text-forest-950">{journey.addressLabel}</h3>
                 <p className="mt-2 text-sm text-muted">
                   {journey.showing ? formatHalifax(journey.showing.startsAt) : "No showing time"} · {done} of{" "}
-                  {journey.tasks.length} steps done · estimate price {formatCad(journey.price)}
+                  {journey.tasks.length} steps done · {MILESTONE_LABEL[journey.milestone] ?? journey.milestone} · estimate
+                  price {formatCad(journey.price)}
                 </p>
                 <Link
                   className="mt-4 inline-flex text-sm font-semibold text-forest-800 underline-offset-4 hover:underline"

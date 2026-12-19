@@ -11,9 +11,31 @@ export const NEIGHBOURHOODS = [
   "Clayton Park",
   "Fairview",
   "Spryfield",
+  "Waverley",
+  "Sackville",
+  "Lower Sackville",
+  "Fall River",
+  "Cole Harbour",
+  "Eastern Passage",
+  "Timberlea",
+  "Hammonds Plains",
+  "Tantallon",
+  "Rockingham",
 ] as const;
 
 export type Neighbourhood = (typeof NEIGHBOURHOODS)[number];
+
+export const COMMUNITIES = [
+  "Halifax",
+  "Dartmouth",
+  "Bedford",
+  "Sackville",
+  "Waverley",
+  "Fall River",
+  "Cole Harbour",
+  "Timberlea",
+  "Tantallon",
+] as const;
 
 export function isNeighbourhood(value: string): value is Neighbourhood {
   return (NEIGHBOURHOODS as readonly string[]).includes(value);

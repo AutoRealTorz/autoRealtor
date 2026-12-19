@@ -5,7 +5,16 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { estimateCashback } from "@/lib/cashback";
 import { prisma } from "@/lib/db";
-import { ROLES, SERVICE_STATUS, TASK_STATUS, type ServiceStatus, type TaskStatus } from "@/lib/domain";
+import {
+  CASHBACK_STATUS,
+  JOURNEY_MILESTONES,
+  ROLES,
+  SERVICE_STATUS,
+  TASK_STATUS,
+  type JourneyMilestone,
+  type ServiceStatus,
+  type TaskStatus,
+} from "@/lib/domain";
 import { serviceByKind } from "@/lib/services";
 
 async function ownedJourney(journeyId: string, userId: string) {
@@ -92,6 +101,54 @@ export async function updateService(formData: FormData) {
 
   revalidatePath(`/buyer/journeys/${booking.journeyId}`);
   revalidatePath("/admin");
+}
+
+export async function updateJourneyMilestone(formData: FormData) {
+  const session = await getSession();
+  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/realtor");
+  const journeyId = String(formData.get("journeyId") ?? "");
+  const milestone = String(formData.get("milestone") ?? "");
+  if (!(JOURNEY_MILESTONES as readonly string[]).includes(milestone)) redirect("/realtor");
+  const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId } });
+  const journey = await prisma.purchaseJourney.findUnique({ where: { id: journeyId } });
+  if (!profile || !journey || journey.realtorId !== profile.id) redirect("/realtor");
+
+  const cashbackStatus =
+    milestone === "CASHBACK"
+      ? CASHBACK_STATUS.PENDING_BROKER
+      : milestone === "CLOSING"
+        ? CASHBACK_STATUS.ESTIMATED
+        : journey.cashbackStatus;
+
+  await prisma.purchaseJourney.update({
+    where: { id: journeyId },
+    data: { milestone: milestone as JourneyMilestone, cashbackStatus },
+  });
+  revalidatePath("/realtor");
+  revalidatePath("/buyer");
+  revalidatePath(`/buyer/journeys/${journeyId}`);
+}
+
+export async function markCashbackPaid(formData: FormData) {
+  const session = await getSession();
+  if (!session || (session.role !== ROLES.ADMIN && session.role !== ROLES.REALTOR)) {
+    redirect("/login");
+  }
+  const journeyId = String(formData.get("journeyId") ?? "");
+  const journey = await prisma.purchaseJourney.findUnique({ where: { id: journeyId } });
+  if (!journey) redirect("/admin");
+  if (session.role === ROLES.REALTOR) {
+    const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId } });
+    if (!profile || journey.realtorId !== profile.id) redirect("/realtor");
+  }
+  await prisma.purchaseJourney.update({
+    where: { id: journeyId },
+    data: { milestone: "CASHBACK", cashbackStatus: CASHBACK_STATUS.PAID },
+  });
+  revalidatePath("/realtor");
+  revalidatePath("/admin");
+  revalidatePath("/buyer");
+  revalidatePath(`/buyer/journeys/${journeyId}`);
 }
 
 export async function saveEstimate(formData: FormData) {

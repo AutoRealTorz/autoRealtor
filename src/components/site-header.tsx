@@ -17,7 +17,7 @@ export async function SiteHeader() {
           <Logo />
           <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gold-200">
             <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/listings">
-              Sample homes
+              Search
             </Link>
             <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/listings/paste">
               Paste a listing
@@ -26,14 +26,22 @@ export async function SiteHeader() {
               Cashback
             </Link>
             {session?.role === "BUYER" ? (
-              <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/buyer">
-                My file
-              </Link>
+              <>
+                <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/buyer">
+                  My file
+                </Link>
+                <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/buyer/saved">
+                  Saved
+                </Link>
+                <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/buyer/messages">
+                  Messages
+                </Link>
+              </>
             ) : null}
             {session?.role === "REALTOR" ? (
               <>
                 <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/realtor">
-                  Requests
+                  Dispatch
                 </Link>
                 <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/realtor/profile">
                   Areas and hours

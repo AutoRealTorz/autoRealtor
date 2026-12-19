@@ -1,20 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { claimUnmatched } from "@/app/actions/showings";
+import { markCashbackPaid, updateJourneyMilestone } from "@/app/actions/journey";
+import { Flash } from "@/components/flash";
 import { StatusPill } from "@/components/status-pill";
-import { Container, PageIntro, Panel } from "@/components/ui";
+import { Container, PageIntro, Panel, btnGhost, btnPrimary } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { ROLES, SHOWING_LABEL, SHOWING_STATUS, homeForRole } from "@/lib/domain";
+import { JOURNEY_MILESTONES, MILESTONE_LABEL, ROLES, SHOWING_LABEL, SHOWING_STATUS, homeForRole, queryValue } from "@/lib/domain";
 import { weekdayLabel } from "@/lib/format";
 import { formatClock, formatHalifax } from "@/lib/time";
 
-export const metadata: Metadata = { title: "Requests" };
+export const metadata: Metadata = { title: "Dispatch" };
 
-export default async function RealtorPage() {
+export default async function RealtorPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const session = await getSession();
   if (!session) redirect("/login?next=/realtor");
   if (session.role !== ROLES.REALTOR) redirect(homeForRole(session.role));
+  const error = queryValue((await searchParams).error);
 
   const profile = await prisma.realtorProfile.findUnique({
     where: { userId: session.userId },
@@ -24,6 +32,10 @@ export default async function RealtorPage() {
       showings: {
         orderBy: { startsAt: "asc" },
         include: { buyer: true },
+      },
+      journeys: {
+        orderBy: { createdAt: "desc" },
+        include: { buyer: true, showing: true },
       },
     },
   });
@@ -35,10 +47,18 @@ export default async function RealtorPage() {
     );
   }
 
+  const areaNames = profile.areas.map((area) => area.neighbourhood);
+  const unmatched = await prisma.showing.findMany({
+    where: { status: SHOWING_STATUS.UNMATCHED, neighbourhood: { in: areaNames } },
+    include: { buyer: true },
+    orderBy: { createdAt: "desc" },
+  });
+
   const now = new Date();
   const waiting = profile.showings.filter((showing) => showing.status === SHOWING_STATUS.MATCHED);
   const accepted = profile.showings.filter(
-    (showing) => showing.status === SHOWING_STATUS.ACCEPTED && showing.startsAt >= now,
+    (showing) =>
+      (showing.status === SHOWING_STATUS.ACCEPTED || showing.status === SHOWING_STATUS.CONFIRMED) && showing.startsAt >= now,
   );
   const earlier = profile.showings.filter((showing) => !waiting.includes(showing) && !accepted.includes(showing));
 
@@ -46,9 +66,10 @@ export default async function RealtorPage() {
     <Container className="py-12">
       <PageIntro
         eyebrow={profile.brokerage}
-        title={session.name}
-        lede={profile.bio}
+        title={`${session.name} · dispatch`}
+        lede="Incoming requests in your areas, visits you have claimed, and buyer files from showing through cashback payout."
       />
+      <Flash message={error} />
       <p className="mt-4 text-sm text-forest-800">
         Sample licence {profile.licenceNumber} · {profile.rating.toFixed(1)} from {profile.reviewCount} sample reviews ·{" "}
         {profile.active ? "Accepting requests" : "Paused"}
@@ -72,7 +93,7 @@ export default async function RealtorPage() {
       </Link>
 
       <section className="mt-10">
-        <h2 className="font-serif text-3xl text-forest-950">Waiting on you</h2>
+        <h2 className="font-serif text-3xl text-forest-950">Offered to you</h2>
         <div className="mt-4 grid gap-4">
           {waiting.length === 0 ? <p className="text-sm text-muted">No requests are waiting.</p> : null}
           {waiting.map((showing) => (
@@ -82,11 +103,70 @@ export default async function RealtorPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="font-serif text-3xl text-forest-950">Accepted</h2>
+        <h2 className="font-serif text-3xl text-forest-950">Unmatched in your areas</h2>
+        <div className="mt-4 grid gap-4">
+          {unmatched.length === 0 ? <p className="text-sm text-muted">No unmatched requests in your neighbourhoods.</p> : null}
+          {unmatched.map((showing) => (
+            <Panel key={showing.id} className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="font-semibold text-forest-950">{showing.addressLabel}</p>
+                <p className="mt-1 text-sm text-muted">
+                  {formatHalifax(showing.startsAt)} · {showing.buyer.name}
+                </p>
+              </div>
+              <form action={claimUnmatched}>
+                <input type="hidden" name="showingId" value={showing.id} />
+                <button className={btnPrimary} type="submit">
+                  Claim showing
+                </button>
+              </form>
+            </Panel>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="font-serif text-3xl text-forest-950">Accepted and confirmed</h2>
         <div className="mt-4 grid gap-4">
           {accepted.length === 0 ? <p className="text-sm text-muted">No accepted visits yet.</p> : null}
           {accepted.map((showing) => (
             <ShowingRow key={showing.id} showing={showing} />
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="font-serif text-3xl text-forest-950">Buyer journeys</h2>
+        <div className="mt-4 grid gap-4">
+          {profile.journeys.length === 0 ? <p className="text-sm text-muted">A file opens when you accept a showing.</p> : null}
+          {profile.journeys.map((journey) => (
+            <Panel key={journey.id}>
+              <p className="font-semibold text-forest-950">{journey.addressLabel}</p>
+              <p className="mt-1 text-sm text-muted">
+                {journey.buyer.name} · {MILESTONE_LABEL[journey.milestone] ?? journey.milestone} · cashback {journey.cashbackStatus.toLowerCase()}
+              </p>
+              <form action={updateJourneyMilestone} className="mt-4 flex flex-wrap items-center gap-2">
+                <input type="hidden" name="journeyId" value={journey.id} />
+                <select className="rounded-xl border border-forest-900/15 px-3 py-2 text-sm" name="milestone" defaultValue={journey.milestone}>
+                  {JOURNEY_MILESTONES.map((milestone) => (
+                    <option key={milestone} value={milestone}>
+                      {MILESTONE_LABEL[milestone]}
+                    </option>
+                  ))}
+                </select>
+                <button className={btnGhost} type="submit">
+                  Update milestone
+                </button>
+              </form>
+              {journey.milestone === "CASHBACK" || journey.cashbackStatus === "PENDING_BROKER" ? (
+                <form action={markCashbackPaid} className="mt-3">
+                  <input type="hidden" name="journeyId" value={journey.id} />
+                  <button className={btnPrimary} type="submit">
+                    Record brokerage cashback payout
+                  </button>
+                </form>
+              ) : null}
+            </Panel>
           ))}
         </div>
       </section>

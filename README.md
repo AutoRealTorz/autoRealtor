@@ -1,6 +1,6 @@
 # autoRealtor
 
-autoRealtor is a Halifax home-buying demo: a buyer books a showing, the app offers it to an available realtor, and the same file then carries the purchase from offer to closing. It is the real-estate version of requesting a ride. A buyer asks for a time. A nearby licensee who is free accepts and shows the home.
+autoRealtor is a Nova Scotia home-buying demo: a buyer searches a map and list of sample homes, requests a showing, and a nearby licensee accepts it Uber-style. The same file then carries the purchase from offer to closing and cashback.
 
 This repository is a portfolio piece for **Milan Gonda** of **Keller Williams Select Realty** in Halifax, Nova Scotia. It is not an official Keller Williams product. Every listing is invented. Ratings, review counts, and licence numbers are sample data, including Milan’s.
 
@@ -43,18 +43,20 @@ Camille, Priya, Owen, Avery, and Riley are fictional. New visitors can register 
 
 ### A path through the product
 
-1. Open **88 Fictional Harbourview** in the South End. Leave the suggested time, which is the next Tuesday–Saturday at 11:00 Atlantic.
-2. Sign in as Avery and request the showing. Milan is offered it first: he covers the South End, he is free, and his sample rating is 4.9. Camille is next in line.
-3. Sign in as Milan and accept. Decline instead if you want to see the visit move to Camille.
-4. Sign back in as Avery. The purchase file has a checklist, short advice notes, and five service bookings (inspection, radon, lawyer, mortgage, insurance). Each service has a status.
-5. Change the buy-side rate on the cashback estimate and save it.
+1. Open **Search** and use the map, list, and filters across Halifax, Dartmouth, Bedford, Sackville, Waverley, and nearby communities.
+2. Open **88 Fictional Harbourview**. Review photos, sample assessment and tax history, the payment and deed-transfer estimator, and the cashback terms.
+3. Request a showing as a visitor: enter name, email, and mobile. The app creates a buyer account, signs you in, and writes a confirmation to Messages.
+4. Sign in as Milan and accept from Dispatch. Confirm the time. Decline instead if you want to see the visit move to Camille.
+5. Sign back in as the buyer. The purchase file has a checklist, saved homes, messages, and a cashback estimate.
 6. Sign in as Riley. Admin sees every showing and every service booking.
 
 Other neighbourhoods behave differently on purpose. A weekday in Bedford offers Priya before Owen. Sunday in Bedford offers Owen, because Priya does not work Sundays. The North End sample house matches nobody.
 
 ## What it does
 
-- Buyers browse fictional Halifax-area listings or paste an address and a neighbourhood.
+- Buyers search fictional HRM-area listings on a split map and list, with filters, hover sync, and saved homes.
+- Listing pages show sample photos, specs, assessment and tax history, price history, monthly payment and Nova Scotia closing-cost estimates, cashback with NSREC terms, comparables, and a showing request.
+- A visitor can request a showing without an account. Submitting creates a buyer account, signs them in, and sends a demo email/SMS/in-app confirmation through a messaging adapter.
 - A showing request is matched on service area, a free hour, and then rating, with open workload and review count as tie-breaks.
 - The matched realtor accepts or declines. A decline offers the visit to the next person in line.
 - After an accept, the buyer gets a checklist and timeline from the showing through offer, conditions, and closing, with an advice note on each step.
@@ -146,7 +148,7 @@ GitHub Actions (`.github/workflows/ci.yml`) installs dependencies, migrates and 
 
 ## Roadmap
 
-- MLS / CREA DDF listing feed, so pasted addresses and fictional cards can be replaced with real active listings
+- Live NSAR IDX feed behind the listing data-source adapter, after brokerage approval. Do not scrape ViewPoint or Property Online.
 - Payments
 - E-sign
 - A mobile app
