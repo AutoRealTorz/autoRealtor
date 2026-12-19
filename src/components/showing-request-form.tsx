@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { bookShowing } from "@/app/actions/showings";
 import { Flash } from "@/components/flash";
 import { Field, btnPrimary, inputClass } from "@/components/ui";
+import { EXPRESS_ALERT_CONSENT_TEXT } from "@/lib/casl";
 import { WWREI_TEXT } from "@/lib/copy";
 import { showingTimeOptions } from "@/lib/time";
 
@@ -81,7 +82,7 @@ export function ShowingRequestForm({
       {!signedInBuyer ? (
         <label className="flex items-start gap-2 text-sm leading-relaxed text-forest-900">
           <input className="mt-1" type="checkbox" name="marketingConsent" />
-          <span>Optional: send me occasional home matches. Transactional showing messages do not need this box.</span>
+          <span>{EXPRESS_ALERT_CONSENT_TEXT}</span>
         </label>
       ) : null}
       <button className={btnPrimary} type="submit">

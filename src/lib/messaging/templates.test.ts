@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderShowingRequested } from "./templates";
+import { renderSavedSearchAlert, renderShowingRequested } from "./templates";
 
 describe("showing templates", () => {
   it("includes the listing and brokerage in the confirmation", () => {
@@ -12,5 +12,22 @@ describe("showing templates", () => {
     expect(rendered.subject).toMatch(/Harbourview/);
     expect(rendered.emailBody).toMatch(/Keller Williams Select Realty/);
     expect(rendered.smsBody).toMatch(/showing request/);
+    expect(rendered.emailBody).toMatch(/Keller Williams Select Realty/);
+  });
+
+  it("puts sender identification and an unsubscribe link on commercial alerts", () => {
+    const rendered = renderSavedSearchAlert({
+      buyerFirstName: "Avery",
+      listingAddress: "88 Fictional Harbourview, South End",
+      preferredTimes: "",
+      brokerage: "Keller Williams Select Realty",
+      unsubscribeToken: "abc123",
+      searchName: "South End",
+      alertSummary: "A home matches your saved search.",
+    });
+    expect(rendered.commercial).toBe(true);
+    expect(rendered.emailBody).toMatch(/Unsubscribe: \/unsubscribe\/abc123/);
+    expect(rendered.emailBody).toMatch(/Barrington/);
+    expect(rendered.smsBody).toMatch(/\/unsubscribe\/abc123/);
   });
 });

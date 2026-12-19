@@ -38,6 +38,9 @@ yarn-error.log*
 /prisma/*.db
 /prisma/*.db-journal
 
+# local demo document vault
+/storage/
+
 # vercel
 .vercel
 

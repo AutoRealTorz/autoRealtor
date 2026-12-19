@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { claimUnmatched } from "@/app/actions/showings";
 import { markCashbackPaid, updateJourneyMilestone } from "@/app/actions/journey";
+import { openTransactionFile } from "@/app/actions/transactions";
+import { processExpiredOffers } from "@/lib/dispatch";
 import { Flash } from "@/components/flash";
 import { StatusPill } from "@/components/status-pill";
 import { Container, PageIntro, Panel, btnGhost, btnPrimary } from "@/components/ui";
@@ -23,6 +25,7 @@ export default async function RealtorPage({
   if (!session) redirect("/login?next=/realtor");
   if (session.role !== ROLES.REALTOR) redirect(homeForRole(session.role));
   const error = queryValue((await searchParams).error);
+  await processExpiredOffers();
 
   const profile = await prisma.realtorProfile.findUnique({
     where: { userId: session.userId },
@@ -35,7 +38,7 @@ export default async function RealtorPage({
       },
       journeys: {
         orderBy: { createdAt: "desc" },
-        include: { buyer: true, showing: true },
+        include: { buyer: true, showing: true, transaction: true },
       },
     },
   });
@@ -49,7 +52,7 @@ export default async function RealtorPage({
 
   const areaNames = profile.areas.map((area) => area.neighbourhood);
   const unmatched = await prisma.showing.findMany({
-    where: { status: SHOWING_STATUS.UNMATCHED, neighbourhood: { in: areaNames } },
+    where: { status: { in: [SHOWING_STATUS.UNMATCHED, SHOWING_STATUS.FALLBACK] }, neighbourhood: { in: areaNames } },
     include: { buyer: true },
     orderBy: { createdAt: "desc" },
   });
@@ -58,7 +61,11 @@ export default async function RealtorPage({
   const waiting = profile.showings.filter((showing) => showing.status === SHOWING_STATUS.MATCHED);
   const accepted = profile.showings.filter(
     (showing) =>
-      (showing.status === SHOWING_STATUS.ACCEPTED || showing.status === SHOWING_STATUS.CONFIRMED) && showing.startsAt >= now,
+      (showing.status === SHOWING_STATUS.ACCEPTED ||
+        showing.status === SHOWING_STATUS.CLAIMED ||
+        showing.status === SHOWING_STATUS.BOOKED_IN_SHOWINGTIME ||
+        showing.status === SHOWING_STATUS.CONFIRMED) &&
+      showing.startsAt >= now,
   );
   const earlier = profile.showings.filter((showing) => !waiting.includes(showing) && !accepted.includes(showing));
 
@@ -103,7 +110,7 @@ export default async function RealtorPage({
       </section>
 
       <section className="mt-10">
-        <h2 className="font-serif text-3xl text-forest-950">Unmatched in your areas</h2>
+        <h2 className="font-serif text-3xl text-forest-950">Unmatched and fallback in your areas</h2>
         <div className="mt-4 grid gap-4">
           {unmatched.length === 0 ? <p className="text-sm text-muted">No unmatched requests in your neighbourhoods.</p> : null}
           {unmatched.map((showing) => (
@@ -156,6 +163,12 @@ export default async function RealtorPage({
                 </select>
                 <button className={btnGhost} type="submit">
                   Update milestone
+                </button>
+              </form>
+              <form action={openTransactionFile} className="mt-3">
+                <input type="hidden" name="journeyId" value={journey.id} />
+                <button className={btnGhost} type="submit">
+                  {journey.transaction ? "Open transaction file" : "Open transaction file"}
                 </button>
               </form>
               {journey.milestone === "CASHBACK" || journey.cashbackStatus === "PENDING_BROKER" ? (

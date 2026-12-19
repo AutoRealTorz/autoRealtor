@@ -47,8 +47,10 @@ Camille, Priya, Owen, Avery, and Riley are fictional. New visitors can register 
 2. Open **88 Fictional Harbourview**. Review photos, sample assessment and tax history, the payment and deed-transfer estimator, and the cashback terms.
 3. Request a showing as a visitor: enter name, email, and mobile. The app creates a buyer account, signs you in, and writes a confirmation to Messages.
 4. Sign in as Milan and accept from Dispatch. Confirm the time. Decline instead if you want to see the visit move to Camille.
-5. Sign back in as the buyer. The purchase file has a checklist, saved homes, messages, and a cashback estimate.
-6. Sign in as Riley. Admin sees every showing and every service booking.
+5. Sign back in as the buyer. Save a search from the map, open Saved searches, opt in on the Consent centre, then Preview or Run alerts. Use the unsubscribe link to stop commercial messages.
+6. On a claimed showing, the realtor copies ShowingTime details, downloads an `.ics` file, and marks the visit booked in ShowingTime. Use **Simulate timeout / escalate** on an open offer to move it to the next realtor or the broker fallback queue.
+7. From the purchase file, open the transaction file: demo-sign WWREI, the BBA, and the written rebate schedule; track conditions; attach a vault document; and request a consented partner referral.
+8. Sign in as Riley. Admin sees every showing, the fallback queue, the compliance review queue, and the append-only audit log.
 
 Other neighbourhoods behave differently on purpose. A weekday in Bedford offers Priya before Owen. Sunday in Bedford offers Owen, because Priya does not work Sundays. The North End sample house matches nobody.
 
@@ -63,6 +65,11 @@ Other neighbourhoods behave differently on purpose. A weekday in Bedford offers 
 - The buyer can request a home inspection, a radon test, a lawyer, a mortgage broker, and an insurance quote, and move each one through requested, scheduled, complete, or cancelled.
 - A cashback calculator does price × buy-side commission × 50%. The rate defaults to 2.5% and can be edited. The result is labeled as an estimate.
 - Realtors edit the neighbourhoods they cover and their weekly hours.
+- Buyers can save map/filter searches and run instant, daily, or weekly alerts after express CASL consent. Showing inquiries record six-month implied consent. Commercial messages carry sender identification and a one-click unsubscribe. Quiet hours in America/Halifax hold commercial SMS.
+- Realtor offers expire after a configurable window (15 minutes by default). Unclaimed offers escalate, then land in the broker fallback queue.
+- A claimed realtor gets a ShowingTime booking helper: copy structured details, download an `.ics` invite, and move the showing through claimed → booked in ShowingTime → confirmed → completed.
+- Once a buyer moves forward, the transaction file holds WWREI and BBA demo e-sign with the written rebate schedule, an offer and condition tracker, a document vault, consented partner referrals, and FINTRAC status with a vendor reference only.
+- Brokers review a compliance queue and an append-only audit log.
 - Admin can see all showings and service bookings.
 
 ## Screenshots
@@ -134,7 +141,7 @@ scripts/setup.sh       the one setup command
 
 Sessions last 14 days. Server actions check the role and the owner of the record before they change anything. A buyer cannot accept a showing. A realtor cannot open another buyer’s checklist. Admin can read every booking.
 
-There is no payment, no e-sign, and no live listing feed. Service “bookings” update a status on the purchase file. The provider names are fictional.
+There is no live payment rail, no vendor e-sign envelope, and no live listing feed. Demo e-sign records a typed name and timestamp. Document storage uses a local vault adapter. Email and SMS stay on the demo messaging adapter. Service “bookings” and partner referrals update a status on the purchase file. The provider names are fictional. SQLite remains the local and CI database, behind Prisma so Postgres can replace it later.
 
 ## Tests and CI
 

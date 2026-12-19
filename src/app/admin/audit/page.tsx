@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { Container, PageIntro } from "@/components/ui";
+import { parseAuditPayload } from "@/lib/audit";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { ROLES, homeForRole } from "@/lib/domain";
+import { formatHalifax } from "@/lib/time";
+
+export const metadata: Metadata = { title: "Audit log" };
+
+export default async function AuditLogPage() {
+  const session = await getSession();
+  if (!session) redirect("/login?next=/admin/audit");
+  if (session.role !== ROLES.ADMIN) redirect(homeForRole(session.role));
+
+  const events = await prisma.auditLog.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 200,
+    include: { actor: true },
+  });
+
+  return (
+    <Container className="py-12">
+      <PageIntro
+        eyebrow="Broker"
+        title="Append-only compliance audit log"
+        lede="Showing requests, CASL consent and unsubscribe, dispatch offer/claim/timeout/escalation, WWREI and BBA acceptance, partner referral consent, and broker rebate approval."
+      />
+      <div className="mt-8 overflow-x-auto rounded-3xl border border-forest-900/10 bg-white">
+        <table className="min-w-full text-left text-sm">
+          <thead className="border-b border-forest-900/10 text-xs uppercase tracking-wider text-muted">
+            <tr>
+              <th className="px-4 py-3 font-medium">When</th>
+              <th className="px-4 py-3 font-medium">Event</th>
+              <th className="px-4 py-3 font-medium">Actor</th>
+              <th className="px-4 py-3 font-medium">Summary</th>
+            </tr>
+          </thead>
+          <tbody>
+            {events.length === 0 ? (
+              <tr>
+                <td className="px-4 py-4 text-muted" colSpan={4}>
+                  No audit events yet.
+                </td>
+              </tr>
+            ) : null}
+            {events.map((event) => (
+              <tr key={event.id} className="border-b border-forest-900/5 align-top last:border-0">
+                <td className="px-4 py-3 whitespace-nowrap">{formatHalifax(event.createdAt)}</td>
+                <td className="px-4 py-3 font-semibold text-forest-950">{event.eventType}</td>
+                <td className="px-4 py-3">{event.actor?.name ?? "System"}</td>
+                <td className="px-4 py-3">
+                  {event.summary}
+                  <pre className="mt-1 overflow-x-auto text-xs text-muted">{JSON.stringify(parseAuditPayload(event.payloadJson))}</pre>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Container>
+  );
+}

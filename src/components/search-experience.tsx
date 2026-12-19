@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { ListingCard } from "@/components/listing-card";
+import { SaveSearchForm } from "@/components/save-search-form";
 import { SearchMap } from "@/components/search-map";
 import { readLocalFavorites } from "@/components/favorite-button";
 import { inputClass } from "@/components/ui";
@@ -124,6 +125,10 @@ export function SearchExperience({
             <input type="checkbox" checked={followMap} onChange={(event) => setFollowMap(event.target.checked)} />
             Map area
           </label>
+          <SaveSearchForm
+            signedIn={signedIn}
+            criteria={{ q, city, neighbourhood, minPrice, maxPrice, minBeds, minBaths, propertyType }}
+          />
         </div>
       </div>
       <div className="grid min-h-0 flex-1 lg:grid-cols-[1.05fr_0.95fr]">

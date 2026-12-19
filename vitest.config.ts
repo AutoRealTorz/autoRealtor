@@ -1,8 +1,18 @@
+import path from "node:path";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+    },
+  },
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    env: {
+      DATABASE_URL: process.env.DATABASE_URL ?? "file:./dev.db",
+      AUTH_SECRET: process.env.AUTH_SECRET ?? "test-secret",
+    },
   },
 });

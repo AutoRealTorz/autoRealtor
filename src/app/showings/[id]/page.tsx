@@ -2,7 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { login } from "@/app/actions/auth";
-import { acceptRequest, cancelShowing, completeShowing, confirmShowing, declineRequest } from "@/app/actions/showings";
+import {
+  acceptRequest,
+  cancelShowing,
+  completeShowing,
+  confirmShowing,
+  declineRequest,
+  markBookedInShowingTime,
+  simulateOfferTimeout,
+} from "@/app/actions/showings";
+import { CopyButton } from "@/components/copy-button";
 import { WhenFields } from "@/components/when-fields";
 import { formatClock, halifaxDateInputValue, zonedParts } from "@/lib/time";
 import { Flash } from "@/components/flash";
@@ -11,9 +20,12 @@ import { Container, Panel, btnDanger, btnGhost, btnPrimary, inputClass } from "@
 import { getSession } from "@/lib/auth";
 import { SAMPLE_LISTING_BANNER } from "@/lib/copy";
 import { prisma } from "@/lib/db";
-import { ATTEMPT_LABEL, ROLES, SHOWING_LABEL, SHOWING_STATUS, queryValue } from "@/lib/domain";
+import { ATTEMPT_LABEL, ROLES, SHOWING_LABEL, SHOWING_STATUS, isClaimedShowing, queryValue } from "@/lib/domain";
+import { formatShowingTimeCopy } from "@/lib/showingtime";
+import { formatRemaining, remainingOfferMs } from "@/lib/timeouts";
 import { formatCad } from "@/lib/format";
 import { DEMO_EMAIL_SUFFIX, DEMO_PASSWORD } from "@/lib/sample-data";
+import { processExpiredOffers } from "@/lib/dispatch";
 import { formatHalifax } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Showing" };
@@ -28,6 +40,7 @@ export default async function ShowingPage({
   const session = await getSession();
   const { id } = await params;
   if (!session) redirect(`/login?next=/showings/${id}`);
+  await processExpiredOffers();
 
   const showing = await prisma.showing.findUnique({
     where: { id },
@@ -106,7 +119,81 @@ export default async function ShowingPage({
         </Panel>
 
         <div className="space-y-4">
-          {isAssigned && (showing.status === SHOWING_STATUS.ACCEPTED || showing.status === SHOWING_STATUS.CONFIRMED) ? (
+          {showing.status === SHOWING_STATUS.MATCHED ? (
+            <Panel>
+              <h2 className="font-serif text-2xl text-forest-950">Offer window</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                The offered realtor has a limited window to claim this showing. If it expires, the visit moves to the next matched realtor, then to the broker fallback queue.
+              </p>
+              {showing.offerExpiresAt ? (
+                <p className="mt-2 text-sm text-forest-800">
+                  Time left: {formatRemaining(remainingOfferMs(showing.offerExpiresAt))} · expires {formatHalifax(showing.offerExpiresAt)}
+                </p>
+              ) : null}
+              <form action={simulateOfferTimeout} className="mt-4">
+                <input type="hidden" name="showingId" value={showing.id} />
+                <button className={btnGhost} type="submit">
+                  Simulate timeout / escalate
+                </button>
+              </form>
+            </Panel>
+          ) : null}
+
+          {isAssigned && isClaimedShowing(showing.status) ? (
+            <Panel>
+              <h2 className="font-serif text-2xl text-forest-950">ShowingTime booking helper</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                Copy the structured details into ShowingTime. autoRealtor does not submit ShowingTime appointments.
+              </p>
+              <pre className="mt-3 overflow-x-auto rounded-2xl bg-cream px-3 py-3 text-xs text-forest-950">
+                {formatShowingTimeCopy({
+                  mlsNumber: showing.listing?.fakeMlsNumber ?? "Pasted / not on file",
+                  address: showing.addressLabel,
+                  buyerWindow: formatHalifax(showing.startsAt),
+                  brokerage: showing.realtor?.brokerage ?? "Keller Williams Select Realty",
+                  realtorName: showing.realtor?.user.name ?? session.name,
+                  buyerName: showing.buyer.name,
+                })}
+              </pre>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <CopyButton
+                  text={formatShowingTimeCopy({
+                    mlsNumber: showing.listing?.fakeMlsNumber ?? "Pasted / not on file",
+                    address: showing.addressLabel,
+                    buyerWindow: formatHalifax(showing.startsAt),
+                    brokerage: showing.realtor?.brokerage ?? "Keller Williams Select Realty",
+                    realtorName: showing.realtor?.user.name ?? session.name,
+                    buyerName: showing.buyer.name,
+                  })}
+                />
+                <a className={btnGhost} href={`/showings/${showing.id}/calendar`}>
+                  Download .ics
+                </a>
+              </div>
+              {showing.status === SHOWING_STATUS.CLAIMED || showing.status === SHOWING_STATUS.ACCEPTED ? (
+                <form action={markBookedInShowingTime} className="mt-4">
+                  <input type="hidden" name="showingId" value={showing.id} />
+                  <button className={btnPrimary} type="submit">
+                    Mark booked in ShowingTime
+                  </button>
+                </form>
+              ) : (
+                <p className="mt-3 text-sm text-forest-800">Status: {SHOWING_LABEL[showing.status] ?? showing.status}</p>
+              )}
+            </Panel>
+          ) : null}
+
+          {isBuyer && isClaimedShowing(showing.status) ? (
+            <Panel>
+              <h2 className="font-serif text-2xl text-forest-950">Calendar</h2>
+              <p className="mt-2 text-sm text-muted">Download a calendar invite for this showing.</p>
+              <a className={`${btnGhost} mt-4`} href={`/showings/${showing.id}/calendar`}>
+                Download .ics
+              </a>
+            </Panel>
+          ) : null}
+
+          {isAssigned && isClaimedShowing(showing.status) ? (
             <Panel>
               <h2 className="font-serif text-2xl text-forest-950">Confirm the time</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -133,12 +220,12 @@ export default async function ShowingPage({
             <Panel>
               <h2 className="font-serif text-2xl text-forest-950">Your response</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                Accepting opens the buyer checklist. Declining offers the visit to the next realtor in line.
+                Claiming opens the buyer checklist. Declining offers the visit to the next realtor in line.
               </p>
               <form action={acceptRequest} className="mt-4">
                 <input type="hidden" name="showingId" value={showing.id} />
                 <button className={btnPrimary} type="submit">
-                  Accept showing
+                  Claim showing
                 </button>
               </form>
               <form action={declineRequest} className="mt-4 space-y-3">
@@ -182,7 +269,7 @@ export default async function ShowingPage({
             </form>
           ) : null}
 
-          {isBuyer && (showing.status === SHOWING_STATUS.ACCEPTED || showing.status === SHOWING_STATUS.CONFIRMED) ? (
+          {isBuyer && isClaimedShowing(showing.status) ? (
             <form action={completeShowing}>
               <input type="hidden" name="showingId" value={showing.id} />
               <button className={btnGhost} type="submit">
@@ -191,9 +278,9 @@ export default async function ShowingPage({
             </form>
           ) : null}
 
-          {showing.status === SHOWING_STATUS.UNMATCHED ? (
+          {showing.status === SHOWING_STATUS.UNMATCHED || showing.status === SHOWING_STATUS.FALLBACK ? (
             <p className="text-sm leading-relaxed text-forest-900">
-              Try another time, or a neighbourhood one of the sample realtors covers.{" "}
+              This request is with the brokerage fallback queue or has no matched realtor. Try another time, or wait for broker assignment.{" "}
               <Link className="font-semibold underline-offset-4 hover:underline" href="/listings">
                 Back to the board
               </Link>
