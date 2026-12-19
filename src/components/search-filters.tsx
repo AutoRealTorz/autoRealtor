@@ -61,8 +61,8 @@ export function SearchFilterFields({
         />
         <FilterInput label="Min price" value={values.minPrice} onChange={(minPrice) => onChange({ minPrice })} />
         <FilterInput label="Max price" value={values.maxPrice} onChange={(maxPrice) => onChange({ maxPrice })} />
-        <FilterSelect label="Beds" value={values.minBeds} onChange={(minBeds) => onChange({ minBeds })} options={["1", "2", "3", "4", "5"]} />
-        <FilterSelect label="Baths" value={values.minBaths} onChange={(minBaths) => onChange({ minBaths })} options={["1", "2", "3"]} />
+        <FilterSelect label="Beds" value={values.minBeds} onChange={(minBeds) => onChange({ minBeds })} options={["1", "2", "3", "4", "5"]} formatOption={(option) => `${option}+`} />
+        <FilterSelect label="Baths" value={values.minBaths} onChange={(minBaths) => onChange({ minBaths })} options={["1", "2", "3"]} formatOption={(option) => `${option}+`} />
         <FilterSelect label="Type" value={values.propertyType} onChange={(propertyType) => onChange({ propertyType })} options={PROPERTY_TYPES} />
         <FilterSelect
           label="Status"
@@ -137,8 +137,8 @@ export function DesktopSearchFilters({
       />
       <FilterInput label="Min price" value={values.minPrice} onChange={(minPrice) => onChange({ minPrice })} />
       <FilterInput label="Max price" value={values.maxPrice} onChange={(maxPrice) => onChange({ maxPrice })} />
-      <FilterSelect label="Beds" value={values.minBeds} onChange={(minBeds) => onChange({ minBeds })} options={["1", "2", "3", "4", "5"]} />
-      <FilterSelect label="Baths" value={values.minBaths} onChange={(minBaths) => onChange({ minBaths })} options={["1", "2", "3"]} />
+      <FilterSelect label="Beds" value={values.minBeds} onChange={(minBeds) => onChange({ minBeds })} options={["1", "2", "3", "4", "5"]} formatOption={(option) => `${option}+`} />
+      <FilterSelect label="Baths" value={values.minBaths} onChange={(minBaths) => onChange({ minBaths })} options={["1", "2", "3"]} formatOption={(option) => `${option}+`} />
       <FilterSelect label="Type" value={values.propertyType} onChange={(propertyType) => onChange({ propertyType })} options={PROPERTY_TYPES} />
       <FilterSelect
         label="Status"
@@ -188,11 +188,13 @@ function FilterSelect({
   value,
   onChange,
   options,
+  formatOption,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   options: readonly string[];
+  formatOption?: (option: string) => string;
 }) {
   return (
     <label>
@@ -201,7 +203,7 @@ function FilterSelect({
         <option value="">Any</option>
         {options.map((option) => (
           <option key={option} value={option}>
-            {option}
+            {formatOption ? formatOption(option) : option}
           </option>
         ))}
       </select>

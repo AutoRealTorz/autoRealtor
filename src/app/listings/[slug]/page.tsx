@@ -34,7 +34,7 @@ export default async function ListingDetailPage({
   const returnTo = `/listings/${listing.slug}`;
 
   return (
-    <Container className="overflow-x-hidden py-6 pb-40 lg:py-10 lg:pb-10">
+    <Container className="overflow-x-hidden py-6 pb-48 lg:py-10 lg:pb-10">
       <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/listings">
         Back to map search
       </Link>

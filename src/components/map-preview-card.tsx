@@ -22,8 +22,8 @@ export function MapPreviewCard({
   const cashback = estimateCashback(listing.price).cashback;
   return (
     <article className="overflow-hidden rounded-3xl border border-forest-900/10 bg-white">
-      <PhotoCarousel photos={listing.photos} propertyType={listing.propertyType} href={`/listings/${listing.slug}`} />
-      <div className="p-4">
+      <PhotoCarousel photos={listing.photos} propertyType={listing.propertyType} href={`/listings/${listing.slug}`} aspectClass="aspect-[16/9]" />
+      <div className="p-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">

@@ -56,12 +56,21 @@ export function MobileNav({ variant = "bar" }: { variant?: "header" | "bar" }) {
           <div className="fixed inset-0 z-[80]" id="mobile-drawer">
             <button className="absolute inset-0 bg-forest-950/50" type="button" aria-label="Close menu" onClick={() => setOpenPath(null)} />
             <nav
-              className="absolute inset-y-0 right-0 flex w-[min(20rem,88vw)] flex-col overflow-y-auto overscroll-contain bg-forest-950 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(5.5rem+env(safe-area-inset-top))] text-gold-200"
+              className="absolute inset-y-0 right-0 flex w-[min(20rem,88vw)] flex-col overflow-y-auto overscroll-contain bg-forest-950 px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))] text-gold-200"
               style={{ touchAction: "pan-y" }}
             >
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-300">
-                {session ? `${session.name} · ${ROLE_LABEL[session.role]}` : "Browse the demo"}
-              </p>
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-300">
+                  {session ? `${session.name} · ${ROLE_LABEL[session.role]}` : "Browse the demo"}
+                </p>
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-gold-400 px-3 text-sm font-semibold text-forest-950"
+                  onClick={() => setOpenPath(null)}
+                >
+                  Close
+                </button>
+              </div>
               <DrawerLink href="/listings">Search homes</DrawerLink>
               <DrawerLink href="/listings/paste">Paste a listing</DrawerLink>
               <DrawerLink href="/cashback">Cashback</DrawerLink>

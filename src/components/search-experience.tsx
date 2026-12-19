@@ -200,7 +200,7 @@ export function SearchExperience() {
   }
 
   return (
-    <div className="mb-[calc(-1*(var(--bottom-nav)+env(safe-area-inset-bottom)))] flex h-[calc(100dvh-7.6rem-var(--bottom-nav)-env(safe-area-inset-bottom)-env(safe-area-inset-top))] flex-col overflow-hidden lg:mb-0 lg:h-[calc(100dvh-8.5rem)]">
+    <div className="mb-[calc(-1*(var(--bottom-nav)+env(safe-area-inset-bottom)))] flex h-[calc(100dvh-7.15rem-var(--bottom-nav)-env(safe-area-inset-bottom)-env(safe-area-inset-top))] flex-col overflow-hidden lg:mb-0 lg:h-[calc(100dvh-8.5rem)]">
       <div className="sticky top-0 z-20 border-b border-forest-900/10 bg-paper px-3 py-2 lg:px-4 lg:py-3">
         <DesktopSearchFilters values={filters} onChange={patchFilters} signedIn={signedIn} />
         <div className="lg:hidden">
@@ -280,7 +280,7 @@ export function SearchExperience() {
             layoutKey={mobilePane}
           />
         </div>
-        <div className={`min-h-0 overflow-y-auto bg-cream px-4 py-4 pb-24 ${mobilePane === "map" ? "max-lg:hidden" : ""}`}>
+        <div className={`min-h-0 overflow-y-auto bg-cream px-4 py-4 ${mobilePane === "map" ? "max-lg:hidden" : ""}`}>
           <p className="text-sm text-forest-800">
             {total} sample {total === 1 ? "home" : "homes"}
             {truncated ? " · more results on the next page" : ""}
@@ -322,26 +322,26 @@ export function SearchExperience() {
           ) : null}
           <p className="mt-6 text-xs leading-relaxed text-muted">{IDX_DISCLAIMER}</p>
         </div>
-        <div className={`pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center lg:hidden ${previewId ? "hidden" : ""}`}>
-          <div className="pointer-events-auto inline-flex rounded-full bg-forest-950 p-1 shadow-lg">
-            <button
-              type="button"
-              className={`min-h-11 min-w-20 rounded-full px-4 text-sm font-semibold ${mobilePane === "map" ? "bg-gold-400 text-forest-950" : "text-cream"}`}
-              onClick={() => setMobilePane("map")}
-            >
-              Map
-            </button>
-            <button
-              type="button"
-              className={`min-h-11 min-w-20 rounded-full px-4 text-sm font-semibold ${mobilePane === "list" ? "bg-gold-400 text-forest-950" : "text-cream"}`}
-              onClick={() => {
-                setPreviewId(null);
-                setMobilePane("list");
-              }}
-            >
-              List
-            </button>
-          </div>
+      </div>
+      <div className="flex justify-center border-t border-forest-900/10 bg-paper px-3 py-2 lg:hidden">
+        <div className="inline-flex rounded-full bg-forest-950 p-1 shadow-lg">
+          <button
+            type="button"
+            className={`min-h-11 min-w-20 rounded-full px-4 text-sm font-semibold ${mobilePane === "map" ? "bg-gold-400 text-forest-950" : "text-cream"}`}
+            onClick={() => setMobilePane("map")}
+          >
+            Map
+          </button>
+          <button
+            type="button"
+            className={`min-h-11 min-w-20 rounded-full px-4 text-sm font-semibold ${mobilePane === "list" ? "bg-gold-400 text-forest-950" : "text-cream"}`}
+            onClick={() => {
+              setPreviewId(null);
+              setMobilePane("list");
+            }}
+          >
+            List
+          </button>
         </div>
       </div>
       <BottomSheet open={filtersOpen} title="Filters" onClose={() => setFiltersOpen(false)} labelledBy="filter-drawer-title"
@@ -371,8 +371,8 @@ export function SearchExperience() {
         <SearchFilterFields values={filters} onChange={patchFilters} signedIn={signedIn} />
       </BottomSheet>
       {previewId ? (
-        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav)+env(safe-area-inset-bottom)+0.75rem)] z-40 px-3 lg:hidden">
-          <div className="relative mx-auto max-w-md">
+        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav)+env(safe-area-inset-bottom)+4.25rem)] z-40 px-3 lg:hidden">
+          <div className="relative mx-auto max-h-[min(62dvh,28rem)] max-w-md overflow-y-auto overscroll-contain rounded-3xl">
             <button
               type="button"
               className="absolute right-3 top-3 z-10 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-cream text-sm font-semibold text-forest-950"

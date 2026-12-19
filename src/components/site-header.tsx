@@ -7,7 +7,7 @@ import { DEMO_BANNER } from "@/lib/copy";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+    <header className="sticky top-0 z-50" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       <div className="bg-gold-400 px-4 py-2 text-center text-[11px] font-semibold tracking-wide text-forest-950 sm:px-5 sm:text-xs">
         {DEMO_BANNER}
       </div>
