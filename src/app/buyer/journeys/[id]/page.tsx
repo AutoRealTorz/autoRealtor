@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requestService, saveEstimate, setTaskStatus, updateService } from "@/app/actions/journey";
+import { openTransactionFile } from "@/app/actions/transactions";
 import { CashbackCalculator } from "@/components/cashback-calculator";
 import { Flash } from "@/components/flash";
 import { StatusPill } from "@/components/status-pill";
@@ -35,6 +36,7 @@ export default async function JourneyPage({
       services: true,
       realtor: { include: { user: true } },
       showing: true,
+      transaction: true,
     },
   });
   if (!journey || journey.buyerId !== session.userId) notFound();
@@ -54,6 +56,12 @@ export default async function JourneyPage({
         {journey.realtor ? `With ${journey.realtor.user.name}, ${journey.realtor.brokerage}` : "No realtor on this file"}
         {journey.showing ? ` · showing ${journey.showing.status.toLowerCase()}` : ""}
       </p>
+      <form action={openTransactionFile} className="mt-4">
+        <input type="hidden" name="journeyId" value={journey.id} />
+        <button className={btnPrimary} type="submit">
+          {journey.transaction ? "Open transaction file" : "Move forward and open transaction file"}
+        </button>
+      </form>
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1.25fr_0.75fr]">
         <div className="space-y-8">
           <div>

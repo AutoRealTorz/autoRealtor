@@ -58,6 +58,12 @@ export default async function BuyerPage({
         <Link className="rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/saved">
           Saved homes ({favorites})
         </Link>
+        <Link className="rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/searches">
+          Saved searches
+        </Link>
+        <Link className="rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/consent">
+          Consent centre
+        </Link>
         <Link className="rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/messages">
           Messages{unread ? ` (${unread})` : ""}
         </Link>

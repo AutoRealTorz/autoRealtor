@@ -33,6 +33,12 @@ export async function SiteHeader() {
                 <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/buyer/saved">
                   Saved
                 </Link>
+                <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/buyer/searches">
+                  Searches
+                </Link>
+                <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/buyer/consent">
+                  Consent
+                </Link>
                 <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/buyer/messages">
                   Messages
                 </Link>
@@ -49,9 +55,17 @@ export async function SiteHeader() {
               </>
             ) : null}
             {session?.role === "ADMIN" ? (
-              <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/admin">
-                All bookings
-              </Link>
+              <>
+                <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/admin">
+                  All bookings
+                </Link>
+                <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/admin/compliance">
+                  Compliance
+                </Link>
+                <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/admin/audit">
+                  Audit log
+                </Link>
+              </>
             ) : null}
           </nav>
           <div className="ml-auto flex flex-wrap items-center gap-3 text-sm">

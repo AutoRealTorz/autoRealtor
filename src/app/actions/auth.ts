@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createSession, clearSession, hashPassword, verifyPassword } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { homeForRole, isRole, safeNext } from "@/lib/domain";
+import { newUnsubscribeToken } from "@/lib/tokens";
 
 function loginTarget(next: string | null, error: string) {
   const params = new URLSearchParams({ error });
@@ -55,6 +56,7 @@ export async function register(formData: FormData) {
       email,
       passwordHash: await hashPassword(password),
       role: "BUYER",
+      unsubscribeToken: newUnsubscribeToken(),
     },
   });
   await createSession({ userId: user.id, email: user.email, name: user.name, role: "BUYER" });

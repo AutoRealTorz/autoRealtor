@@ -15,6 +15,7 @@ model User {
   phone              String?
   role               String
   marketingConsent   Boolean  @default(false)
+  unsubscribeToken   String   @unique
   createdAt          DateTime @default(now())
 
   realtorProfile RealtorProfile?
@@ -23,6 +24,9 @@ model User {
   favorites      Favorite[]
   messages       Message[]
   consents       ConsentRecord[]
+  savedSearches  SavedSearch[]
+  transactions   TransactionFile[]
+  auditEvents    AuditLog[]        @relation("AuditActor")
 }
 
 model RealtorProfile {
@@ -36,11 +40,12 @@ model RealtorProfile {
   reviewCount   Int
   active        Boolean @default(true)
 
-  areas    ServiceArea[]
-  windows  AvailabilityWindow[]
-  showings Showing[]
-  attempts MatchAttempt[]
-  journeys PurchaseJourney[]
+  areas        ServiceArea[]
+  windows      AvailabilityWindow[]
+  showings     Showing[]
+  attempts     MatchAttempt[]
+  journeys     PurchaseJourney[]
+  transactions TransactionFile[]
 }
 
 model ServiceArea {
@@ -104,9 +109,11 @@ model Listing {
   priceHistoryJson      String
   source                String   @default("sample-idx")
 
-  showings  Showing[]
-  journeys  PurchaseJourney[]
-  favorites Favorite[]
+  showings     Showing[]
+  journeys     PurchaseJourney[]
+  favorites    Favorite[]
+  transactions TransactionFile[]
+  alertHits    AlertHit[]
 
   @@index([status])
   @@index([city])
@@ -127,26 +134,28 @@ model Favorite {
 }
 
 model Showing {
-  id              String          @id @default(cuid())
-  buyerId         String
-  buyer           User            @relation(fields: [buyerId], references: [id], onDelete: Cascade)
-  realtorId       String?
-  realtor         RealtorProfile? @relation(fields: [realtorId], references: [id])
-  listingId       String?
-  listing         Listing?        @relation(fields: [listingId], references: [id])
-  addressLabel    String
-  neighbourhood   String
-  city            String
-  price           Int
-  pastedNotes     String?
-  startsAt        DateTime
-  durationMinutes Int             @default(60)
-  status          String
-  matchNote       String?
-  preferredJson   String?
-  confirmedAt     DateTime?
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  id                    String          @id @default(cuid())
+  buyerId               String
+  buyer                 User            @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  realtorId             String?
+  realtor               RealtorProfile? @relation(fields: [realtorId], references: [id])
+  listingId             String?
+  listing               Listing?        @relation(fields: [listingId], references: [id])
+  addressLabel          String
+  neighbourhood         String
+  city                  String
+  price                 Int
+  pastedNotes           String?
+  startsAt              DateTime
+  durationMinutes       Int             @default(60)
+  status                String
+  matchNote             String?
+  preferredJson         String?
+  confirmedAt           DateTime?
+  offerExpiresAt        DateTime?
+  bookedInShowingTimeAt DateTime?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
 
   attempts MatchAttempt[]
   journey  PurchaseJourney?
@@ -155,18 +164,21 @@ model Showing {
   @@index([buyerId])
   @@index([realtorId])
   @@index([status])
+  @@index([offerExpiresAt])
 }
 
 model MatchAttempt {
-  id        String         @id @default(cuid())
-  showingId String
-  showing   Showing        @relation(fields: [showingId], references: [id], onDelete: Cascade)
-  realtorId String
-  realtor   RealtorProfile @relation(fields: [realtorId], references: [id])
-  rank      Int
-  outcome   String
-  note      String?
-  createdAt DateTime       @default(now())
+  id         String         @id @default(cuid())
+  showingId  String
+  showing    Showing        @relation(fields: [showingId], references: [id], onDelete: Cascade)
+  realtorId  String
+  realtor    RealtorProfile @relation(fields: [realtorId], references: [id])
+  rank       Int
+  outcome    String
+  note       String?
+  offeredAt  DateTime?
+  expiresAt  DateTime?
+  createdAt  DateTime       @default(now())
 
   @@index([showingId])
 }
@@ -189,8 +201,9 @@ model PurchaseJourney {
   cashbackStatus        String          @default("ESTIMATED")
   createdAt             DateTime        @default(now())
 
-  tasks    JourneyTask[]
-  services ServiceBooking[]
+  tasks       JourneyTask[]
+  services    ServiceBooking[]
+  transaction TransactionFile?
 }
 
 model JourneyTask {
@@ -240,13 +253,200 @@ model Message {
 }
 
 model ConsentRecord {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind      String
-  channel   String
-  textShown String
-  createdAt DateTime @default(now())
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind        String
+  channel     String
+  consentType String    @default("EXPRESS")
+  source      String    @default("PORTAL")
+  purpose     String    @default("MARKETING")
+  textShown   String
+  expiresAt   DateTime?
+  withdrawnAt DateTime?
+  createdAt   DateTime  @default(now())
 
   @@index([userId])
+  @@index([kind])
+}
+
+model SavedSearch {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  criteriaJson    String
+  alertFrequency  String    @default("DAILY")
+  channel         String    @default("EMAIL")
+  active          Boolean   @default(true)
+  lastRunAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  hits            AlertHit[]
+
+  @@index([userId])
+}
+
+model AlertHit {
+  id            String      @id @default(cuid())
+  savedSearchId String
+  savedSearch   SavedSearch @relation(fields: [savedSearchId], references: [id], onDelete: Cascade)
+  listingId     String?
+  listing       Listing?    @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  kind          String
+  summary       String
+  delivered     Boolean     @default(false)
+  blockedReason String?
+  createdAt     DateTime    @default(now())
+
+  @@index([savedSearchId, createdAt])
+}
+
+model TransactionFile {
+  id                      String          @id @default(cuid())
+  journeyId               String          @unique
+  journey                 PurchaseJourney @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  buyerId                 String
+  buyer                   User            @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  realtorId               String?
+  realtor                 RealtorProfile? @relation(fields: [realtorId], references: [id])
+  listingId               String?
+  listing                 Listing?        @relation(fields: [listingId], references: [id])
+  addressLabel            String
+  status                  String          @default("OPEN")
+  wwreiAcknowledgedAt     DateTime?
+  wwreiSignedName         String?
+  bbaSignedAt             DateTime?
+  bbaSignedName           String?
+  rebateScheduleJson      String
+  rebateSignedAt          DateTime?
+  brokerRebateApprovedAt  DateTime?
+  brokerRebateApprovedBy  String?
+  brokerRebateNote        String?
+  fintracStatus           String          @default("NOT_STARTED")
+  fintracVendorRef        String?
+  fintracVerifiedAt       DateTime?
+  fintracMethod           String?
+  offerPrice              Int?
+  depositAmount           Int?
+  closingDate             DateTime?
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
+
+  conditions OfferCondition[]
+  documents  TransactionDocument[]
+  referrals  PartnerReferral[]
+  signatures SignatureEvent[]
+
+  @@index([buyerId])
+  @@index([realtorId])
+  @@index([status])
+}
+
+model OfferCondition {
+  id          String          @id @default(cuid())
+  fileId      String
+  file        TransactionFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  kind        String
+  label       String
+  dueAt       DateTime?
+  completedAt DateTime?
+  notes       String?
+  sortOrder   Int
+
+  @@index([fileId])
+}
+
+model TransactionDocument {
+  id           String          @id @default(cuid())
+  fileId       String
+  file         TransactionFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  name         String
+  kind         String
+  mimeType     String
+  sizeBytes    Int
+  storageKey   String
+  uploadedById String
+  createdAt    DateTime        @default(now())
+  audits       DocumentAudit[]
+
+  @@index([fileId])
+}
+
+model DocumentAudit {
+  id         String              @id @default(cuid())
+  documentId String
+  document   TransactionDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  actorId    String
+  action     String
+  createdAt  DateTime            @default(now())
+
+  @@index([documentId])
+}
+
+model Partner {
+  id        String            @id @default(cuid())
+  kind      String
+  name      String
+  firm      String
+  city      String
+  phone     String
+  email     String
+  summary   String
+  active    Boolean           @default(true)
+  referrals PartnerReferral[]
+
+  @@index([kind])
+}
+
+model PartnerReferral {
+  id          String          @id @default(cuid())
+  fileId      String
+  file        TransactionFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  partnerId   String
+  partner     Partner         @relation(fields: [partnerId], references: [id])
+  buyerId     String
+  consentText String
+  consentedAt DateTime
+  status      String          @default("REQUESTED")
+  notes       String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([fileId])
+}
+
+model SignatureEvent {
+  id         String          @id @default(cuid())
+  fileId     String
+  file       TransactionFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  kind       String
+  signedName String
+  signedAt   DateTime        @default(now())
+  actorId    String
+  textShown  String
+  ipAddress  String?
+
+  @@index([fileId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actorRole  String?
+  eventType  String
+  entityType String
+  entityId   String?
+  summary    String
+  payloadJson String
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([eventType])
+}
+
+model AppSetting {
+  key   String @id
+  value String
 }

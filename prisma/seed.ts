@@ -1,14 +1,28 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { DEFAULT_BUY_SIDE_COMMISSION_PERCENT } from "../src/lib/cashback";
+import { IMPLIED_INQUIRY_CONSENT_TEXT, impliedInquiryExpiry } from "../src/lib/casl";
+import { buildRebateSchedule, defaultConditionDueDates } from "../src/lib/compliance";
 import { JOURNEY_TASKS } from "../src/lib/journey";
 import { SAMPLE_LISTINGS } from "../src/lib/listings/sample-feed";
+import { SAMPLE_PARTNERS } from "../src/lib/partners";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, REALTORS } from "../src/lib/sample-data";
+import { newUnsubscribeToken } from "../src/lib/tokens";
+import { OFFER_TIMEOUT_SETTING_KEY } from "../src/lib/timeouts";
 import { zonedDateTimeToUtc } from "../src/lib/time";
 
 const prisma = new PrismaClient();
 
 async function main() {
+  await prisma.auditLog.deleteMany();
+  await prisma.signatureEvent.deleteMany();
+  await prisma.documentAudit.deleteMany();
+  await prisma.transactionDocument.deleteMany();
+  await prisma.partnerReferral.deleteMany();
+  await prisma.offerCondition.deleteMany();
+  await prisma.transactionFile.deleteMany();
+  await prisma.alertHit.deleteMany();
+  await prisma.savedSearch.deleteMany();
   await prisma.consentRecord.deleteMany();
   await prisma.message.deleteMany();
   await prisma.favorite.deleteMany();
@@ -21,6 +35,8 @@ async function main() {
   await prisma.availabilityWindow.deleteMany();
   await prisma.serviceArea.deleteMany();
   await prisma.realtorProfile.deleteMany();
+  await prisma.partner.deleteMany();
+  await prisma.appSetting.deleteMany();
   await prisma.user.deleteMany();
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
@@ -33,8 +49,17 @@ async function main() {
         role: account.role,
         passwordHash,
         phone: account.role === "BUYER" ? "902-555-0148" : null,
+        unsubscribeToken: newUnsubscribeToken(),
       },
     });
+  }
+
+  await prisma.appSetting.create({
+    data: { key: OFFER_TIMEOUT_SETTING_KEY, value: "15" },
+  });
+
+  for (const partner of SAMPLE_PARTNERS) {
+    await prisma.partner.create({ data: partner });
   }
 
   for (const realtor of REALTORS) {
@@ -128,7 +153,7 @@ async function main() {
       price: listing.price,
       startsAt: zonedDateTimeToUtc("2026-12-01", "11:00"),
       durationMinutes: 60,
-      status: "ACCEPTED",
+      status: "CLAIMED",
       matchNote: "Milan Gonda is first in line with a 4.9 rating, 0 open assignments, and a free hour in South End.",
       createdAt: new Date("2026-11-20T15:00:00.000Z"),
       attempts: {
@@ -150,7 +175,37 @@ async function main() {
     },
   });
 
-  await prisma.purchaseJourney.create({
+  await prisma.consentRecord.create({
+    data: {
+      userId: avery.id,
+      kind: "INQUIRY",
+      channel: "EMAIL_SMS",
+      consentType: "IMPLIED",
+      source: "SHOWING_INQUIRY",
+      purpose: "INQUIRY",
+      textShown: IMPLIED_INQUIRY_CONSENT_TEXT,
+      expiresAt: impliedInquiryExpiry(new Date("2026-11-20T15:00:00.000Z")),
+      createdAt: new Date("2026-11-20T15:00:00.000Z"),
+    },
+  });
+
+  await prisma.savedSearch.create({
+    data: {
+      userId: avery.id,
+      name: "South End detached under $1.5M",
+      criteriaJson: JSON.stringify({
+        city: "Halifax",
+        neighbourhood: "South End",
+        maxPrice: 1500000,
+        minBeds: 3,
+        propertyType: "Detached",
+      }),
+      alertFrequency: "DAILY",
+      channel: "EMAIL",
+    },
+  });
+
+  const journey = await prisma.purchaseJourney.create({
     data: {
       buyerId: avery.id,
       realtorId: milan.realtorProfile.id,
@@ -180,6 +235,38 @@ async function main() {
           status: "REQUESTED",
         },
       },
+    },
+  });
+
+  await prisma.transactionFile.create({
+    data: {
+      journeyId: journey.id,
+      buyerId: avery.id,
+      realtorId: milan.realtorProfile.id,
+      listingId: listing.id,
+      addressLabel: showing.addressLabel,
+      rebateScheduleJson: JSON.stringify(buildRebateSchedule(listing.price, DEFAULT_BUY_SIDE_COMMISSION_PERCENT)),
+      offerPrice: listing.price,
+      conditions: {
+        create: defaultConditionDueDates(new Date("2026-12-02T12:00:00.000Z")).map((item) => ({
+          kind: item.kind,
+          label: item.label,
+          dueAt: item.dueAt,
+          sortOrder: item.sortOrder,
+        })),
+      },
+    },
+  });
+
+  await prisma.auditLog.create({
+    data: {
+      actorId: avery.id,
+      actorRole: "BUYER",
+      eventType: "SHOWING_REQUESTED",
+      entityType: "Showing",
+      entityId: showing.id,
+      summary: "Avery Chen requested the seeded South End showing.",
+      payloadJson: JSON.stringify({ seeded: true }),
     },
   });
 

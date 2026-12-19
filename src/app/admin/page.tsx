@@ -1,21 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { assignFallbackShowing, runExpiredOffers } from "@/app/actions/showings";
+import { updateOfferTimeout } from "@/app/actions/settings";
+import { Flash } from "@/components/flash";
 import { StatusPill } from "@/components/status-pill";
-import { Container, PageIntro } from "@/components/ui";
+import { Container, PageIntro, Panel, btnGhost, btnPrimary, inputClass } from "@/components/ui";
 import { getSession } from "@/lib/auth";
+import { processExpiredOffers } from "@/lib/dispatch";
 import { prisma } from "@/lib/db";
-import { ROLES, SERVICE_LABEL, SHOWING_LABEL, homeForRole } from "@/lib/domain";
+import { ROLES, SERVICE_LABEL, SHOWING_LABEL, SHOWING_STATUS, homeForRole, queryValue } from "@/lib/domain";
+import { getOfferTimeoutMinutes } from "@/lib/settings";
 import { formatHalifax } from "@/lib/time";
 
 export const metadata: Metadata = { title: "All bookings" };
 
-export default async function AdminPage() {
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const session = await getSession();
   if (!session) redirect("/login?next=/admin");
   if (session.role !== ROLES.ADMIN) redirect(homeForRole(session.role));
+  const query = await searchParams;
+  await processExpiredOffers();
+  const timeoutMinutes = await getOfferTimeoutMinutes();
 
-  const [showings, services] = await Promise.all([
+  const [showings, services, realtors] = await Promise.all([
     prisma.showing.findMany({
       orderBy: { startsAt: "desc" },
       include: { buyer: true, realtor: { include: { user: true } } },
@@ -24,17 +36,66 @@ export default async function AdminPage() {
       orderBy: { updatedAt: "desc" },
       include: { journey: { include: { buyer: true } } },
     }),
+    prisma.realtorProfile.findMany({ include: { user: true }, orderBy: { rating: "desc" } }),
   ]);
 
-  const openShowings = showings.filter((showing) => showing.status === "MATCHED" || showing.status === "ACCEPTED").length;
+  const fallback = showings.filter((showing) => showing.status === SHOWING_STATUS.FALLBACK);
+  const openShowings = showings.filter((showing) => showing.status === "MATCHED" || showing.status === "CLAIMED" || showing.status === "ACCEPTED").length;
 
   return (
     <Container className="py-12">
       <PageIntro
         eyebrow="Admin"
         title="Every showing and service booking."
-        lede="This view is read-only. Buyers and realtors change status from their own files."
+        lede="Dispatch timeouts, the broker fallback queue, showings, and service bookings. Compliance and the audit log are in the header."
       />
+      <div className="mt-4">
+        <Flash message={queryValue(query.error)} />
+        {queryValue(query.timeout) === "1" ? <Flash message="Offer timeout updated." tone="ok" /> : null}
+        {queryValue(query.expired) === "1" ? <Flash message="Expired offers processed." tone="ok" /> : null}
+      </div>
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <Panel>
+          <h2 className="font-serif text-2xl text-forest-950">Offer timeout</h2>
+          <p className="mt-2 text-sm text-muted">Unclaimed offers expire after this many minutes, then escalate.</p>
+          <form action={updateOfferTimeout} className="mt-4 flex flex-wrap items-end gap-2">
+            <input className={inputClass} name="timeoutMinutes" type="number" min={1} max={1440} defaultValue={timeoutMinutes} />
+            <button className={btnPrimary} type="submit">
+              Save timeout
+            </button>
+          </form>
+          <form action={runExpiredOffers} className="mt-3">
+            <button className={btnGhost} type="submit">
+              Process expired offers now
+            </button>
+          </form>
+        </Panel>
+        <Panel>
+          <h2 className="font-serif text-2xl text-forest-950">Broker fallback queue</h2>
+          {fallback.length === 0 ? <p className="mt-2 text-sm text-muted">No showings are waiting on the broker.</p> : null}
+          <ul className="mt-3 space-y-3">
+            {fallback.map((showing) => (
+              <li key={showing.id} className="rounded-2xl border border-forest-900/10 px-3 py-3">
+                <p className="font-semibold text-forest-950">{showing.addressLabel}</p>
+                <p className="text-sm text-muted">{showing.buyer.name}</p>
+                <form action={assignFallbackShowing} className="mt-2 flex flex-wrap gap-2">
+                  <input type="hidden" name="showingId" value={showing.id} />
+                  <select className={inputClass} name="realtorId" required>
+                    {realtors.map((realtor) => (
+                      <option key={realtor.id} value={realtor.id}>
+                        {realtor.user.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button className={btnGhost} type="submit">
+                    Assign realtor
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      </div>
       <dl className="mt-8 grid gap-4 sm:grid-cols-3">
         {[
           ["Showings", String(showings.length)],

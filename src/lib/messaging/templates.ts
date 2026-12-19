@@ -1,3 +1,5 @@
+import { commercialFooter, senderIdentification } from "@/lib/casl";
+
 export type MessageVars = {
   buyerFirstName: string;
   listingAddress: string;
@@ -5,6 +7,10 @@ export type MessageVars = {
   realtorName?: string;
   confirmedTime?: string;
   brokerage: string;
+  unsubscribeToken?: string;
+  origin?: string;
+  searchName?: string;
+  alertSummary?: string;
 };
 
 export type RenderedMessage = {
@@ -12,9 +18,21 @@ export type RenderedMessage = {
   subject: string;
   emailBody: string;
   smsBody: string;
+  commercial?: boolean;
 };
 
 const BROKERAGE = "Keller Williams Select Realty";
+
+function transactionalFooter(): string {
+  return `\n\n${senderIdentification()}\nThis is a transactional confirmation about a request you made.`;
+}
+
+function commercialClose(vars: MessageVars): string {
+  if (!vars.unsubscribeToken) {
+    return `\n\n${senderIdentification()}`;
+  }
+  return commercialFooter(vars.unsubscribeToken, vars.origin);
+}
 
 export function renderShowingRequested(vars: MessageVars): RenderedMessage {
   const first = vars.buyerFirstName || "there";
@@ -28,9 +46,7 @@ export function renderShowingRequested(vars: MessageVars): RenderedMessage {
       `Preferred times: ${vars.preferredTimes}.`,
       "",
       "A licensed realtor with the brokerage will confirm a time. This message is a demo confirmation, not a booked appointment with the listing brokerage.",
-      "",
-      `autoRealtor · a program of ${vars.brokerage || BROKERAGE}`,
-      "You received this because you asked to book a showing. Reply STOP to marketing texts. Transactional confirmations about this request will still be sent.",
+      transactionalFooter(),
     ].join("\n"),
     smsBody: `autoRealtor: We got your showing request for ${vars.listingAddress}. A licensed realtor will confirm shortly. ${vars.brokerage || BROKERAGE}.`,
   };
@@ -41,16 +57,15 @@ export function renderRealtorAccepted(vars: MessageVars): RenderedMessage {
   const realtor = vars.realtorName || "Your realtor";
   return {
     template: "realtor_accepted",
-    subject: `${realtor} accepted your showing request`,
+    subject: `${realtor} claimed your showing request`,
     emailBody: [
       `Hi ${first},`,
       "",
-      `${realtor} accepted the showing request for ${vars.listingAddress}.`,
-      "The time still needs to be confirmed with the listing brokerage. We will send another note when it is confirmed.",
-      "",
-      `autoRealtor · ${vars.brokerage || BROKERAGE}`,
+      `${realtor} claimed the showing request for ${vars.listingAddress}.`,
+      "The time still needs to be booked with the listing brokerage in ShowingTime. We will send another note when it is confirmed.",
+      transactionalFooter(),
     ].join("\n"),
-    smsBody: `autoRealtor: ${realtor} accepted your request for ${vars.listingAddress}. Time confirmation is next.`,
+    smsBody: `autoRealtor: ${realtor} claimed your request for ${vars.listingAddress}. ShowingTime booking is next.`,
   };
 }
 
@@ -67,8 +82,7 @@ export function renderShowingConfirmed(vars: MessageVars): RenderedMessage {
       vars.realtorName ? `${vars.realtorName} will meet you there.` : "Your realtor will meet you there.",
       "",
       "Please review the Working With the Real Estate Industry disclosure before the visit if you have not already.",
-      "",
-      `autoRealtor · ${vars.brokerage || BROKERAGE}`,
+      transactionalFooter(),
     ].join("\n"),
     smsBody: `autoRealtor: Showing confirmed at ${vars.listingAddress} for ${when.replace(/\.$/, "")}.`,
   };
@@ -82,11 +96,58 @@ export function renderAccountCreated(vars: MessageVars): RenderedMessage {
     emailBody: [
       `Hi ${first},`,
       "",
-      "We created a buyer account so you can track this showing, saved homes, and your cashback estimate.",
+      "We created a buyer account so you can track this showing, saved homes, saved searches, and your cashback estimate.",
       "You are signed in on this device. You can set a password later from the buyer portal.",
-      "",
-      `autoRealtor · ${vars.brokerage || BROKERAGE}`,
+      transactionalFooter(),
     ].join("\n"),
     smsBody: `autoRealtor: Your buyer account is ready. You can track showings and saved homes in the portal.`,
+  };
+}
+
+export function renderSavedSearchAlert(vars: MessageVars): RenderedMessage {
+  const first = vars.buyerFirstName || "there";
+  return {
+    template: "saved_search_alert",
+    commercial: true,
+    subject: `Saved search alert: ${vars.searchName || "your search"}`,
+    emailBody: [
+      `Hi ${first},`,
+      "",
+      vars.alertSummary || "A sample listing matches your saved search.",
+      "",
+      "You asked for these alerts. This is a commercial message under CASL.",
+      commercialClose(vars),
+    ].join("\n"),
+    smsBody: `autoRealtor alert: ${vars.alertSummary || "A home matches your saved search."} Unsubscribe: ${vars.unsubscribeToken ? `/unsubscribe/${vars.unsubscribeToken}` : "buyer portal"}. ${vars.brokerage || BROKERAGE}.`,
+  };
+}
+
+export function renderOfferEscalated(vars: MessageVars): RenderedMessage {
+  const first = vars.buyerFirstName || "there";
+  return {
+    template: "offer_escalated",
+    subject: `Your showing request for ${vars.listingAddress} moved to the next realtor`,
+    emailBody: [
+      `Hi ${first},`,
+      "",
+      `The previous realtor did not claim ${vars.listingAddress} in time. We offered it to the next available matched realtor.`,
+      transactionalFooter(),
+    ].join("\n"),
+    smsBody: `autoRealtor: Your showing request for ${vars.listingAddress} moved to the next realtor.`,
+  };
+}
+
+export function renderFallbackQueued(vars: MessageVars): RenderedMessage {
+  const first = vars.buyerFirstName || "there";
+  return {
+    template: "fallback_queued",
+    subject: `Broker follow-up for ${vars.listingAddress}`,
+    emailBody: [
+      `Hi ${first},`,
+      "",
+      `No matched realtor claimed the showing for ${vars.listingAddress}. The request is in the broker fallback queue.`,
+      transactionalFooter(),
+    ].join("\n"),
+    smsBody: `autoRealtor: No realtor claimed ${vars.listingAddress}. The brokerage will follow up.`,
   };
 }
