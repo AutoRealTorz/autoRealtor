@@ -108,7 +108,7 @@ export default async function RealtorPage({
   ]);
 
   return (
-    <Container className="py-12">
+    <Container className="py-8 lg:py-12">
       <PageIntro
         eyebrow={profile.brokerage}
         title={`${session.name} · dispatch`}
@@ -162,9 +162,9 @@ export default async function RealtorPage({
                   {formatHalifax(showing.startsAt)} · {unclaimedBuyerLabel(showing.neighbourhood)}
                 </p>
               </div>
-              <form action={claimUnmatched}>
+              <form action={claimUnmatched} className="w-full sm:w-auto">
                 <input type="hidden" name="showingId" value={showing.id} />
-                <button className={btnPrimary} type="submit">
+                <button className={`${btnPrimary} w-full sm:w-auto`} type="submit">
                   Claim showing
                 </button>
               </form>
@@ -193,9 +193,9 @@ export default async function RealtorPage({
               <p className="mt-1 text-sm text-muted">
                 {journey.buyer.name} · {MILESTONE_LABEL[journey.milestone] ?? journey.milestone} · cashback {journey.cashbackStatus.toLowerCase()}
               </p>
-              <form action={updateJourneyMilestone} className="mt-4 flex flex-wrap items-center gap-2">
+              <form action={updateJourneyMilestone} className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                 <input type="hidden" name="journeyId" value={journey.id} />
-                <select className="rounded-xl border border-forest-900/15 px-3 py-2 text-sm" name="milestone" defaultValue={journey.milestone}>
+                <select className="min-h-11 w-full rounded-xl border border-forest-900/15 px-3 py-2 text-sm sm:w-auto" name="milestone" defaultValue={journey.milestone}>
                   {JOURNEY_MILESTONES.map((milestone) => (
                     <option key={milestone} value={milestone}>
                       {MILESTONE_LABEL[milestone]}
@@ -262,8 +262,8 @@ function ShowingRow({
       </div>
       <div className="flex flex-col items-start gap-3 sm:items-end">
         <StatusPill status={showing.status} label={SHOWING_LABEL[showing.status] ?? showing.status} />
-        <Link className="text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href={`/showings/${showing.id}`}>
-          Open
+        <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href={`/showings/${showing.id}`}>
+          Open showing
         </Link>
       </div>
     </Panel>

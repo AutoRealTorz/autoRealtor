@@ -7,7 +7,7 @@ export function CopyButton({ text, label = "Copy details" }: { text: string; lab
   const [copied, setCopied] = useState(false);
   return (
     <button
-      className={btnGhost}
+      className={`${btnGhost} w-full sm:w-auto`}
       type="button"
       onClick={async () => {
         await navigator.clipboard.writeText(text);

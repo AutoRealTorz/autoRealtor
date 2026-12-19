@@ -33,7 +33,7 @@ export default async function SavedHomesPage({
   ]);
 
   return (
-    <Container className="py-12">
+    <Container className="py-8 lg:py-12">
       <PageIntro eyebrow="Buyer" title="Saved homes" lede="Homes you saved from search or a listing page." />
       <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {favorites.map((favorite) => (

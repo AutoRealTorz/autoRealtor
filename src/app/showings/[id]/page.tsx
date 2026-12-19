@@ -69,7 +69,7 @@ export default async function ShowingPage({
   const demoRealtor = showing.realtor?.user.email.endsWith(DEMO_EMAIL_SUFFIX) ? showing.realtor : null;
 
   return (
-    <Container className="py-12">
+    <Container className="overflow-x-hidden py-8 lg:py-12">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-700">{showing.neighbourhood}</p>
       <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <h1 className="max-w-3xl font-serif text-4xl tracking-tight text-forest-950 sm:text-5xl">{showing.addressLabel}</h1>
@@ -144,7 +144,7 @@ export default async function ShowingPage({
               <p className="mt-2 text-sm leading-relaxed text-muted">
                 Copy the structured details into ShowingTime. autoRealtor does not submit ShowingTime appointments.
               </p>
-              <pre className="mt-3 overflow-x-auto rounded-2xl bg-cream px-3 py-3 text-xs text-forest-950">
+              <pre className="mt-3 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-2xl bg-cream px-3 py-3 text-xs text-forest-950">
                 {formatShowingTimeCopy({
                   mlsNumber: showing.listing?.fakeMlsNumber ?? "Pasted / not on file",
                   address: showing.addressLabel,
@@ -154,7 +154,7 @@ export default async function ShowingPage({
                   buyerName: showing.buyer.name,
                 })}
               </pre>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 grid gap-2 sm:flex sm:flex-wrap">
                 <CopyButton
                   text={formatShowingTimeCopy({
                     mlsNumber: showing.listing?.fakeMlsNumber ?? "Pasted / not on file",
@@ -165,16 +165,16 @@ export default async function ShowingPage({
                     buyerName: showing.buyer.name,
                   })}
                 />
-                <a className={btnGhost} href={`/showings/${showing.id}/calendar`}>
+                <a className={`${btnGhost} w-full sm:w-auto`} href={`/showings/${showing.id}/calendar`}>
                   Download .ics
                 </a>
               </div>
               {showing.status === SHOWING_STATUS.CLAIMED || showing.status === SHOWING_STATUS.ACCEPTED ? (
                 <form action={markBookedInShowingTime} className="mt-4">
                   <input type="hidden" name="showingId" value={showing.id} />
-                  <button className={btnPrimary} type="submit">
-                    Mark booked in ShowingTime
-                  </button>
+                <button className={`${btnPrimary} w-full sm:w-auto`} type="submit">
+                  Mark booked in ShowingTime
+                </button>
                 </form>
               ) : (
                 <p className="mt-3 text-sm text-forest-800">Status: {SHOWING_LABEL[showing.status] ?? showing.status}</p>
@@ -223,7 +223,7 @@ export default async function ShowingPage({
               </p>
               <form action={acceptRequest} className="mt-4">
                 <input type="hidden" name="showingId" value={showing.id} />
-                <button className={btnPrimary} type="submit">
+                <button className={`${btnPrimary} w-full`} type="submit">
                   Claim showing
                 </button>
               </form>
@@ -233,7 +233,7 @@ export default async function ShowingPage({
                   <span className="mb-1.5 block font-medium text-forest-900">Note if you decline</span>
                   <input className={inputClass} name="reason" placeholder="Optional" />
                 </label>
-                <button className={btnDanger} type="submit">
+                <button className={`${btnDanger} w-full`} type="submit">
                   Decline and pass it on
                 </button>
               </form>

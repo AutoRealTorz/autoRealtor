@@ -1,25 +1,25 @@
 import type { ReactNode } from "react";
 
 export const inputClass =
-  "w-full rounded-xl border border-forest-900/15 bg-white px-3 py-2.5 text-sm text-ink outline-none ring-gold-500/40 placeholder:text-muted/70 focus:border-forest-600 focus:ring-2";
+  "min-h-11 w-full rounded-xl border border-forest-900/15 bg-white px-3 py-2.5 text-base text-ink outline-none ring-gold-500/40 placeholder:text-muted/70 focus:border-forest-600 focus:ring-2 sm:text-sm";
 
 export const btnPrimary =
-  "inline-flex items-center justify-center rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-cream transition hover:bg-forest-800";
+  "inline-flex min-h-11 items-center justify-center rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-cream transition hover:bg-forest-800";
 
 export const btnGold =
-  "inline-flex items-center justify-center rounded-full bg-gold-400 px-5 py-2.5 text-sm font-semibold text-forest-950 transition hover:bg-gold-300";
+  "inline-flex min-h-11 items-center justify-center rounded-full bg-gold-400 px-5 py-2.5 text-sm font-semibold text-forest-950 transition hover:bg-gold-300";
 
 export const btnGhost =
-  "inline-flex items-center justify-center rounded-full border border-forest-900/15 bg-white px-4 py-2 text-sm font-semibold text-forest-800 transition hover:border-forest-700";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-forest-900/15 bg-white px-4 py-2 text-sm font-semibold text-forest-800 transition hover:border-forest-700";
 
 export const btnLight =
-  "inline-flex items-center justify-center rounded-full border border-gold-300/50 px-5 py-2.5 text-sm font-semibold text-gold-200 transition hover:bg-white/10";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-gold-300/50 px-5 py-2.5 text-sm font-semibold text-gold-200 transition hover:bg-white/10";
 
 export const btnDanger =
-  "inline-flex items-center justify-center rounded-full border border-forest-900/15 px-4 py-2 text-sm font-semibold text-forest-800 transition hover:border-gold-700 hover:text-gold-700";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-forest-900/15 px-4 py-2 text-sm font-semibold text-forest-800 transition hover:border-gold-700 hover:text-gold-700";
 
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`mx-auto w-full max-w-6xl px-5 ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full max-w-6xl px-4 sm:px-5 ${className}`}>{children}</div>;
 }
 
 export function PageIntro({
@@ -39,7 +39,7 @@ export function PageIntro({
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-700">{eyebrow}</p>
       ) : null}
       <h1 className="mt-2 font-serif text-4xl tracking-tight text-forest-950 sm:text-5xl">{title}</h1>
-      {lede ? <p className="mt-4 text-lg leading-relaxed text-muted">{lede}</p> : null}
+      {lede ? <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">{lede}</p> : null}
     </header>
   );
 }
@@ -64,7 +64,7 @@ export function Field({
 
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-3xl border border-forest-900/10 bg-white p-5 shadow-[0_20px_50px_-36px_rgba(7,21,16,0.7)] sm:p-6 ${className}`}>
+    <section className={`rounded-3xl border border-forest-900/10 bg-white p-4 shadow-[0_20px_50px_-36px_rgba(7,21,16,0.7)] sm:p-6 ${className}`}>
       {children}
     </section>
   );

@@ -15,18 +15,18 @@ function priceIcon(pin: MapPin, active: boolean) {
   const color = active ? "#071510" : "#F6F1E7";
   return L.divIcon({
     className: "ar-pin",
-    html: `<div style="background:${background};color:${color};border-radius:999px;padding:4px 8px;font:600 11px/1.2 Outfit,sans-serif;box-shadow:0 6px 16px rgba(7,21,16,.28);white-space:nowrap">${formatCad(pin.price)}</div>`,
-    iconSize: [72, 24],
-    iconAnchor: [36, 12],
+    html: `<div style="background:${background};color:${color};border-radius:999px;padding:8px 10px;font:600 12px/1.2 Outfit,sans-serif;box-shadow:0 6px 16px rgba(7,21,16,.28);white-space:nowrap;min-height:32px;display:flex;align-items:center">${formatCad(pin.price)}</div>`,
+    iconSize: [80, 32],
+    iconAnchor: [40, 16],
   });
 }
 
 function clusterIcon(count: number) {
   return L.divIcon({
     className: "ar-cluster",
-    html: `<div style="background:#1B4332;color:#F6F1E7;border-radius:999px;min-width:34px;height:34px;display:flex;align-items:center;justify-content:center;font:700 12px/1 Outfit,sans-serif;box-shadow:0 6px 16px rgba(7,21,16,.28);padding:0 8px">${count}</div>`,
-    iconSize: [34, 34],
-    iconAnchor: [17, 17],
+    html: `<div style="background:#1B4332;color:#F6F1E7;border-radius:999px;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;font:700 13px/1 Outfit,sans-serif;box-shadow:0 6px 16px rgba(7,21,16,.28);padding:0 8px">${count}</div>`,
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
   });
 }
 
@@ -146,7 +146,7 @@ function ClusterLayer({
       if (feature.type === "cluster") {
         const marker = L.marker([feature.lat, feature.lng], { icon: clusterIcon(feature.count) });
         marker.on("click", () => {
-          map.setView([feature.lat, feature.lng], feature.expansionZoom);
+          map.flyTo([feature.lat, feature.lng], feature.expansionZoom, { duration: 0.45 });
         });
         group.addLayer(marker);
         continue;
@@ -172,6 +172,15 @@ function ClusterLayer({
   return null;
 }
 
+function ResizeOnLayout({ layoutKey }: { layoutKey?: string }) {
+  const map = useMap();
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => map.invalidateSize());
+    return () => window.cancelAnimationFrame(frame);
+  }, [layoutKey, map]);
+  return null;
+}
+
 export function ListingMap({
   pins,
   hoveredId,
@@ -179,6 +188,7 @@ export function ListingMap({
   onHover,
   onSelect,
   onBounds,
+  layoutKey,
 }: {
   pins: MapPin[];
   hoveredId: string | null;
@@ -186,12 +196,14 @@ export function ListingMap({
   onHover: (id: string | null) => void;
   onSelect: (id: string) => void;
   onBounds: (bounds: MapBounds) => void;
+  layoutKey?: string;
 }) {
   return (
     <MapContainer center={[44.68, -63.62]} zoom={11} className="h-full w-full" scrollWheelZoom attributionControl>
       <TileLayer attribution={mapTileAttribution()} url={mapTileUrl()} />
       <BoundsWatcher onBounds={onBounds} />
       <FitPins pins={pins} />
+      <ResizeOnLayout layoutKey={layoutKey} />
       <FlyTo pin={pins.find((pin) => pin.id === selectedId) ?? null} />
       <ClusterLayer
         pins={pins}

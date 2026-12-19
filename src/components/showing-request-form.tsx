@@ -99,17 +99,17 @@ export function ShowingRequestForm({
           </Field>
         </div>
       ) : null}
-      <label className="flex items-start gap-2 text-sm leading-relaxed text-forest-900">
-        <input className="mt-1" type="checkbox" name="wwrei" required />
+      <label className="flex min-h-11 items-start gap-3 text-sm leading-relaxed text-forest-900">
+        <input className="mt-1 h-5 w-5 shrink-0" type="checkbox" name="wwrei" required />
         <span>{WWREI_TEXT}</span>
       </label>
       {!signedIn ? (
-        <label className="flex items-start gap-2 text-sm leading-relaxed text-forest-900">
-          <input className="mt-1" type="checkbox" name="marketingConsent" />
+        <label className="flex min-h-11 items-start gap-3 text-sm leading-relaxed text-forest-900">
+          <input className="mt-1 h-5 w-5 shrink-0" type="checkbox" name="marketingConsent" />
           <span>{EXPRESS_ALERT_CONSENT_TEXT}</span>
         </label>
       ) : null}
-      <button className={btnPrimary} type="submit">
+      <button className={`${btnPrimary} w-full sm:w-auto`} type="submit">
         Request a showing
       </button>
       <p className="text-xs leading-relaxed text-muted">

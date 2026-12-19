@@ -2,25 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { BottomSheet } from "@/components/bottom-sheet";
 import { ListingCard } from "@/components/listing-card";
-import { SaveSearchForm } from "@/components/save-search-form";
+import { MapPreviewCard } from "@/components/map-preview-card";
+import { DesktopSearchFilters, SearchFilterFields, type SearchFilterValues } from "@/components/search-filters";
 import { SearchMap } from "@/components/search-map";
+import { ListingGridSkeleton } from "@/components/skeletons";
 import { readLocalFavorites } from "@/components/favorite-button";
 import { inputClass } from "@/components/ui";
-import { COMMUNITIES, NEIGHBOURHOODS } from "@/lib/neighbourhoods";
 import { IDX_DISCLAIMER } from "@/lib/copy";
-import { PROPERTY_TYPES, SORT_OPTIONS, type ListingSummary, type SortOption } from "@/lib/listings/types";
+import { countActiveFilters, pinPreviewBounds } from "@/lib/mobile-ux";
+import type { ListingSummary, SortOption } from "@/lib/listings/types";
 import type { MapBounds } from "@/components/listing-map";
 import type { MapPin } from "@/lib/map-cluster";
-
-const SORT_LABEL: Record<SortOption, string> = {
-  newest: "Newest",
-  "price-asc": "Price: low to high",
-  "price-desc": "Price: high to low",
-  "beds-desc": "Most bedrooms",
-  "sqft-desc": "Largest",
-  "dom-asc": "Fewest days on market",
-};
 
 type SearchResponse = {
   listings: ListingSummary[];
@@ -30,25 +24,31 @@ type SearchResponse = {
   truncated: boolean;
 };
 
+const EMPTY_FILTERS: SearchFilterValues = {
+  q: "",
+  city: "",
+  neighbourhood: "",
+  minPrice: "",
+  maxPrice: "",
+  minBeds: "",
+  minBaths: "",
+  propertyType: "",
+  status: "ACTIVE",
+  minSqft: "",
+  maxDaysOnMarket: "",
+  sort: "newest",
+  favoritesOnly: false,
+  followMap: true,
+};
+
 export function SearchExperience() {
   const router = useRouter();
-  const [q, setQ] = useState("");
-  const [city, setCity] = useState("");
-  const [neighbourhood, setNeighbourhood] = useState("");
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
-  const [minBeds, setMinBeds] = useState("");
-  const [minBaths, setMinBaths] = useState("");
-  const [propertyType, setPropertyType] = useState("");
-  const [status, setStatus] = useState("ACTIVE");
-  const [minSqft, setMinSqft] = useState("");
-  const [maxDaysOnMarket, setMaxDaysOnMarket] = useState("");
-  const [sort, setSort] = useState<SortOption>("newest");
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [filters, setFilters] = useState<SearchFilterValues>(EMPTY_FILTERS);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [fetchedPreview, setFetchedPreview] = useState<ListingSummary | null>(null);
   const [bounds, setBounds] = useState<MapBounds | null>(null);
-  const [followMap, setFollowMap] = useState(true);
   const [page, setPage] = useState(1);
   const [pageQuery, setPageQuery] = useState("");
   const [signedIn, setSignedIn] = useState(false);
@@ -57,8 +57,17 @@ export function SearchExperience() {
   const [pins, setPins] = useState<MapPin[]>([]);
   const [total, setTotal] = useState(0);
   const [truncated, setTruncated] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [mobilePane, setMobilePane] = useState<"map" | "list">("map");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const localSaved = useSyncExternalStore(subscribeFavorites, readLocalFavorites, emptyFavorites);
   const favoriteIds = signedIn ? savedIds : localSaved;
+  const activeFilterCount = countActiveFilters(filters);
+
+  const patchFilters = useCallback((patch: Partial<SearchFilterValues>) => {
+    setFilters((current) => ({ ...current, ...patch }));
+  }, []);
+
   const handleBounds = useCallback((next: MapBounds) => {
     setBounds((current) => {
       if (
@@ -89,47 +98,30 @@ export function SearchExperience() {
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    if (city) params.set("city", city);
-    if (neighbourhood) params.set("neighbourhood", neighbourhood);
-    if (minPrice) params.set("minPrice", minPrice);
-    if (maxPrice) params.set("maxPrice", maxPrice);
-    if (minBeds) params.set("minBeds", minBeds);
-    if (minBaths) params.set("minBaths", minBaths);
-    if (propertyType) params.set("propertyType", propertyType);
-    if (status) params.set("status", status);
-    if (minSqft) params.set("minSqft", minSqft);
-    if (maxDaysOnMarket) params.set("maxDaysOnMarket", maxDaysOnMarket);
-    params.set("sort", sort);
-    if (favoritesOnly) {
+    if (filters.q) params.set("q", filters.q);
+    if (filters.city) params.set("city", filters.city);
+    if (filters.neighbourhood) params.set("neighbourhood", filters.neighbourhood);
+    if (filters.minPrice) params.set("minPrice", filters.minPrice);
+    if (filters.maxPrice) params.set("maxPrice", filters.maxPrice);
+    if (filters.minBeds) params.set("minBeds", filters.minBeds);
+    if (filters.minBaths) params.set("minBaths", filters.minBaths);
+    if (filters.propertyType) params.set("propertyType", filters.propertyType);
+    if (filters.status) params.set("status", filters.status);
+    if (filters.minSqft) params.set("minSqft", filters.minSqft);
+    if (filters.maxDaysOnMarket) params.set("maxDaysOnMarket", filters.maxDaysOnMarket);
+    params.set("sort", filters.sort);
+    if (filters.favoritesOnly) {
       params.set("favorites", "1");
       params.set("favoriteIds", favoriteIds.join(","));
     }
-    if (followMap && bounds) {
+    if (filters.followMap && bounds) {
       params.set("north", String(bounds.north));
       params.set("south", String(bounds.south));
       params.set("east", String(bounds.east));
       params.set("west", String(bounds.west));
     }
     return params.toString();
-  }, [
-    q,
-    city,
-    neighbourhood,
-    minPrice,
-    maxPrice,
-    minBeds,
-    minBaths,
-    propertyType,
-    status,
-    minSqft,
-    maxDaysOnMarket,
-    sort,
-    favoritesOnly,
-    favoriteIds,
-    followMap,
-    bounds,
-  ]);
+  }, [filters, favoriteIds, bounds]);
 
   if (pageQuery !== queryString) {
     setPageQuery(queryString);
@@ -140,6 +132,7 @@ export function SearchExperience() {
     const handle = window.setTimeout(() => {
       const searchParams = new URLSearchParams(queryString);
       searchParams.set("page", String(pageQuery === queryString ? page : 1));
+      setLoading(true);
       Promise.all([
         fetch(`/api/listings/search?${searchParams.toString()}`).then((response) => response.json() as Promise<SearchResponse>),
         fetch(`/api/listings/pins?${queryString}`).then((response) => response.json() as Promise<{ pins: MapPin[] }>),
@@ -154,102 +147,174 @@ export function SearchExperience() {
           setListings([]);
           setPins([]);
           setTotal(0);
-        });
+        })
+        .finally(() => setLoading(false));
     }, 180);
     return () => window.clearTimeout(handle);
   }, [queryString, page, pageQuery]);
 
+  const localPreview = previewId ? (listings.find((listing) => listing.id === previewId) ?? null) : null;
+  const previewListing = localPreview ?? (fetchedPreview?.id === previewId ? fetchedPreview : null);
+
+  useEffect(() => {
+    if (!previewId || localPreview) return;
+    const pin = pins.find((item) => item.id === previewId);
+    if (!pin) return;
+    const params = new URLSearchParams(queryString);
+    const around = pinPreviewBounds(pin.lat, pin.lng);
+    params.set("north", String(around.north));
+    params.set("south", String(around.south));
+    params.set("east", String(around.east));
+    params.set("west", String(around.west));
+    params.set("pageSize", "5");
+    let cancelled = false;
+    fetch(`/api/listings/search?${params.toString()}`)
+      .then((response) => response.json() as Promise<SearchResponse>)
+      .then((body) => {
+        if (!cancelled) {
+          setFetchedPreview(body.listings.find((listing) => listing.id === previewId) ?? body.listings[0] ?? null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setFetchedPreview(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [previewId, localPreview, pins, queryString]);
+
+  function selectPin(id: string) {
+    setSelectedId(id);
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      setPreviewId(id);
+      setMobilePane("map");
+      return;
+    }
+    const card = document.getElementById(`listing-${id}`);
+    if (card) {
+      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
+    const pin = pins.find((item) => item.id === id);
+    if (pin) router.push(`/listings/${pin.slug}`);
+  }
+
   return (
-    <div className="flex h-[calc(100dvh-8.5rem)] flex-col overflow-hidden">
-      <div className="border-b border-forest-900/10 bg-paper px-4 py-3">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-end gap-2">
-          <label className="min-w-48 flex-1">
-            <span className="mb-1 block text-xs font-medium text-forest-900">Search</span>
-            <input className={inputClass} value={q} onChange={(event) => setQ(event.target.value)} placeholder="Address, MLS, neighbourhood" />
-          </label>
-          <FilterSelect label="Community" value={city} onChange={setCity} options={COMMUNITIES} />
-          <FilterSelect label="Neighbourhood" value={neighbourhood} onChange={setNeighbourhood} options={NEIGHBOURHOODS} />
-          <FilterInput label="Min price" value={minPrice} onChange={setMinPrice} />
-          <FilterInput label="Max price" value={maxPrice} onChange={setMaxPrice} />
-          <FilterSelect label="Beds" value={minBeds} onChange={setMinBeds} options={["1", "2", "3", "4", "5"]} />
-          <FilterSelect label="Baths" value={minBaths} onChange={setMinBaths} options={["1", "2", "3"]} />
-          <FilterSelect label="Type" value={propertyType} onChange={setPropertyType} options={PROPERTY_TYPES} />
-          <FilterSelect label="Status" value={status} onChange={setStatus} options={["ACTIVE", "PENDING", "CONDITIONAL", "SOLD"]} />
-          <FilterInput label="Min sq ft" value={minSqft} onChange={setMinSqft} />
-          <FilterInput label="Max DOM" value={maxDaysOnMarket} onChange={setMaxDaysOnMarket} />
-          <label>
-            <span className="mb-1 block text-xs font-medium text-forest-900">Sort</span>
-            <select className={inputClass} value={sort} onChange={(event) => setSort(event.target.value as SortOption)}>
-              {SORT_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {SORT_LABEL[option]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex items-center gap-2 pb-2 text-sm text-forest-900">
-            <input type="checkbox" checked={favoritesOnly} onChange={(event) => setFavoritesOnly(event.target.checked)} />
-            Saved
-          </label>
-          <label className="flex items-center gap-2 pb-2 text-sm text-forest-900">
-            <input type="checkbox" checked={followMap} onChange={(event) => setFollowMap(event.target.checked)} />
-            Map area
-          </label>
-          <SaveSearchForm
-            signedIn={signedIn}
-            criteria={{ q, city, neighbourhood, minPrice, maxPrice, minBeds, minBaths, propertyType }}
-          />
+    <div className="flex h-[calc(100dvh-7.25rem-var(--bottom-nav)-env(safe-area-inset-bottom))] flex-col overflow-hidden lg:h-[calc(100dvh-8.5rem)]">
+      <div className="sticky top-0 z-20 border-b border-forest-900/10 bg-paper px-3 py-2 lg:px-4 lg:py-3">
+        <DesktopSearchFilters values={filters} onChange={patchFilters} signedIn={signedIn} />
+        <div className="lg:hidden">
+          <div className="flex items-center gap-2">
+            <input
+              className={inputClass}
+              value={filters.q}
+              onChange={(event) => patchFilters({ q: event.target.value })}
+              placeholder="Address, MLS, neighbourhood"
+              aria-label="Search homes"
+            />
+            <button
+              type="button"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-forest-700 px-4 text-sm font-semibold text-cream"
+              onClick={() => setFiltersOpen(true)}
+            >
+              Filters{activeFilterCount ? ` · ${activeFilterCount}` : ""}
+            </button>
+          </div>
+          <div className="mt-2 flex gap-2 overflow-x-auto overscroll-x-contain pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <QuickPill active={filters.minBeds === "2"} onClick={() => patchFilters({ minBeds: filters.minBeds === "2" ? "" : "2" })}>
+              2+ beds
+            </QuickPill>
+            <QuickPill active={filters.minBeds === "3"} onClick={() => patchFilters({ minBeds: filters.minBeds === "3" ? "" : "3" })}>
+              3+ beds
+            </QuickPill>
+            <QuickPill
+              active={filters.maxPrice === "600000"}
+              onClick={() => patchFilters({ maxPrice: filters.maxPrice === "600000" ? "" : "600000" })}
+            >
+              Under $600k
+            </QuickPill>
+            <QuickPill
+              active={filters.propertyType === "Condo"}
+              onClick={() => patchFilters({ propertyType: filters.propertyType === "Condo" ? "" : "Condo" })}
+            >
+              Condo
+            </QuickPill>
+            <QuickPill
+              active={filters.propertyType === "Detached"}
+              onClick={() => patchFilters({ propertyType: filters.propertyType === "Detached" ? "" : "Detached" })}
+            >
+              Detached
+            </QuickPill>
+            <QuickPill active={filters.favoritesOnly} onClick={() => patchFilters({ favoritesOnly: !filters.favoritesOnly })}>
+              Saved
+            </QuickPill>
+            <label className="inline-flex min-h-11 shrink-0 items-center">
+              <span className="sr-only">Sort</span>
+              <select
+                className="min-h-11 rounded-full border border-forest-900/15 bg-white px-3 text-sm text-forest-900"
+                value={filters.sort}
+                onChange={(event) => patchFilters({ sort: event.target.value as SortOption })}
+              >
+                <option value="newest">Newest</option>
+                <option value="price-asc">Price ↑</option>
+                <option value="price-desc">Price ↓</option>
+                <option value="beds-desc">Beds</option>
+              </select>
+            </label>
+          </div>
         </div>
       </div>
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="h-[42vh] min-h-0 lg:h-full">
+      <div className="relative grid min-h-0 flex-1 lg:grid-cols-[1.05fr_0.95fr]">
+        <div
+          className={`min-h-0 ${
+            mobilePane === "list" ? "max-lg:invisible max-lg:absolute max-lg:inset-0" : "h-full"
+          } lg:relative lg:h-full`}
+        >
           <SearchMap
             pins={pins}
             hoveredId={hoveredId}
             selectedId={selectedId}
             onHover={setHoveredId}
-            onSelect={(id) => {
-              setSelectedId(id);
-              const card = document.getElementById(`listing-${id}`);
-              if (card) {
-                card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-                return;
-              }
-              const pin = pins.find((item) => item.id === id);
-              if (pin) router.push(`/listings/${pin.slug}`);
-            }}
+            onSelect={selectPin}
             onBounds={handleBounds}
+            layoutKey={mobilePane}
           />
         </div>
-        <div className="min-h-0 overflow-y-auto bg-cream px-4 py-4">
+        <div className={`min-h-0 overflow-y-auto bg-cream px-4 py-4 ${mobilePane === "map" ? "max-lg:hidden" : ""}`}>
           <p className="text-sm text-forest-800">
             {total} sample {total === 1 ? "home" : "homes"}
             {truncated ? " · more results on the next page" : ""}
           </p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {listings.map((listing) => (
-              <div key={listing.id} id={`listing-${listing.id}`}>
-                <ListingCard
-                  listing={listing}
-                  saved={favoriteIds.includes(listing.id)}
-                  signedIn={signedIn}
-                  active={listing.id === hoveredId || listing.id === selectedId}
-                  onHover={setHoveredId}
-                />
-              </div>
-            ))}
-          </div>
-          {listings.length === 0 ? <p className="mt-8 text-sm text-muted">No sample homes match those filters.</p> : null}
+          {loading && listings.length === 0 ? (
+            <div className="mt-4">
+              <ListingGridSkeleton />
+            </div>
+          ) : (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {listings.map((listing) => (
+                <div key={listing.id} id={`listing-${listing.id}`}>
+                  <ListingCard
+                    listing={listing}
+                    saved={favoriteIds.includes(listing.id)}
+                    signedIn={signedIn}
+                    active={listing.id === hoveredId || listing.id === selectedId}
+                    onHover={setHoveredId}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+          {listings.length === 0 && !loading ? <p className="mt-8 text-sm text-muted">No sample homes match those filters.</p> : null}
           {total > listings.length || page > 1 ? (
             <div className="mt-4 flex gap-3 text-sm">
               {page > 1 ? (
-                <button className="font-semibold text-forest-800 underline-offset-4 hover:underline" type="button" onClick={() => setPage(page - 1)}>
+                <button className="min-h-11 font-semibold text-forest-800 underline-offset-4 hover:underline" type="button" onClick={() => setPage(page - 1)}>
                   Previous
                 </button>
               ) : null}
-              <span>Page {page}</span>
+              <span className="inline-flex min-h-11 items-center">Page {page}</span>
               {truncated ? (
-                <button className="font-semibold text-forest-800 underline-offset-4 hover:underline" type="button" onClick={() => setPage(page + 1)}>
+                <button className="min-h-11 font-semibold text-forest-800 underline-offset-4 hover:underline" type="button" onClick={() => setPage(page + 1)}>
                   Next
                 </button>
               ) : null}
@@ -257,8 +322,87 @@ export function SearchExperience() {
           ) : null}
           <p className="mt-6 text-xs leading-relaxed text-muted">{IDX_DISCLAIMER}</p>
         </div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center lg:hidden">
+          <div className="pointer-events-auto inline-flex rounded-full bg-forest-950 p-1 shadow-lg">
+            <button
+              type="button"
+              className={`min-h-11 min-w-20 rounded-full px-4 text-sm font-semibold ${mobilePane === "map" ? "bg-gold-400 text-forest-950" : "text-cream"}`}
+              onClick={() => setMobilePane("map")}
+            >
+              Map
+            </button>
+            <button
+              type="button"
+              className={`min-h-11 min-w-20 rounded-full px-4 text-sm font-semibold ${mobilePane === "list" ? "bg-gold-400 text-forest-950" : "text-cream"}`}
+              onClick={() => {
+                setPreviewId(null);
+                setMobilePane("list");
+              }}
+            >
+              List
+            </button>
+          </div>
+        </div>
       </div>
+      <BottomSheet open={filtersOpen} title="Filters" onClose={() => setFiltersOpen(false)} labelledBy="filter-drawer-title"
+        footer={
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-forest-900/15 bg-white text-sm font-semibold text-forest-800"
+              onClick={() => setFilters({ ...EMPTY_FILTERS, followMap: filters.followMap, sort: filters.sort })}
+            >
+              Clear all
+            </button>
+            <button
+              type="button"
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-forest-700 text-sm font-semibold text-cream"
+              onClick={() => setFiltersOpen(false)}
+            >
+              Apply{activeFilterCount ? ` · ${activeFilterCount}` : ""}
+            </button>
+          </div>
+        }
+      >
+        <p className="mb-3 text-sm text-muted">
+          {activeFilterCount === 0 ? "No extra filters" : `${activeFilterCount} active ${activeFilterCount === 1 ? "filter" : "filters"}`}
+          . Results update as you change them.
+        </p>
+        <SearchFilterFields values={filters} onChange={patchFilters} signedIn={signedIn} />
+      </BottomSheet>
+      {previewId ? (
+        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav)+env(safe-area-inset-bottom)+3.5rem)] z-30 px-3 lg:hidden">
+          <div className="relative mx-auto max-w-md">
+            <button
+              type="button"
+              className="absolute right-3 top-3 z-10 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-cream text-sm font-semibold text-forest-950"
+              onClick={() => setPreviewId(null)}
+            >
+              Close
+            </button>
+            <MapPreviewCard
+              listing={previewListing}
+              saved={previewListing ? favoriteIds.includes(previewListing.id) : false}
+              signedIn={signedIn}
+            />
+          </div>
+        </div>
+      ) : null}
     </div>
+  );
+}
+
+function QuickPill({ active, onClick, children }: { active: boolean; onClick: () => void; children: string }) {
+  return (
+    <button
+      type="button"
+      className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-semibold ${
+        active ? "bg-forest-700 text-cream" : "bg-white text-forest-800 ring-1 ring-forest-900/15"
+      }`}
+      onClick={onClick}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -275,39 +419,4 @@ function subscribeFavorites(onStoreChange: () => void) {
     window.removeEventListener("storage", onStoreChange);
     window.removeEventListener("ar-favorites", onStoreChange);
   };
-}
-
-function FilterSelect({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: readonly string[];
-}) {
-  return (
-    <label>
-      <span className="mb-1 block text-xs font-medium text-forest-900">{label}</span>
-      <select className={inputClass} value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">Any</option>
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-function FilterInput({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
-  return (
-    <label className="w-28">
-      <span className="mb-1 block text-xs font-medium text-forest-900">{label}</span>
-      <input className={inputClass} inputMode="numeric" value={value} onChange={(event) => onChange(event.target.value)} />
-    </label>
-  );
 }

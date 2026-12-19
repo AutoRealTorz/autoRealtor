@@ -42,7 +42,7 @@ export function FavoriteButton({
   return (
     <button
       type="button"
-      className={`rounded-full px-3 py-1.5 text-xs font-semibold ${saved ? "bg-gold-400 text-forest-950" : "bg-white text-forest-800 ring-1 ring-forest-900/15"}`}
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-xs font-semibold ${saved ? "bg-gold-400 text-forest-950" : "bg-white text-forest-800 ring-1 ring-forest-900/15"}`}
       onClick={async (event) => {
         event.preventDefault();
         event.stopPropagation();
