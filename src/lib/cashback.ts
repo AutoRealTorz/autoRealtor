@@ -31,7 +31,7 @@ export function estimateCashback(
   }
 
   const commission = roundCents(price * (buySideRatePercent / 100));
-  const cashback = roundCents(price * (buySideRatePercent / 100) * CASHBACK_SHARE);
+  const cashback = roundCents(commission * CASHBACK_SHARE);
 
   return { price, buySideRatePercent, commission, cashback };
 }

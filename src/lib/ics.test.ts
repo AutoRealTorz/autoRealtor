@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildShowingIcs, formatIcsUtc, showingCalendarDescription } from "./ics";
+import { buildShowingIcs, escapeIcs, formatIcsUtc, showingCalendarDescription } from "./ics";
 
 describe("showing calendar files", () => {
   it("emits a VEVENT with UTC stamps, location, and ShowingTime notes", () => {
@@ -25,5 +25,20 @@ describe("showing calendar files", () => {
     expect(ics).toMatch(/MLS#: SAMPLE-1/);
     expect(ics).toMatch(/ShowingTime/);
     expect(ics.endsWith("\r\n")).toBe(true);
+  });
+
+  it("escapes CR, LF, and control characters so injected lines cannot break out", () => {
+    const ics = buildShowingIcs({
+      uid: "showing-inject@demo.autorealtor.test",
+      startsAt: new Date("2026-12-22T15:00:00.000Z"),
+      durationMinutes: 60,
+      summary: "Showing",
+      location: "88 Harbourview\r\nATTENDEE:mailto:evil@example.com",
+      description: "Line one\rBEGIN:VEVENT",
+    });
+    expect(escapeIcs("a\rb")).toBe("a\\nb");
+    expect(ics).not.toMatch(/\nATTENDEE:/);
+    expect(ics).not.toMatch(/\nBEGIN:VEVENT\n/);
+    expect(ics).toMatch(/LOCATION:88 Harbourview\\nATTENDEE:mailto:evil@example.com/);
   });
 });

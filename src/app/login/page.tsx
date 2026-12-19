@@ -6,6 +6,7 @@ import { DemoSignIn } from "@/components/demo-sign-in";
 import { Flash } from "@/components/flash";
 import { Container, Field, PageIntro, Panel, btnPrimary, inputClass } from "@/components/ui";
 import { getSession } from "@/lib/auth";
+import { isDemoModeEnabled } from "@/lib/demo-mode";
 import { homeForRole, queryValue, safeNext } from "@/lib/domain";
 import { DEMO_PASSWORD } from "@/lib/sample-data";
 
@@ -20,20 +21,27 @@ export default async function LoginPage({
   const session = await getSession();
   const next = safeNext(queryValue(params.next) || null);
   if (session) redirect(next ?? homeForRole(session.role));
+  const demoMode = isDemoModeEnabled();
 
   return (
     <Container className="py-12">
       <PageIntro
-        eyebrow="Demo access"
-        title="Sign in as a buyer, a realtor, or the admin."
-        lede={`Every seeded account uses the password ${DEMO_PASSWORD}. New buyers can register. Realtor profiles in this demo are the four sample licensees.`}
+        eyebrow={demoMode ? "Demo access" : "Account"}
+        title={demoMode ? "Sign in as a buyer, a realtor, or the admin." : "Sign in to autoRealtor."}
+        lede={
+          demoMode
+            ? `Every seeded account uses the password ${DEMO_PASSWORD}. New buyers can register. Realtor profiles in this demo are the four sample licensees.`
+            : "Use the email and password for your buyer, realtor, or admin account."
+        }
       />
-      <div className="mt-8 grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+      <div className={`mt-8 grid gap-6 ${demoMode ? "lg:grid-cols-[0.8fr_1.2fr]" : ""}`}>
         <Panel>
           <h2 className="font-serif text-2xl text-forest-950">Email and password</h2>
           <Flash message={queryValue(params.error)} />
+          {queryValue(params.reset) === "1" ? <Flash message="Password updated. Sign in with the new password." tone="ok" /> : null}
           <form action={login} className="mt-4 space-y-4">
             {next ? <input type="hidden" name="next" value={next} /> : null}
+            <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
             <Field label="Email">
               <input className={inputClass} type="email" name="email" required autoComplete="username" />
             </Field>
@@ -49,15 +57,21 @@ export default async function LoginPage({
             <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href="/register">
               Create an account
             </Link>
+            {" · "}
+            <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href="/reset-password">
+              Forgot password
+            </Link>
           </p>
         </Panel>
-        <div>
-          <h2 className="font-serif text-2xl text-forest-950">Sample accounts</h2>
-          <p className="mt-2 text-sm text-muted">One click signs you in. The password is the public demo password.</p>
-          <div className="mt-4">
-            <DemoSignIn next={next ?? undefined} />
+        {demoMode ? (
+          <div>
+            <h2 className="font-serif text-2xl text-forest-950">Sample accounts</h2>
+            <p className="mt-2 text-sm text-muted">One click signs you in. The password is the public demo password.</p>
+            <div className="mt-4">
+              <DemoSignIn next={next ?? undefined} />
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
     </Container>
   );

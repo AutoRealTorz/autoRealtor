@@ -12,7 +12,8 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     env: {
       DATABASE_URL: process.env.DATABASE_URL ?? "file:./dev.db",
-      AUTH_SECRET: process.env.AUTH_SECRET ?? "test-secret",
+      AUTH_SECRET: process.env.AUTH_SECRET ?? "test-secret-for-vitest",
+      NEXT_PUBLIC_DEMO_MODE: "true",
     },
   },
 });

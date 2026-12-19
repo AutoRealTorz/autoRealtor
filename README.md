@@ -45,7 +45,7 @@ Camille, Priya, Owen, Avery, and Riley are fictional. New visitors can register 
 
 1. Open **Search** and use the map, list, and filters across Halifax, Dartmouth, Bedford, Sackville, Waverley, and nearby communities.
 2. Open **88 Fictional Harbourview**. Review photos, sample assessment and tax history, the payment and deed-transfer estimator, and the cashback terms.
-3. Request a showing as a visitor: enter name, email, and mobile. The app creates a buyer account, signs you in, and writes a confirmation to Messages.
+3. Request a showing as a visitor: enter name, email, and mobile. The app records a buyer account, writes a claim link to the demo message log, and does not sign you in until you set a password.
 4. Sign in as Milan and accept from Dispatch. Confirm the time. Decline instead if you want to see the visit move to Camille.
 5. Sign back in as the buyer. Save a search from the map, open Saved searches, opt in on the Consent centre, then Preview or Run alerts. Use the unsubscribe link to stop commercial messages.
 6. On a claimed showing, the realtor copies ShowingTime details, downloads an `.ics` file, and marks the visit booked in ShowingTime. Use **Simulate timeout / escalate** on an open offer to move it to the next realtor or the broker fallback queue.
@@ -58,7 +58,7 @@ Other neighbourhoods behave differently on purpose. A weekday in Bedford offers 
 
 - Buyers search fictional HRM-area listings on a split map and list, with filters, hover sync, and saved homes.
 - Listing pages show sample photos, specs, assessment and tax history, price history, monthly payment and Nova Scotia closing-cost estimates, cashback with NSREC terms, comparables, and a showing request.
-- A visitor can request a showing without an account. Submitting creates a buyer account, signs them in, and sends a demo email/SMS/in-app confirmation through a messaging adapter.
+- A visitor can request a showing without an account. Submitting records a buyer account, sends a claim link to set a password, and writes a demo email/SMS/in-app confirmation through a messaging adapter. The visitor is not signed in until the claim is complete.
 - A showing request is matched on service area, a free hour, and then rating, with open workload and review count as tie-breaks.
 - The matched realtor accepts or declines. A decline offers the visit to the next person in line.
 - After an accept, the buyer gets a checklist and timeline from the showing through offer, conditions, and closing, with an advice note on each step.

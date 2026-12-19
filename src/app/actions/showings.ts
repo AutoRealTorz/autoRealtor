@@ -1,27 +1,44 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createSession, getSession, hashPassword } from "@/lib/auth";
+import { Prisma } from "@prisma/client";
+import { getSession, hashPassword } from "@/lib/auth";
 import { displayName, parseGuestContact } from "@/lib/accounts";
+import { issueClaimToken, claimUrl } from "@/lib/account-claim";
 import { appendAudit, AUDIT_EVENT } from "@/lib/audit";
 import { EXPRESS_ALERT_CONSENT_TEXT, IMPLIED_INQUIRY_CONSENT_TEXT, impliedInquiryExpiry } from "@/lib/casl";
 import { WWREI_TEXT } from "@/lib/copy";
 import { prisma } from "@/lib/db";
+import { isDemoModeEnabled } from "@/lib/demo-mode";
 import { ROLES, SHOWING_STATUS, isClaimedShowing, safeNext } from "@/lib/domain";
-import { acceptShowing, declineAndAdvance, dispatchShowing, processExpiredOffers, timeoutAndEscalate } from "@/lib/dispatch";
+import {
+  acceptShowing,
+  claimOpenShowing,
+  confirmShowingSlot,
+  declineAndAdvance,
+  dispatchShowing,
+  processExpiredOffers,
+  releaseShowingSlots,
+  timeoutAndEscalate,
+} from "@/lib/dispatch";
+import { containsControlChars } from "@/lib/input-safety";
 import { getMessagingAdapter } from "@/lib/messaging/adapter";
 import {
   renderAccountCreated,
   renderFallbackQueued,
   renderOfferEscalated,
   renderRealtorAccepted,
+  renderShowingCancelled,
   renderShowingConfirmed,
   renderShowingRequested,
 } from "@/lib/messaging/templates";
 import { isNeighbourhood } from "@/lib/neighbourhoods";
 import { SHOWING_DURATION_MINUTES } from "@/lib/matching";
+import { clientIdentity, consumeRateLimit, honeypotTripped, verifyBotCheck } from "@/lib/rate-limit";
+import { canSimulateOfferTimeout, timeoutForceAllowed } from "@/lib/showing-auth";
 import { newUnsubscribeToken } from "@/lib/tokens";
 import { formatHalifax, zonedDateTimeToUtc } from "@/lib/time";
 
@@ -53,13 +70,17 @@ function parsePreferred(formData: FormData): { startsAt: Date; windows: { date: 
   return { startsAt, windows };
 }
 
+function isUniqueConflict(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+}
+
 async function ensureBuyer(formData: FormData, returnTo: string) {
   const session = await getSession();
   if (session) {
     if (session.role !== ROLES.BUYER) fail(returnTo, "Only a buyer account can book a showing.");
     const user = await prisma.user.findUnique({ where: { id: session.userId } });
     if (!user) fail(returnTo, "Sign in again to request a showing.");
-    return { user, created: false };
+    return { user, created: false, claimToken: null as string | null };
   }
 
   const parsed = parseGuestContact({
@@ -71,61 +92,83 @@ async function ensureBuyer(formData: FormData, returnTo: string) {
   if (!parsed.ok) fail(returnTo, parsed.error);
 
   const existing = await prisma.user.findUnique({ where: { email: parsed.contact.email } });
-  if (existing) {
-    fail(returnTo, "Sign in with that email to send this request. We do not create a second account.");
+  if (existing?.emailVerifiedAt) {
+    fail(returnTo, "If you already have an account, sign in to send this request.");
+  }
+  if (existing && !existing.emailVerifiedAt) {
+    const claimToken = await issueClaimToken(existing.id);
+    return { user: existing, created: true, claimToken };
   }
 
   const marketingConsent = formData.get("marketingConsent") === "on";
-  const user = await prisma.user.create({
-    data: {
-      name: displayName(parsed.contact),
-      email: parsed.contact.email,
-      phone: parsed.contact.phone,
-      passwordHash: await hashPassword(randomBytes(24).toString("hex")),
-      role: "BUYER",
-      marketingConsent,
-      unsubscribeToken: newUnsubscribeToken(),
-    },
-  });
-  await prisma.consentRecord.create({
-    data: {
-      userId: user.id,
-      kind: "WWREI",
-      channel: "WEB",
-      consentType: "EXPRESS",
-      source: "SHOWING_INQUIRY",
-      purpose: "AGENCY",
-      textShown: WWREI_TEXT,
-    },
-  });
-  if (marketingConsent) {
+  try {
+    const user = await prisma.user.create({
+      data: {
+        name: displayName(parsed.contact),
+        email: parsed.contact.email,
+        phone: parsed.contact.phone,
+        passwordHash: await hashPassword(randomBytes(24).toString("hex")),
+        role: "BUYER",
+        marketingConsent,
+        unsubscribeToken: newUnsubscribeToken(),
+        emailVerifiedAt: null,
+      },
+    });
     await prisma.consentRecord.create({
       data: {
         userId: user.id,
-        kind: "MARKETING",
-        channel: "EMAIL_SMS",
+        kind: "WWREI",
+        channel: "WEB",
         consentType: "EXPRESS",
         source: "SHOWING_INQUIRY",
-        purpose: "ALERTS",
-        textShown: EXPRESS_ALERT_CONSENT_TEXT,
+        purpose: "AGENCY",
+        textShown: WWREI_TEXT,
       },
     });
-    await appendAudit({
-      actorId: user.id,
-      actorRole: "BUYER",
-      eventType: AUDIT_EVENT.CASL_CONSENT,
-      entityType: "User",
-      entityId: user.id,
-      summary: `${user.name} gave express consent for alerts and marketing.`,
-      payload: { consentType: "EXPRESS", purpose: "ALERTS" },
-    });
+    if (marketingConsent) {
+      await prisma.consentRecord.create({
+        data: {
+          userId: user.id,
+          kind: "MARKETING",
+          channel: "EMAIL_SMS",
+          consentType: "EXPRESS",
+          source: "SHOWING_INQUIRY",
+          purpose: "ALERTS",
+          textShown: EXPRESS_ALERT_CONSENT_TEXT,
+        },
+      });
+      await appendAudit({
+        actorId: user.id,
+        actorRole: "BUYER",
+        eventType: AUDIT_EVENT.CASL_CONSENT,
+        entityType: "User",
+        entityId: user.id,
+        summary: `${user.name} gave express consent for alerts and marketing.`,
+        payload: { consentType: "EXPRESS", purpose: "ALERTS" },
+      });
+    }
+    const claimToken = await issueClaimToken(user.id);
+    return { user, created: true, claimToken };
+  } catch (error) {
+    if (isUniqueConflict(error)) {
+      fail(returnTo, "If you already have an account, sign in to send this request.");
+    }
+    throw error;
   }
-  await createSession({ userId: user.id, email: user.email, name: user.name, role: "BUYER" });
-  return { user, created: true };
 }
 
 export async function bookShowing(formData: FormData) {
   const returnTo = safeNext(formData.get("returnTo")) ?? "/listings";
+  if (honeypotTripped(formData) || !(await verifyBotCheck(formData))) {
+    fail(returnTo, "The showing request could not be sent.");
+  }
+
+  const headerList = await headers();
+  const limited = await consumeRateLimit("bookShowing", clientIdentity(headerList));
+  if (!limited.allowed) {
+    fail(returnTo, "Too many showing requests. Wait a few minutes and try again.");
+  }
+
   if (formData.get("wwrei") !== "on") {
     fail(returnTo, "Acknowledge the Working With the Real Estate Industry disclosure to request a showing.");
   }
@@ -152,6 +195,9 @@ export async function bookShowing(formData: FormData) {
   if (listingId) {
     const listing = await prisma.listing.findUnique({ where: { id: listingId } });
     if (!listing) fail(returnTo, "That sample listing is not in the database.");
+    if (listing.status !== "ACTIVE") {
+      fail(returnTo, "This listing is not available for showings.");
+    }
     addressLabel = `${listing.address}, ${listing.neighbourhood}`;
     neighbourhood = listing.neighbourhood;
     city = listing.city;
@@ -162,6 +208,9 @@ export async function bookShowing(formData: FormData) {
     neighbourhood = String(formData.get("neighbourhood") ?? "");
     const priceRaw = String(formData.get("price") ?? "").replace(/[$,\s]/g, "");
     const notes = String(formData.get("notes") ?? "").trim();
+    if (containsControlChars(address) || containsControlChars(notes) || containsControlChars(neighbourhood)) {
+      fail(returnTo, "Address and notes cannot contain control characters.");
+    }
     if (address.length < 5 || address.length > 120) fail(returnTo, "Enter the street address.");
     if (!isNeighbourhood(neighbourhood)) fail(returnTo, "Choose a Halifax-area neighbourhood.");
     if (!/^\d+$/.test(priceRaw)) fail(returnTo, "Enter the asking price in whole dollars.");
@@ -171,7 +220,16 @@ export async function bookShowing(formData: FormData) {
     pastedNotes = notes.slice(0, 500) || null;
   }
 
-  const { user, created } = await ensureBuyer(formData, returnTo);
+  const idempotencyKey = String(formData.get("idempotencyKey") ?? "").trim().slice(0, 80) || null;
+  if (idempotencyKey) {
+    const replay = await prisma.showing.findUnique({ where: { idempotencyKey } });
+    if (replay) {
+      const session = await getSession();
+      redirect(session ? `/buyer?requested=1` : `/claim/sent?replay=1`);
+    }
+  }
+
+  const { user, created, claimToken } = await ensureBuyer(formData, returnTo);
 
   if (linkedListingId) {
     const open = await prisma.showing.findFirst({
@@ -194,34 +252,46 @@ export async function bookShowing(formData: FormData) {
     if (open) fail(returnTo, "You already have an open showing request for this home.");
   }
 
-  const showing = await prisma.showing.create({
-    data: {
-      buyerId: user.id,
-      listingId: linkedListingId,
-      addressLabel,
-      neighbourhood,
-      city,
-      price,
-      pastedNotes,
-      startsAt,
-      durationMinutes: SHOWING_DURATION_MINUTES,
-      status: SHOWING_STATUS.REQUESTED,
-      preferredJson: JSON.stringify(windows),
-    },
-  });
+  let showing;
+  try {
+    showing = await prisma.$transaction(async (tx) => {
+      const createdShowing = await tx.showing.create({
+        data: {
+          buyerId: user.id,
+          listingId: linkedListingId,
+          addressLabel,
+          neighbourhood,
+          city,
+          price,
+          pastedNotes,
+          startsAt,
+          durationMinutes: SHOWING_DURATION_MINUTES,
+          status: SHOWING_STATUS.REQUESTED,
+          preferredJson: JSON.stringify(windows),
+          idempotencyKey,
+        },
+      });
+      await tx.consentRecord.create({
+        data: {
+          userId: user.id,
+          kind: "INQUIRY",
+          channel: "EMAIL_SMS",
+          consentType: "IMPLIED",
+          source: "SHOWING_INQUIRY",
+          purpose: "INQUIRY",
+          textShown: IMPLIED_INQUIRY_CONSENT_TEXT,
+          expiresAt: impliedInquiryExpiry(),
+        },
+      });
+      return createdShowing;
+    });
+  } catch (error) {
+    if (isUniqueConflict(error) && idempotencyKey) {
+      redirect("/claim/sent?replay=1");
+    }
+    throw error;
+  }
 
-  await prisma.consentRecord.create({
-    data: {
-      userId: user.id,
-      kind: "INQUIRY",
-      channel: "EMAIL_SMS",
-      consentType: "IMPLIED",
-      source: "SHOWING_INQUIRY",
-      purpose: "INQUIRY",
-      textShown: IMPLIED_INQUIRY_CONSENT_TEXT,
-      expiresAt: impliedInquiryExpiry(),
-    },
-  });
   await appendAudit({
     actorId: user.id,
     actorRole: user.role,
@@ -251,8 +321,9 @@ export async function bookShowing(formData: FormData) {
     listingAddress: addressLabel,
     preferredTimes,
     brokerage: "Keller Williams Select Realty",
+    claimUrl: claimToken ? claimUrl(claimToken) : undefined,
   };
-  if (created) {
+  if (created && claimToken) {
     await messenger.sendTransactional({
       userId: user.id,
       showingId: showing.id,
@@ -270,6 +341,10 @@ export async function bookShowing(formData: FormData) {
   });
 
   refreshShowing(showing.id);
+  if (created) {
+    const demo = isDemoModeEnabled() && claimToken ? `&claim=${encodeURIComponent(claimToken)}` : "";
+    redirect(`/claim/sent?requested=1${demo}`);
+  }
   redirect(`/buyer?requested=1`);
 }
 
@@ -334,15 +409,15 @@ export async function confirmShowing(formData: FormData) {
     redirect(`/showings/${showingId}?error=${encodeURIComponent("Claim the showing before confirming a time.")}`);
   }
 
-  await prisma.showing.update({
-    where: { id: showingId },
-    data: {
-      startsAt,
-      status: SHOWING_STATUS.CONFIRMED,
-      confirmedAt: new Date(),
-      matchNote: `${profile.user.name} confirmed ${formatHalifax(startsAt)} with the listing side in this demo.`,
-    },
+  const confirmed = await confirmShowingSlot({
+    showingId,
+    realtorId: profile.id,
+    startsAt,
+    matchNote: `${profile.user.name} confirmed ${formatHalifax(startsAt)} with the listing side in this demo.`,
   });
+  if (!confirmed.ok) {
+    redirect(`/showings/${showingId}?error=${encodeURIComponent(confirmed.error)}`);
+  }
 
   await getMessagingAdapter().sendTransactional({
     userId: showing.buyerId,
@@ -381,19 +456,15 @@ export async function claimUnmatched(formData: FormData) {
     redirect(`/realtor?error=${encodeURIComponent("You do not cover that neighbourhood.")}`);
   }
 
-  await prisma.showing.update({
-    where: { id: showingId },
-    data: {
-      status: SHOWING_STATUS.MATCHED,
-      realtorId: profile.id,
-      offerExpiresAt: null,
-      matchNote: `${profile.user.name} claimed this request from the dispatch board.`,
-    },
+  const claimed = await claimOpenShowing({
+    showingId,
+    realtorId: profile.id,
+    realtorName: profile.user.name,
+    note: `${profile.user.name} claimed this request from the dispatch board.`,
   });
-  const claimed = await acceptShowing(showingId, profile.id);
   refreshShowing(showingId);
   if (!claimed.ok) {
-    redirect(`/showings/${showingId}?error=${encodeURIComponent(claimed.error)}`);
+    redirect(`/realtor?error=${encodeURIComponent(claimed.error)}`);
   }
   redirect(`/showings/${showingId}`);
 }
@@ -417,15 +488,35 @@ export async function cancelShowing(formData: FormData) {
   const session = await getSession();
   const showingId = String(formData.get("showingId") ?? "");
   if (!session || session.role !== ROLES.BUYER) redirect("/login?next=/buyer");
-  const showing = await prisma.showing.findUnique({ where: { id: showingId } });
+  const showing = await prisma.showing.findUnique({
+    where: { id: showingId },
+    include: { realtor: { include: { user: true } } },
+  });
   if (!showing || showing.buyerId !== session.userId) redirect("/buyer");
   if (showing.status === SHOWING_STATUS.CANCELLED || showing.status === SHOWING_STATUS.COMPLETED) {
     redirect(`/showings/${showingId}`);
   }
+  const wasConfirmed = showing.status === SHOWING_STATUS.CONFIRMED || isClaimedShowing(showing.status);
   await prisma.showing.update({
     where: { id: showingId },
     data: { status: SHOWING_STATUS.CANCELLED, matchNote: "The buyer cancelled this showing." },
   });
+  await releaseShowingSlots(showingId);
+  if (wasConfirmed && showing.realtor) {
+    await getMessagingAdapter().sendTransactional({
+      userId: showing.realtor.user.id,
+      showingId: showing.id,
+      email: showing.realtor.user.email,
+      phone: showing.realtor.user.phone,
+      rendered: renderShowingCancelled({
+        buyerFirstName: showing.realtor.user.name.split(" ")[0] ?? showing.realtor.user.name,
+        listingAddress: showing.addressLabel,
+        preferredTimes: formatHalifax(showing.startsAt),
+        realtorName: showing.realtor.user.name,
+        brokerage: showing.realtor.brokerage,
+      }),
+    });
+  }
   refreshShowing(showingId);
   redirect(`/showings/${showingId}`);
 }
@@ -443,6 +534,7 @@ export async function completeShowing(formData: FormData) {
     where: { id: showingId },
     data: { status: SHOWING_STATUS.COMPLETED },
   });
+  await releaseShowingSlots(showingId);
   refreshShowing(showingId);
   redirect(`/showings/${showingId}`);
 }
@@ -484,28 +576,43 @@ export async function markBookedInShowingTime(formData: FormData) {
 export async function simulateOfferTimeout(formData: FormData) {
   const session = await getSession();
   const showingId = String(formData.get("showingId") ?? "");
-  if (!session || (session.role !== ROLES.REALTOR && session.role !== ROLES.ADMIN && session.role !== ROLES.BUYER)) {
-    redirect("/login");
+  if (!session) redirect("/login");
+
+  const showing = await prisma.showing.findUnique({ where: { id: showingId } });
+  if (!showing) redirect("/");
+
+  const profile =
+    session.role === ROLES.REALTOR
+      ? await prisma.realtorProfile.findUnique({ where: { userId: session.userId } })
+      : null;
+  if (
+    !canSimulateOfferTimeout(
+      { userId: session.userId, role: session.role, realtorProfileId: profile?.id ?? null },
+      showing,
+    )
+  ) {
+    redirect(`/showings/${showingId}?error=${encodeURIComponent("You cannot escalate this showing.")}`);
   }
-  const result = await timeoutAndEscalate(showingId, { force: true });
+
+  const result = await timeoutAndEscalate(showingId, { force: timeoutForceAllowed({ userId: session.userId, role: session.role }) });
   refreshShowing(showingId);
   if (!result.ok) {
     redirect(`/showings/${showingId}?error=${encodeURIComponent(result.error)}`);
   }
-  const showing = await prisma.showing.findUnique({ where: { id: showingId }, include: { buyer: true } });
-  if (showing) {
+  const updated = await prisma.showing.findUnique({ where: { id: showingId }, include: { buyer: true } });
+  if (updated) {
     const vars = {
-      buyerFirstName: showing.buyer.name.split(" ")[0] ?? showing.buyer.name,
-      listingAddress: showing.addressLabel,
-      preferredTimes: formatHalifax(showing.startsAt),
+      buyerFirstName: updated.buyer.name.split(" ")[0] ?? updated.buyer.name,
+      listingAddress: updated.addressLabel,
+      preferredTimes: formatHalifax(updated.startsAt),
       brokerage: "Keller Williams Select Realty",
     };
     await getMessagingAdapter().sendTransactional({
-      userId: showing.buyerId,
-      showingId: showing.id,
-      email: showing.buyer.email,
-      phone: showing.buyer.phone,
-      rendered: showing.status === SHOWING_STATUS.FALLBACK ? renderFallbackQueued(vars) : renderOfferEscalated(vars),
+      userId: updated.buyerId,
+      showingId: updated.id,
+      email: updated.buyer.email,
+      phone: updated.buyer.phone,
+      rendered: updated.status === SHOWING_STATUS.FALLBACK ? renderFallbackQueued(vars) : renderOfferEscalated(vars),
     });
   }
   redirect(`/showings/${showingId}`);
@@ -525,27 +632,27 @@ export async function assignFallbackShowing(formData: FormData) {
   if (!session || session.role !== ROLES.ADMIN) redirect("/login?next=/admin");
   const showingId = String(formData.get("showingId") ?? "");
   const realtorId = String(formData.get("realtorId") ?? "");
-  const showing = await prisma.showing.findUnique({ where: { id: showingId } });
   const realtor = await prisma.realtorProfile.findUnique({ where: { id: realtorId }, include: { user: true } });
-  if (!showing || showing.status !== SHOWING_STATUS.FALLBACK || !realtor) {
+  if (!realtor) {
     redirect("/admin?error=" + encodeURIComponent("That fallback assignment is no longer available."));
   }
-  await prisma.showing.update({
-    where: { id: showingId },
-    data: {
-      status: SHOWING_STATUS.MATCHED,
-      realtorId: realtor.id,
-      offerExpiresAt: null,
-      matchNote: `${realtor.user.name} was assigned from the broker fallback queue.`,
-    },
+  const assigned = await claimOpenShowing({
+    showingId,
+    realtorId: realtor.id,
+    realtorName: realtor.user.name,
+    note: `${realtor.user.name} was assigned from the broker fallback queue.`,
+    allowedStatuses: [SHOWING_STATUS.FALLBACK],
   });
+  if (!assigned.ok) {
+    redirect("/admin?error=" + encodeURIComponent(assigned.error));
+  }
   await appendAudit({
     actorId: session.userId,
     actorRole: session.role,
     eventType: AUDIT_EVENT.DISPATCH_OFFER,
     entityType: "Showing",
     entityId: showingId,
-    summary: `Broker assigned fallback showing ${showing.addressLabel} to ${realtor.user.name}.`,
+    summary: `Broker assigned fallback showing ${assigned.showing.addressLabel} to ${realtor.user.name}.`,
     payload: { realtorId: realtor.id },
   });
   refreshShowing(showingId);

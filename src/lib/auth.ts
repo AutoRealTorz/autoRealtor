@@ -1,24 +1,33 @@
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
+import { prisma } from "@/lib/db";
 import { isRole, type Role } from "@/lib/domain";
 
 const COOKIE = "ar_session";
 const WEEK_SECONDS = 60 * 60 * 24 * 14;
+const DEFAULT_AUTH_SECRET = "dev-only-change-me-before-any-real-deployment";
 
 export type Session = {
   userId: string;
   email: string;
   name: string;
   role: Role;
+  sessionVersion: number;
 };
 
-function secretKey() {
-  const value = process.env.AUTH_SECRET;
+export function assertAuthSecret(value: string | undefined = process.env.AUTH_SECRET): string {
   if (!value) {
     throw new Error("AUTH_SECRET is missing. Copy .env.example to .env or run bash scripts/setup.sh.");
   }
-  return new TextEncoder().encode(value);
+  if (process.env.NODE_ENV === "production" && (value === DEFAULT_AUTH_SECRET || value.length < 16)) {
+    throw new Error("AUTH_SECRET is missing or still set to the default value.");
+  }
+  return value;
+}
+
+function secretKey() {
+  return new TextEncoder().encode(assertAuthSecret());
 }
 
 export async function hashPassword(password: string) {
@@ -29,12 +38,13 @@ export async function verifyPassword(password: string, passwordHash: string) {
   return bcrypt.compare(password, passwordHash);
 }
 
-export async function createSession(session: Session) {
+export async function createSession(session: Omit<Session, "sessionVersion"> & { sessionVersion?: number }) {
   const token = await new SignJWT({
     userId: session.userId,
     email: session.email,
     name: session.name,
     role: session.role,
+    sessionVersion: session.sessionVersion ?? 0,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -70,11 +80,20 @@ export async function getSession(): Promise<Session | null> {
     ) {
       return null;
     }
+    const tokenVersion = typeof payload.sessionVersion === "number" ? payload.sessionVersion : 0;
+    const user = await prisma.user.findUnique({ where: { id: payload.userId } });
+    if (!user || !user.active || user.sessionVersion !== tokenVersion || !isRole(user.role)) {
+      return null;
+    }
+    if (!user.emailVerifiedAt) {
+      return null;
+    }
     return {
-      userId: payload.userId,
-      email: payload.email,
-      name: payload.name,
-      role: payload.role,
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      sessionVersion: user.sessionVersion,
     };
   } catch {
     return null;

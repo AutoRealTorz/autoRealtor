@@ -1,0 +1,43 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Container, PageIntro, Panel, btnPrimary } from "@/components/ui";
+import { isDemoModeEnabled } from "@/lib/demo-mode";
+import { queryValue } from "@/lib/domain";
+
+export const metadata: Metadata = { title: "Claim your account" };
+
+export default async function ClaimSentPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const claim = queryValue(params.claim);
+  const demoMode = isDemoModeEnabled();
+
+  return (
+    <Container className="py-12">
+      <PageIntro
+        eyebrow="Showing request"
+        title="Check your email to claim the buyer account."
+        lede="The showing request is recorded. You are not signed in yet. Open the claim link, set a password, and then you can track the visit."
+      />
+      <Panel className="mt-8 max-w-xl">
+        <p className="text-sm leading-relaxed text-forest-900">
+          In this demo the claim link is written to the message log after you finish claiming. The link expires in 24 hours.
+        </p>
+        {demoMode && claim ? (
+          <p className="mt-4 text-sm">
+            Demo claim link:{" "}
+            <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href={`/claim/${claim}`}>
+              Set a password and claim the account
+            </Link>
+          </p>
+        ) : null}
+        <Link className={`${btnPrimary} mt-6`} href="/listings">
+          Back to search
+        </Link>
+      </Panel>
+    </Container>
+  );
+}

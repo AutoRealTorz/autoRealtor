@@ -9,6 +9,7 @@ import { SAMPLE_PARTNERS } from "../src/lib/partners";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, REALTORS } from "../src/lib/sample-data";
 import { newUnsubscribeToken } from "../src/lib/tokens";
 import { OFFER_TIMEOUT_SETTING_KEY } from "../src/lib/timeouts";
+import { occupiedSlotStarts } from "../src/lib/slots";
 import { zonedDateTimeToUtc } from "../src/lib/time";
 
 const prisma = new PrismaClient();
@@ -29,6 +30,7 @@ async function main() {
   await prisma.serviceBooking.deleteMany();
   await prisma.journeyTask.deleteMany();
   await prisma.purchaseJourney.deleteMany();
+  await prisma.realtorSlotLock.deleteMany();
   await prisma.matchAttempt.deleteMany();
   await prisma.showing.deleteMany();
   await prisma.listing.deleteMany();
@@ -50,6 +52,9 @@ async function main() {
         passwordHash,
         phone: account.role === "BUYER" ? "902-555-0148" : null,
         unsubscribeToken: newUnsubscribeToken(),
+        emailVerifiedAt: new Date(),
+        active: true,
+        sessionVersion: 0,
       },
     });
   }
@@ -174,6 +179,16 @@ async function main() {
       },
     },
   });
+
+  for (const slotStart of occupiedSlotStarts(showing.startsAt, showing.durationMinutes)) {
+    await prisma.realtorSlotLock.create({
+      data: {
+        realtorId: milan.realtorProfile.id,
+        showingId: showing.id,
+        slotStart,
+      },
+    });
+  }
 
   await prisma.consentRecord.create({
     data: {

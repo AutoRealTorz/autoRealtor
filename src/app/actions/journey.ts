@@ -15,6 +15,7 @@ import {
   type ServiceStatus,
   type TaskStatus,
 } from "@/lib/domain";
+import { canAdvanceMilestone, canMarkCashbackPaid } from "@/lib/journey-transitions";
 import { serviceByKind } from "@/lib/services";
 
 async function ownedJourney(journeyId: string, userId: string) {
@@ -112,18 +113,27 @@ export async function updateJourneyMilestone(formData: FormData) {
   const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId } });
   const journey = await prisma.purchaseJourney.findUnique({ where: { id: journeyId } });
   if (!profile || !journey || journey.realtorId !== profile.id) redirect("/realtor");
+  if (!canAdvanceMilestone(journey.milestone, milestone)) {
+    redirect("/realtor?error=" + encodeURIComponent("Move the file one milestone at a time."));
+  }
 
   const cashbackStatus =
     milestone === "CASHBACK"
-      ? CASHBACK_STATUS.PENDING_BROKER
-      : milestone === "CLOSING"
-        ? CASHBACK_STATUS.ESTIMATED
-        : journey.cashbackStatus;
+      ? journey.cashbackStatus === CASHBACK_STATUS.APPROVED
+        ? CASHBACK_STATUS.APPROVED
+        : CASHBACK_STATUS.PENDING_BROKER
+      : journey.cashbackStatus;
 
   await prisma.purchaseJourney.update({
     where: { id: journeyId },
     data: { milestone: milestone as JourneyMilestone, cashbackStatus },
   });
+  if (milestone === "CLOSING" && journey.id) {
+    await prisma.transactionFile.updateMany({
+      where: { journeyId, status: "OPEN" },
+      data: { status: "CLOSED", closedAt: new Date() },
+    });
+  }
   revalidatePath("/realtor");
   revalidatePath("/buyer");
   revalidatePath(`/buyer/journeys/${journeyId}`);
@@ -135,11 +145,25 @@ export async function markCashbackPaid(formData: FormData) {
     redirect("/login");
   }
   const journeyId = String(formData.get("journeyId") ?? "");
-  const journey = await prisma.purchaseJourney.findUnique({ where: { id: journeyId } });
+  const journey = await prisma.purchaseJourney.findUnique({
+    where: { id: journeyId },
+    include: { transaction: true },
+  });
   if (!journey) redirect("/admin");
   if (session.role === ROLES.REALTOR) {
     const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId } });
     if (!profile || journey.realtorId !== profile.id) redirect("/realtor");
+  }
+  const gate = canMarkCashbackPaid({
+    cashbackStatus: journey.cashbackStatus,
+    bbaSignedAt: journey.transaction?.bbaSignedAt ?? null,
+    rebateSignedAt: journey.transaction?.rebateSignedAt ?? null,
+    brokerRebateApprovedAt: journey.transaction?.brokerRebateApprovedAt ?? null,
+    transactionStatus: journey.transaction?.status ?? null,
+    closedAt: journey.transaction?.closedAt ?? null,
+  });
+  if (!gate.ok) {
+    redirect((session.role === ROLES.ADMIN ? "/admin" : "/realtor") + "?error=" + encodeURIComponent(gate.error));
   }
   await prisma.purchaseJourney.update({
     where: { id: journeyId },

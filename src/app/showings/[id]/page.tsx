@@ -24,6 +24,7 @@ import { ATTEMPT_LABEL, ROLES, SHOWING_LABEL, SHOWING_STATUS, isClaimedShowing, 
 import { formatShowingTimeCopy } from "@/lib/showingtime";
 import { formatRemaining, remainingOfferMs } from "@/lib/timeouts";
 import { formatCad } from "@/lib/format";
+import { isDemoModeEnabled } from "@/lib/demo-mode";
 import { DEMO_EMAIL_SUFFIX, DEMO_PASSWORD } from "@/lib/sample-data";
 import { processExpiredOffers } from "@/lib/dispatch";
 import { formatHalifax } from "@/lib/time";
@@ -241,7 +242,7 @@ export default async function ShowingPage({
             </Panel>
           ) : null}
 
-          {isBuyer && showing.status === SHOWING_STATUS.MATCHED && demoRealtor ? (
+          {isBuyer && showing.status === SHOWING_STATUS.MATCHED && demoRealtor && isDemoModeEnabled() ? (
             <Panel>
               <h2 className="font-serif text-2xl text-forest-950">Demo shortcut</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">

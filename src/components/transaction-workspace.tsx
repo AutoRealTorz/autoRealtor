@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   approveBrokerRebate,
+  closeTransactionFile,
   recordFintracStatus,
   requestPartnerReferral,
   signTransactionDocument,
@@ -101,6 +102,15 @@ export function TransactionWorkspace({
         <p className="mt-3 text-xs text-muted">
           FINTRAC tracking stores verification status and a vendor reference only. Raw government ID numbers and images are never stored.
         </p>
+        {!isBuyer && file.status !== "CLOSED" ? (
+          <form action={closeTransactionFile} className="mt-4">
+            <input type="hidden" name="fileId" value={file.id} />
+            <button className={btnGhost} type="submit">
+              Close transaction file
+            </button>
+          </form>
+        ) : null}
+        {file.status === "CLOSED" ? <p className="mt-3 text-sm text-forest-800">This transaction file is closed.</p> : null}
       </Panel>
 
       <Panel>
