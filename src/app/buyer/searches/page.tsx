@@ -48,6 +48,11 @@ export default async function SavedSearchesPage({
           <Flash message="Search saved. Alerts need express CASL consent before they can be delivered." tone="ok" />
         </div>
       ) : null}
+      {queryValue(query.error) ? (
+        <div className="mt-4">
+          <Flash message={queryValue(query.error)} />
+        </div>
+      ) : null}
       {queryValue(query.ran) === "1" ? (
         <div className="mt-4">
           <Flash

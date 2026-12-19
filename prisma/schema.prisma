@@ -8,15 +8,22 @@ datasource db {
 }
 
 model User {
-  id                 String   @id @default(cuid())
-  email              String   @unique
-  passwordHash       String
-  name               String
-  phone              String?
-  role               String
-  marketingConsent   Boolean  @default(false)
-  unsubscribeToken   String   @unique
-  createdAt          DateTime @default(now())
+  id                   String    @id @default(cuid())
+  email                String    @unique
+  passwordHash         String
+  name                 String
+  phone                String?
+  role                 String
+  marketingConsent     Boolean   @default(false)
+  unsubscribeToken     String    @unique
+  sessionVersion       Int       @default(0)
+  active               Boolean   @default(true)
+  emailVerifiedAt      DateTime?
+  claimTokenHash       String?   @unique
+  claimTokenExpiresAt  DateTime?
+  resetTokenHash       String?   @unique
+  resetTokenExpiresAt  DateTime?
+  createdAt            DateTime  @default(now())
 
   realtorProfile RealtorProfile?
   showings       Showing[]
@@ -46,6 +53,7 @@ model RealtorProfile {
   attempts     MatchAttempt[]
   journeys     PurchaseJourney[]
   transactions TransactionFile[]
+  slotLocks    RealtorSlotLock[]
 }
 
 model ServiceArea {
@@ -154,17 +162,32 @@ model Showing {
   confirmedAt           DateTime?
   offerExpiresAt        DateTime?
   bookedInShowingTimeAt DateTime?
+  idempotencyKey        String?         @unique
   createdAt             DateTime        @default(now())
   updatedAt             DateTime        @updatedAt
 
-  attempts MatchAttempt[]
-  journey  PurchaseJourney?
-  messages Message[]
+  attempts  MatchAttempt[]
+  journey   PurchaseJourney?
+  messages  Message[]
+  slotLocks RealtorSlotLock[]
 
   @@index([buyerId])
   @@index([realtorId])
   @@index([status])
   @@index([offerExpiresAt])
+}
+
+model RealtorSlotLock {
+  id        String         @id @default(cuid())
+  realtorId String
+  realtor   RealtorProfile @relation(fields: [realtorId], references: [id], onDelete: Cascade)
+  showingId String
+  showing   Showing        @relation(fields: [showingId], references: [id], onDelete: Cascade)
+  slotStart DateTime
+  createdAt DateTime       @default(now())
+
+  @@unique([realtorId, slotStart])
+  @@index([showingId])
 }
 
 model MatchAttempt {
@@ -280,6 +303,7 @@ model SavedSearch {
   channel         String    @default("EMAIL")
   active          Boolean   @default(true)
   lastRunAt       DateTime?
+  lastPricesJson  String?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   hits            AlertHit[]
@@ -297,8 +321,10 @@ model AlertHit {
   summary       String
   delivered     Boolean     @default(false)
   blockedReason String?
+  dedupeKey     String
   createdAt     DateTime    @default(now())
 
+  @@unique([savedSearchId, dedupeKey])
   @@index([savedSearchId, createdAt])
 }
 
@@ -330,6 +356,7 @@ model TransactionFile {
   offerPrice              Int?
   depositAmount           Int?
   closingDate             DateTime?
+  closedAt                DateTime?
   createdAt               DateTime        @default(now())
   updatedAt               DateTime        @updatedAt
 

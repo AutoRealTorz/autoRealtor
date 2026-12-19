@@ -1,3 +1,5 @@
+import { containsControlChars } from "@/lib/input-safety";
+
 export type GuestContact = {
   firstName: string;
   lastName: string;
@@ -16,6 +18,9 @@ export function parseGuestContact(input: {
   const email = (input.email ?? "").trim().toLowerCase();
   const phone = (input.phone ?? "").trim();
 
+  if (containsControlChars(firstName) || containsControlChars(lastName) || containsControlChars(email) || containsControlChars(phone)) {
+    return { ok: false, error: "Names, email, and phone cannot contain control characters." };
+  }
   if (firstName.length < 1 || firstName.length > 40) return { ok: false, error: "Enter your first name." };
   if (lastName.length < 1 || lastName.length > 40) return { ok: false, error: "Enter your last name." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Enter a valid email." };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addMonths,
   canSendCommercial,
   commercialSendDecision,
   consentStatusLabel,
@@ -33,6 +34,11 @@ describe("CASL consent and quiet hours", () => {
     const expiry = impliedInquiryExpiry(start);
     expect(expiry.getUTCMonth()).toBe(5);
     expect(expiry.getUTCFullYear()).toBe(2027);
+  });
+
+  it("clamps end-of-month dates when adding six months", () => {
+    const expiry = addMonths(new Date("2026-08-31T15:00:00.000Z"), 6);
+    expect(expiry.toISOString()).toBe("2027-02-28T15:00:00.000Z");
   });
 
   it("requires express consent for commercial alerts", () => {

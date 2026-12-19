@@ -28,6 +28,7 @@ export default async function RegisterPage({
       <Panel className="mt-8 max-w-lg">
         <Flash message={error} />
         <form action={register} className="mt-4 space-y-4">
+          <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
           <Field label="Name">
             <input className={inputClass} name="name" required autoComplete="name" />
           </Field>

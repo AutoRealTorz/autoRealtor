@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { ATTEMPT_OUTCOME, OPEN_SHOWING_STATUSES, SHOWING_STATUS } from "@/lib/domain";
 import { JOURNEY_TASKS } from "@/lib/journey";
@@ -6,11 +7,25 @@ import { rankRealtors, type MatchCandidate } from "@/lib/matching";
 import { appendAudit, AUDIT_EVENT } from "@/lib/audit";
 import { getOfferTimeoutMinutes } from "@/lib/settings";
 import { isOfferExpired, nextEscalation, offerExpiry } from "@/lib/timeouts";
+import { occupiedSlotStarts } from "@/lib/slots";
 
 const HOLD_GRACE_MS = 2 * 60 * 60 * 1000;
 
-export async function loadCandidates(excludeShowingId?: string): Promise<MatchCandidate[]> {
-  const profiles = await prisma.realtorProfile.findMany({
+type DbClient = Prisma.TransactionClient | typeof prisma;
+
+export class SlotConflictError extends Error {
+  constructor(message = "That realtor hour is already held.") {
+    super(message);
+    this.name = "SlotConflictError";
+  }
+}
+
+function isUniqueConflict(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+}
+
+export async function loadCandidates(excludeShowingId?: string, db: DbClient = prisma): Promise<MatchCandidate[]> {
+  const profiles = await db.realtorProfile.findMany({
     include: {
       user: true,
       areas: true,
@@ -22,6 +37,7 @@ export async function loadCandidates(excludeShowingId?: string): Promise<MatchCa
           ...(excludeShowingId ? { id: { not: excludeShowingId } } : {}),
         },
       },
+      slotLocks: excludeShowingId ? { where: { showingId: { not: excludeShowingId } } } : true,
     },
   });
 
@@ -38,12 +54,128 @@ export async function loadCandidates(excludeShowingId?: string): Promise<MatchCa
       startMinutes: window.startMinutes,
       endMinutes: window.endMinutes,
     })),
-    busy: profile.showings.map((showing) => ({
-      startsAt: showing.startsAt,
-      durationMinutes: showing.durationMinutes,
-    })),
+    busy: [
+      ...profile.showings.map((showing) => ({
+        startsAt: showing.startsAt,
+        durationMinutes: showing.durationMinutes,
+      })),
+      ...profile.slotLocks.map((lock) => ({
+        startsAt: lock.slotStart,
+        durationMinutes: 60,
+      })),
+    ],
     activeLoad: profile.showings.length,
   }));
+}
+
+export async function releaseShowingSlots(showingId: string, db: DbClient = prisma) {
+  await db.realtorSlotLock.deleteMany({ where: { showingId } });
+}
+
+export async function acquireShowingSlots(
+  db: DbClient,
+  realtorId: string,
+  showingId: string,
+  startsAt: Date,
+  durationMinutes: number,
+) {
+  await db.realtorSlotLock.deleteMany({ where: { showingId } });
+  const slots = occupiedSlotStarts(startsAt, durationMinutes);
+  try {
+    await db.realtorSlotLock.createMany({
+      data: slots.map((slotStart) => ({ realtorId, showingId, slotStart })),
+    });
+  } catch (error) {
+    if (isUniqueConflict(error)) {
+      throw new SlotConflictError();
+    }
+    throw error;
+  }
+}
+
+export async function realtorSlotTaken(
+  db: DbClient,
+  realtorId: string,
+  startsAt: Date,
+  durationMinutes: number,
+  excludeShowingId?: string,
+): Promise<boolean> {
+  const slots = occupiedSlotStarts(startsAt, durationMinutes);
+  const lock = await db.realtorSlotLock.findFirst({
+    where: {
+      realtorId,
+      slotStart: { in: slots },
+      ...(excludeShowingId ? { showingId: { not: excludeShowingId } } : {}),
+    },
+  });
+  if (lock) return true;
+
+  const overlapping = await db.showing.findFirst({
+    where: {
+      realtorId,
+      status: { in: [...OPEN_SHOWING_STATUSES] },
+      ...(excludeShowingId ? { id: { not: excludeShowingId } } : {}),
+    },
+  });
+  if (!overlapping) return false;
+
+  const others = await db.showing.findMany({
+    where: {
+      realtorId,
+      status: { in: [...OPEN_SHOWING_STATUSES] },
+      ...(excludeShowingId ? { id: { not: excludeShowingId } } : {}),
+    },
+    select: { startsAt: true, durationMinutes: true },
+  });
+  const start = startsAt.getTime();
+  const end = start + durationMinutes * 60_000;
+  return others.some((showing) => {
+    const otherStart = showing.startsAt.getTime();
+    const otherEnd = otherStart + showing.durationMinutes * 60_000;
+    return start < otherEnd && otherStart < end;
+  });
+}
+
+async function createJourneyIfMissing(
+  tx: Prisma.TransactionClient,
+  showing: {
+    id: string;
+    buyerId: string;
+    realtorId: string | null;
+    listingId: string | null;
+    addressLabel: string;
+    neighbourhood: string;
+    price: number;
+    journey?: { id: string } | null;
+  },
+) {
+  if (showing.journey || !showing.realtorId) return;
+  try {
+    await tx.purchaseJourney.create({
+      data: {
+        buyerId: showing.buyerId,
+        realtorId: showing.realtorId,
+        showingId: showing.id,
+        listingId: showing.listingId,
+        addressLabel: showing.addressLabel,
+        neighbourhood: showing.neighbourhood,
+        price: showing.price,
+        commissionRatePercent: DEFAULT_BUY_SIDE_COMMISSION_PERCENT,
+        tasks: {
+          create: JOURNEY_TASKS.map((task, index) => ({
+            phase: task.phase,
+            title: task.title,
+            detail: task.detail,
+            advice: task.advice,
+            sortOrder: index,
+            status: "TODO",
+          })),
+        },
+      },
+    });
+  } catch (error) {
+    if (!isUniqueConflict(error)) throw error;
+  }
 }
 
 export async function dispatchShowing(showingId: string) {
@@ -56,18 +188,34 @@ export async function dispatchShowing(showingId: string) {
   const now = new Date();
   const expiresAt = offerExpiry(now, timeoutMinutes);
 
-  const ranked = rankRealtors(
-    {
-      neighbourhood: showing.neighbourhood,
-      startsAt: showing.startsAt,
-      durationMinutes: showing.durationMinutes,
-    },
-    await loadCandidates(showingId),
-  );
-
   await prisma.$transaction(async (tx) => {
+    const ranked = rankRealtors(
+      {
+        neighbourhood: showing.neighbourhood,
+        startsAt: showing.startsAt,
+        durationMinutes: showing.durationMinutes,
+      },
+      await loadCandidates(showingId, tx),
+    );
+
     await tx.matchAttempt.deleteMany({ where: { showingId } });
-    if (ranked.length === 0) {
+    await releaseShowingSlots(showingId, tx);
+
+    let assigned: (typeof ranked)[number] | null = null;
+    for (const match of ranked) {
+      const taken = await realtorSlotTaken(tx, match.id, showing.startsAt, showing.durationMinutes, showingId);
+      if (taken) continue;
+      try {
+        await acquireShowingSlots(tx, match.id, showingId, showing.startsAt, showing.durationMinutes);
+        assigned = match;
+        break;
+      } catch (error) {
+        if (error instanceof SlotConflictError) continue;
+        throw error;
+      }
+    }
+
+    if (!assigned) {
       await tx.showing.update({
         where: { id: showingId },
         data: {
@@ -85,20 +233,19 @@ export async function dispatchShowing(showingId: string) {
         showingId,
         realtorId: match.id,
         rank: match.rank,
-        outcome: match.rank === 1 ? ATTEMPT_OUTCOME.OFFERED : ATTEMPT_OUTCOME.QUEUED,
-        offeredAt: match.rank === 1 ? now : null,
-        expiresAt: match.rank === 1 ? expiresAt : null,
+        outcome: match.id === assigned.id ? ATTEMPT_OUTCOME.OFFERED : ATTEMPT_OUTCOME.QUEUED,
+        offeredAt: match.id === assigned.id ? now : null,
+        expiresAt: match.id === assigned.id ? expiresAt : null,
       })),
     });
 
-    const top = ranked[0];
     await tx.showing.update({
       where: { id: showingId },
       data: {
         status: SHOWING_STATUS.MATCHED,
-        realtorId: top.id,
+        realtorId: assigned.id,
         offerExpiresAt: expiresAt,
-        matchNote: `${top.name} is first in line with a ${top.rating.toFixed(1)} rating, ${top.activeLoad} open assignment${top.activeLoad === 1 ? "" : "s"}, and a free hour in ${showing.neighbourhood}. Offer expires in ${timeoutMinutes} minutes.`,
+        matchNote: `${assigned.name} is first in line with a ${assigned.rating.toFixed(1)} rating, ${assigned.activeLoad} open assignment${assigned.activeLoad === 1 ? "" : "s"}, and a free hour in ${showing.neighbourhood}. Offer expires in ${timeoutMinutes} minutes.`,
       },
     });
   });
@@ -155,21 +302,47 @@ async function offerNextOrFallback(showingId: string, timedOutRealtorId: string,
   );
 
   let result: { status: string; realtorId: string | null } = { status: showing.status, realtorId: showing.realtorId };
+  let aborted = false;
 
   await prisma.$transaction(async (tx) => {
+    const claimed = await tx.showing.updateMany({
+      where: { id: showingId, status: SHOWING_STATUS.MATCHED, realtorId: timedOutRealtorId },
+      data: { offerExpiresAt: null },
+    });
+    if (claimed.count === 0) {
+      aborted = true;
+      return;
+    }
+
     await tx.matchAttempt.updateMany({
       where: { showingId, realtorId: timedOutRealtorId, outcome: ATTEMPT_OUTCOME.OFFERED },
       data: { outcome, note },
     });
+    await releaseShowingSlots(showingId, tx);
 
     const queued = showing.attempts.filter((attempt) => attempt.outcome === ATTEMPT_OUTCOME.QUEUED);
     for (const attempt of queued) {
-      if (!eligible.has(attempt.realtorId)) {
+      const stillFree =
+        eligible.has(attempt.realtorId) &&
+        !(await realtorSlotTaken(tx, attempt.realtorId, showing.startsAt, showing.durationMinutes, showingId));
+      if (!stillFree) {
         await tx.matchAttempt.update({
           where: { id: attempt.id },
           data: { outcome: ATTEMPT_OUTCOME.SKIPPED, note: "No longer free for this visit." },
         });
         continue;
+      }
+      try {
+        await acquireShowingSlots(tx, attempt.realtorId, showingId, showing.startsAt, showing.durationMinutes);
+      } catch (error) {
+        if (error instanceof SlotConflictError) {
+          await tx.matchAttempt.update({
+            where: { id: attempt.id },
+            data: { outcome: ATTEMPT_OUTCOME.SKIPPED, note: "No longer free for this visit." },
+          });
+          continue;
+        }
+        throw error;
       }
       await tx.matchAttempt.update({
         where: { id: attempt.id },
@@ -202,6 +375,10 @@ async function offerNextOrFallback(showingId: string, timedOutRealtorId: string,
     });
     result = { status: SHOWING_STATUS.FALLBACK, realtorId: null };
   });
+
+  if (aborted) {
+    return { ok: false as const, error: "This offer is no longer waiting on a realtor." };
+  }
 
   if (result.status === SHOWING_STATUS.FALLBACK) {
     await appendAudit({
@@ -271,7 +448,7 @@ export async function processExpiredOffers(now: Date = new Date()) {
   return results;
 }
 
-export async function acceptShowing(showingId: string, realtorProfileId: string) {
+export async function acceptShowing(showingId: string, realtorProfileId: string, now: Date = new Date()) {
   const showing = await prisma.showing.findUnique({
     where: { id: showingId },
     include: { journey: true, attempts: true },
@@ -279,50 +456,57 @@ export async function acceptShowing(showingId: string, realtorProfileId: string)
   if (!showing || showing.status !== SHOWING_STATUS.MATCHED || showing.realtorId !== realtorProfileId) {
     return { ok: false as const, error: "This request is no longer waiting on you." };
   }
+  if (isOfferExpired(showing.offerExpiresAt, now)) {
+    return { ok: false as const, error: "This offer window has already expired." };
+  }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.showing.update({
-      where: { id: showingId },
-      data: {
-        status: SHOWING_STATUS.CLAIMED,
-        offerExpiresAt: null,
-        matchNote: showing.matchNote,
-      },
-    });
-    await tx.matchAttempt.updateMany({
-      where: { showingId, outcome: ATTEMPT_OUTCOME.OFFERED },
-      data: { outcome: ATTEMPT_OUTCOME.ACCEPTED },
-    });
-    await tx.matchAttempt.updateMany({
-      where: { showingId, outcome: ATTEMPT_OUTCOME.QUEUED },
-      data: { outcome: ATTEMPT_OUTCOME.SKIPPED, note: "Another realtor claimed the showing." },
-    });
-
-    if (!showing.journey) {
-      await tx.purchaseJourney.create({
+  let accepted = false;
+  try {
+    await prisma.$transaction(async (tx) => {
+      const moved = await tx.showing.updateMany({
+        where: {
+          id: showingId,
+          status: SHOWING_STATUS.MATCHED,
+          realtorId: realtorProfileId,
+          OR: [{ offerExpiresAt: null }, { offerExpiresAt: { gt: now } }],
+        },
         data: {
-          buyerId: showing.buyerId,
-          realtorId: showing.realtorId,
-          showingId: showing.id,
-          listingId: showing.listingId,
-          addressLabel: showing.addressLabel,
-          neighbourhood: showing.neighbourhood,
-          price: showing.price,
-          commissionRatePercent: DEFAULT_BUY_SIDE_COMMISSION_PERCENT,
-          tasks: {
-            create: JOURNEY_TASKS.map((task, index) => ({
-              phase: task.phase,
-              title: task.title,
-              detail: task.detail,
-              advice: task.advice,
-              sortOrder: index,
-              status: "TODO",
-            })),
-          },
+          status: SHOWING_STATUS.CLAIMED,
+          offerExpiresAt: null,
+          matchNote: showing.matchNote,
         },
       });
+      if (moved.count === 0) {
+        return;
+      }
+      if (await realtorSlotTaken(tx, realtorProfileId, showing.startsAt, showing.durationMinutes, showingId)) {
+        throw new SlotConflictError("That hour is no longer free.");
+      }
+      await acquireShowingSlots(tx, realtorProfileId, showingId, showing.startsAt, showing.durationMinutes);
+      await tx.matchAttempt.updateMany({
+        where: { showingId, outcome: ATTEMPT_OUTCOME.OFFERED },
+        data: { outcome: ATTEMPT_OUTCOME.ACCEPTED },
+      });
+      await tx.matchAttempt.updateMany({
+        where: { showingId, outcome: ATTEMPT_OUTCOME.QUEUED },
+        data: { outcome: ATTEMPT_OUTCOME.SKIPPED, note: "Another realtor claimed the showing." },
+      });
+      await createJourneyIfMissing(tx, { ...showing, realtorId: realtorProfileId });
+      accepted = true;
+    });
+  } catch (error) {
+    if (error instanceof SlotConflictError) {
+      return { ok: false as const, error: error.message };
     }
-  });
+    if (isUniqueConflict(error)) {
+      return { ok: false as const, error: "This showing was already claimed." };
+    }
+    throw error;
+  }
+
+  if (!accepted) {
+    return { ok: false as const, error: "This request is no longer waiting on you." };
+  }
 
   await appendAudit({
     actorId: undefined,
@@ -334,4 +518,89 @@ export async function acceptShowing(showingId: string, realtorProfileId: string)
   });
 
   return { ok: true as const };
+}
+
+export async function claimOpenShowing(input: {
+  showingId: string;
+  realtorId: string;
+  realtorName: string;
+  note: string;
+  allowedStatuses?: string[];
+}) {
+  const allowed = input.allowedStatuses ?? [SHOWING_STATUS.FALLBACK, SHOWING_STATUS.UNMATCHED];
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      const showing = await tx.showing.findUnique({
+        where: { id: input.showingId },
+        include: { journey: true },
+      });
+      if (!showing || !allowed.includes(showing.status)) {
+        return { ok: false as const, error: "That request is no longer open to claim." };
+      }
+      if (await realtorSlotTaken(tx, input.realtorId, showing.startsAt, showing.durationMinutes, showing.id)) {
+        return { ok: false as const, error: "You already have a showing in that hour." };
+      }
+
+      const moved = await tx.showing.updateMany({
+        where: { id: input.showingId, status: { in: allowed } },
+        data: {
+          status: SHOWING_STATUS.CLAIMED,
+          realtorId: input.realtorId,
+          offerExpiresAt: null,
+          matchNote: input.note,
+        },
+      });
+      if (moved.count === 0) {
+        return { ok: false as const, error: "That request was already claimed." };
+      }
+
+      await acquireShowingSlots(tx, input.realtorId, showing.id, showing.startsAt, showing.durationMinutes);
+      await createJourneyIfMissing(tx, { ...showing, realtorId: input.realtorId });
+      return { ok: true as const, showing };
+    });
+    return result;
+  } catch (error) {
+    if (error instanceof SlotConflictError) {
+      return { ok: false as const, error: "That request was already claimed." };
+    }
+    if (isUniqueConflict(error)) {
+      return { ok: false as const, error: "That request was already claimed." };
+    }
+    throw error;
+  }
+}
+
+export async function confirmShowingSlot(input: {
+  showingId: string;
+  realtorId: string;
+  startsAt: Date;
+  matchNote: string;
+}) {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const showing = await tx.showing.findUnique({ where: { id: input.showingId } });
+      if (!showing || showing.realtorId !== input.realtorId) {
+        return { ok: false as const, error: "This showing is not assigned to you." };
+      }
+      if (await realtorSlotTaken(tx, input.realtorId, input.startsAt, showing.durationMinutes, showing.id)) {
+        return { ok: false as const, error: "That hour overlaps another showing on your calendar." };
+      }
+      await acquireShowingSlots(tx, input.realtorId, showing.id, input.startsAt, showing.durationMinutes);
+      await tx.showing.update({
+        where: { id: showing.id },
+        data: {
+          startsAt: input.startsAt,
+          status: SHOWING_STATUS.CONFIRMED,
+          confirmedAt: new Date(),
+          matchNote: input.matchNote,
+        },
+      });
+      return { ok: true as const };
+    });
+  } catch (error) {
+    if (error instanceof SlotConflictError || isUniqueConflict(error)) {
+      return { ok: false as const, error: "That hour overlaps another showing on your calendar." };
+    }
+    throw error;
+  }
 }

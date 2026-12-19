@@ -11,6 +11,8 @@ export type MessageVars = {
   origin?: string;
   searchName?: string;
   alertSummary?: string;
+  claimUrl?: string;
+  resetUrl?: string;
 };
 
 export type RenderedMessage = {
@@ -90,17 +92,53 @@ export function renderShowingConfirmed(vars: MessageVars): RenderedMessage {
 
 export function renderAccountCreated(vars: MessageVars): RenderedMessage {
   const first = vars.buyerFirstName || "there";
+  const claim = vars.claimUrl || "/claim";
   return {
     template: "account_created",
-    subject: "Your autoRealtor buyer account is ready",
+    subject: "Claim your autoRealtor buyer account",
     emailBody: [
       `Hi ${first},`,
       "",
-      "We created a buyer account so you can track this showing, saved homes, saved searches, and your cashback estimate.",
-      "You are signed in on this device. You can set a password later from the buyer portal.",
+      "We recorded a buyer account so you can track this showing, saved homes, saved searches, and your cashback estimate.",
+      "This email is not verified yet, and you are not signed in. Open the claim link, then set a password:",
+      claim,
+      "The link expires in 24 hours. If you did not request a showing, ignore this message.",
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `autoRealtor: Your buyer account is ready. You can track showings and saved homes in the portal.`,
+    smsBody: `autoRealtor: Claim your buyer account and set a password: ${claim}`,
+  };
+}
+
+export function renderPasswordReset(vars: MessageVars): RenderedMessage {
+  const first = vars.buyerFirstName || "there";
+  const reset = vars.resetUrl || "/reset-password";
+  return {
+    template: "password_reset",
+    subject: "Reset your autoRealtor password",
+    emailBody: [
+      `Hi ${first},`,
+      "",
+      "Use this link to choose a new password. It expires in one hour.",
+      reset,
+      "If you did not ask for a reset, ignore this message.",
+      transactionalFooter(),
+    ].join("\n"),
+    smsBody: `autoRealtor: Reset your password: ${reset}`,
+  };
+}
+
+export function renderShowingCancelled(vars: MessageVars): RenderedMessage {
+  const realtor = vars.realtorName || "there";
+  return {
+    template: "showing_cancelled",
+    subject: `Showing cancelled for ${vars.listingAddress}`,
+    emailBody: [
+      `Hi ${realtor},`,
+      "",
+      `The buyer cancelled the showing at ${vars.listingAddress} (${vars.preferredTimes}).`,
+      transactionalFooter(),
+    ].join("\n"),
+    smsBody: `autoRealtor: The buyer cancelled the showing at ${vars.listingAddress}.`,
   };
 }
 

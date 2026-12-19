@@ -20,8 +20,15 @@ export function formatIcsUtc(date: Date): string {
   );
 }
 
-function escapeIcs(value: string): string {
-  return value.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+export function escapeIcs(value: string): string {
+  return value
+    .replace(/\\/g, "\\\\")
+    .replace(/\r\n/g, "\\n")
+    .replace(/\n/g, "\\n")
+    .replace(/\r/g, "\\n")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/,/g, "\\,")
+    .replace(/;/g, "\\;");
 }
 
 function foldLine(line: string): string {
@@ -41,7 +48,7 @@ export function buildShowingIcs(input: CalendarEventInput): string {
   const end = new Date(input.startsAt.getTime() + input.durationMinutes * 60_000);
   const stamp = formatIcsUtc(new Date());
   const organizer = input.organizerEmail
-    ? `ORGANIZER;CN=${escapeIcs(input.organizerName || "autoRealtor")}:MAILTO:${input.organizerEmail}`
+    ? `ORGANIZER;CN=${escapeIcs(input.organizerName || "autoRealtor")}:MAILTO:${escapeIcs(input.organizerEmail)}`
     : null;
 
   const lines = [

@@ -30,6 +30,8 @@ export function ShowingRequestForm({
     <form action={bookShowing} className="mt-4 space-y-4">
       {listingId ? <input type="hidden" name="listingId" value={listingId} /> : null}
       <input type="hidden" name="returnTo" value={returnTo} />
+      <input type="hidden" name="idempotencyKey" value={crypto.randomUUID()} />
+      <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
       <Flash message={error} />
       {children}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -89,8 +91,8 @@ export function ShowingRequestForm({
         Request a showing
       </button>
       <p className="text-xs leading-relaxed text-muted">
-        If you are new, submitting creates your buyer account and signs you in. A confirmation is saved in your message log
-        and recorded as a demo email and text.
+        If you are new, submitting records a buyer account and sends a claim link so you can set a password. You are not
+        signed in until that claim is complete. Confirmations are saved in the message log as demo email and text.
       </p>
     </form>
   );

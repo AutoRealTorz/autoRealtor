@@ -9,7 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: file:./dev.db
-      AUTH_SECRET: ci-only-secret
+      AUTH_SECRET: ci-only-secret-not-for-production
+      NEXT_PUBLIC_DEMO_MODE: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

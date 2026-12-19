@@ -12,6 +12,7 @@ import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { JOURNEY_MILESTONES, MILESTONE_LABEL, ROLES, SHOWING_LABEL, SHOWING_STATUS, homeForRole, queryValue } from "@/lib/domain";
 import { weekdayLabel } from "@/lib/format";
+import { unclaimedBuyerLabel } from "@/lib/privacy";
 import { formatClock, formatHalifax } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Dispatch" };
@@ -118,7 +119,7 @@ export default async function RealtorPage({
               <div>
                 <p className="font-semibold text-forest-950">{showing.addressLabel}</p>
                 <p className="mt-1 text-sm text-muted">
-                  {formatHalifax(showing.startsAt)} · {showing.buyer.name}
+                  {formatHalifax(showing.startsAt)} · {unclaimedBuyerLabel(showing.neighbourhood)}
                 </p>
               </div>
               <form action={claimUnmatched}>
@@ -171,7 +172,7 @@ export default async function RealtorPage({
                   {journey.transaction ? "Open transaction file" : "Open transaction file"}
                 </button>
               </form>
-              {journey.milestone === "CASHBACK" || journey.cashbackStatus === "PENDING_BROKER" ? (
+              {journey.cashbackStatus === "APPROVED" ? (
                 <form action={markCashbackPaid} className="mt-3">
                   <input type="hidden" name="journeyId" value={journey.id} />
                   <button className={btnPrimary} type="submit">

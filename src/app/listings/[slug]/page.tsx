@@ -128,15 +128,19 @@ export default async function ListingDetailPage({
             <p className="mt-2 text-sm leading-relaxed text-muted">
               Pick preferred times. A licensed realtor who covers {listing.neighbourhood} can accept from the dispatch board.
             </p>
-            <ShowingRequestForm
-              listingId={listing.id}
-              returnTo={returnTo}
-              signedInBuyer={session?.role === ROLES.BUYER}
-              defaultDate={slot.date}
-              defaultTime={slot.time}
-              minDate={halifaxDateInputValue(new Date())}
-              error={error}
-            />
+            {listing.status === "ACTIVE" ? (
+              <ShowingRequestForm
+                listingId={listing.id}
+                returnTo={returnTo}
+                signedInBuyer={session?.role === ROLES.BUYER}
+                defaultDate={slot.date}
+                defaultTime={slot.time}
+                minDate={halifaxDateInputValue(new Date())}
+                error={error}
+              />
+            ) : (
+              <p className="mt-4 text-sm text-forest-900">This sample listing is {listing.status.toLowerCase()} and is not open for showings.</p>
+            )}
           </Panel>
           <Panel>
             <h2 className="font-serif text-2xl text-forest-950">Monthly payment and closing costs</h2>

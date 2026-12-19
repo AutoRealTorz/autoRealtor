@@ -18,6 +18,7 @@ import { prisma } from "@/lib/db";
 import { ROLES } from "@/lib/domain";
 import { getESignAdapter } from "@/lib/esign/adapter";
 import { getFintracAdapter } from "@/lib/fintrac/adapter";
+import { validateUploadedDocument } from "@/lib/documents";
 import { getDocumentStorage } from "@/lib/storage/adapter";
 
 async function loadOwnedFile(fileId: string) {
@@ -216,14 +217,22 @@ export async function uploadTransactionDocument(formData: FormData) {
     redirect(`${filePath(session.role, fileId)}?error=${encodeURIComponent("Demo uploads are limited to 2 MB.")}`);
   }
   const bytes = Buffer.from(await upload.arrayBuffer());
-  const storageKey = `${fileId}/${Date.now()}-${upload.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-  await getDocumentStorage().put(storageKey, bytes, upload.type || "application/octet-stream");
+  const validated = validateUploadedDocument({
+    bytes,
+    declaredType: upload.type || "",
+    filename: upload.name,
+  });
+  if (!validated.ok) {
+    redirect(`${filePath(session.role, fileId)}?error=${encodeURIComponent(validated.error)}`);
+  }
+  const storageKey = `${fileId}/${Date.now()}-${validated.filename}`;
+  await getDocumentStorage().put(storageKey, bytes, validated.mimeType);
   const document = await prisma.transactionDocument.create({
     data: {
       fileId,
-      name: upload.name.slice(0, 120),
+      name: validated.filename,
       kind,
-      mimeType: upload.type || "application/octet-stream",
+      mimeType: validated.mimeType,
       sizeBytes: upload.size,
       storageKey,
       uploadedById: session.userId,
@@ -312,6 +321,10 @@ export async function approveBrokerRebate(formData: FormData) {
       brokerRebateNote: note || "Broker approved the written rebate schedule in this demo.",
     },
   });
+  await prisma.purchaseJourney.update({
+    where: { id: file.journeyId },
+    data: { cashbackStatus: "APPROVED" },
+  });
   await appendAudit({
     actorId: session.userId,
     actorRole: session.role,
@@ -366,4 +379,25 @@ export async function recordFintracStatus(formData: FormData) {
   revalidatePath("/admin/compliance");
   revalidatePath(`/realtor/transactions/${fileId}`);
   redirect(session.role === ROLES.ADMIN ? "/admin/compliance?fintrac=1" : `/realtor/transactions/${fileId}?fintrac=1`);
+}
+
+export async function closeTransactionFile(formData: FormData) {
+  const fileId = String(formData.get("fileId") ?? "");
+  const { session, file, allowed } = await loadOwnedFile(fileId);
+  if (!session || !file || !allowed) redirect("/buyer");
+  if (session.role === ROLES.BUYER) {
+    redirect(`/buyer/transactions/${fileId}?error=${encodeURIComponent("The realtor or broker closes the transaction file.")}`);
+  }
+  await prisma.transactionFile.update({
+    where: { id: fileId },
+    data: { status: "CLOSED", closedAt: new Date() },
+  });
+  await prisma.purchaseJourney.updateMany({
+    where: { id: file.journeyId, milestone: { in: ["SHOWING", "OFFER", "INSPECTION", "CLOSING"] } },
+    data: { milestone: "CLOSING" },
+  });
+  revalidatePath(`/buyer/transactions/${fileId}`);
+  revalidatePath(`/realtor/transactions/${fileId}`);
+  revalidatePath("/admin/compliance");
+  redirect(filePath(session.role, fileId) + "?closed=1");
 }

@@ -1,8 +1,10 @@
 import { login } from "@/app/actions/auth";
 import { btnGold } from "@/components/ui";
+import { isDemoModeEnabled } from "@/lib/demo-mode";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/lib/sample-data";
 
 export function DemoSignIn({ next, compact = false }: { next?: string; compact?: boolean }) {
+  if (!isDemoModeEnabled()) return null;
   const accounts = compact ? DEMO_ACCOUNTS.filter((account) => account.role !== "ADMIN") : DEMO_ACCOUNTS;
   return (
     <div className="grid gap-3 sm:grid-cols-2">

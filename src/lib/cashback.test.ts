@@ -27,10 +27,12 @@ describe("estimateCashback", () => {
   });
 
   it("rounds the half-commission product to the nearest cent", () => {
-    // 333333 × 2.5% × 50% = 4166.6625 → 4166.66
-    expect(estimateCashback(333_333).cashback).toBe(4166.66);
+    // Commission is rounded first: 333333 × 2.5% → 8333.33, half → 4166.67
     expect(estimateCashback(333_333).commission).toBe(8333.33);
-    // 199999 × 2.5% × 50% = 2499.9875 → 2499.99
+    expect(estimateCashback(333_333).cashback).toBe(4166.67);
+    expect(estimateCashback(333_333).cashback).toBe(Math.round(estimateCashback(333_333).commission * 50) / 100);
+    // 199999 × 2.5% → 4999.98, half → 2499.99
+    expect(estimateCashback(199_999).commission).toBe(4999.98);
     expect(estimateCashback(199_999).cashback).toBe(2499.99);
   });
 

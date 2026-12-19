@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { appendAudit, AUDIT_EVENT } from "@/lib/audit";
 import { criteriaFromForm, describeCriteria, detectAlertHits, isAlertFrequency, parseSavedSearchCriteria } from "@/lib/alerts";
+import { alertDedupeKey, alertRunDue, parseLastPrices, snapshotPrices } from "@/lib/alerts-schedule";
+import { consumeRateLimit } from "@/lib/rate-limit";
 import { EXPRESS_ALERT_CONSENT_TEXT, canSendCommercial } from "@/lib/casl";
 import { prisma } from "@/lib/db";
 import { ROLES } from "@/lib/domain";
@@ -169,6 +171,10 @@ export async function unsubscribeCommercial(formData: FormData) {
 export async function runSavedSearchAlerts(formData: FormData) {
   const session = await getSession();
   if (!session || session.role !== ROLES.BUYER) redirect("/login?next=/buyer/searches");
+  const limited = await consumeRateLimit("alertRun", session.userId);
+  if (!limited.allowed) {
+    redirect("/buyer/searches?error=" + encodeURIComponent("Too many alert runs. Wait a few minutes and try again."));
+  }
   const previewOnly = formData.get("preview") === "1";
   const forceQuietHours = formData.get("forceQuietHours") === "1";
   const now = forceQuietHours ? halifaxQuietHourSample() : new Date();
@@ -193,20 +199,34 @@ export async function runSavedSearchAlerts(formData: FormData) {
   const messenger = getMessagingAdapter();
 
   for (const search of searches) {
+    if (!previewOnly && !alertRunDue(search.alertFrequency, search.lastRunAt, now)) {
+      continue;
+    }
     const criteria = parseSavedSearchCriteria(JSON.parse(search.criteriaJson) as unknown);
-    const hits = detectAlertHits(summaries, criteria);
+    const previousPrices = parseLastPrices(search.lastPricesJson);
+    const hits = detectAlertHits(summaries, criteria, previousPrices).filter((hit) => {
+      if (hit.kind === "PRICE_DROP") return true;
+      return previousPrices[hit.listing.id] === undefined;
+    });
     for (const hit of hits.slice(0, 5)) {
       const allowed = canSendCommercial(consents, now);
-      await prisma.alertHit.create({
-        data: {
-          savedSearchId: search.id,
-          listingId: hit.listing.id,
-          kind: previewOnly ? "PREVIEW" : hit.kind,
-          summary: hit.summary,
-          delivered: !previewOnly && allowed,
-          blockedReason: previewOnly ? "Preview only" : allowed ? null : "No valid express consent for alerts.",
-        },
-      });
+      const kind = previewOnly ? "PREVIEW" : hit.kind;
+      const dedupeKey = alertDedupeKey(hit.listing.id, kind, hit.listing.price);
+      try {
+        await prisma.alertHit.create({
+          data: {
+            savedSearchId: search.id,
+            listingId: hit.listing.id,
+            kind,
+            summary: hit.summary,
+            delivered: !previewOnly && allowed,
+            blockedReason: previewOnly ? "Preview only" : allowed ? null : "No valid express consent for alerts.",
+            dedupeKey,
+          },
+        });
+      } catch {
+        continue;
+      }
       if (previewOnly) continue;
       const result = await messenger.sendCommercial({
         userId: user.id,
@@ -227,7 +247,14 @@ export async function runSavedSearchAlerts(formData: FormData) {
       if (result.sent) delivered += 1;
       else blocked += 1;
     }
-    await prisma.savedSearch.update({ where: { id: search.id }, data: { lastRunAt: now } });
+    const matched = summaries.filter((listing) => listing.status === "ACTIVE");
+    await prisma.savedSearch.update({
+      where: { id: search.id },
+      data: {
+        lastRunAt: previewOnly ? search.lastRunAt : now,
+        lastPricesJson: JSON.stringify(snapshotPrices(previousPrices, matched)),
+      },
+    });
   }
 
   await appendAudit({
