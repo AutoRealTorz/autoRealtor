@@ -2,23 +2,35 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ListingCard } from "@/components/listing-card";
 import { Container, PageIntro } from "@/components/ui";
+import { PaginationLinks } from "@/components/pagination-links";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ROLES, homeForRole } from "@/lib/domain";
 import { toSummary } from "@/lib/listings/parse";
+import { parsePageParams } from "@/lib/pagination";
 
 export const metadata: Metadata = { title: "Saved homes" };
 
-export default async function SavedHomesPage() {
+export default async function SavedHomesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const session = await getSession();
   if (!session) redirect("/login?next=/buyer/saved");
   if (session.role !== ROLES.BUYER) redirect(homeForRole(session.role));
+  const page = parsePageParams(await searchParams);
 
-  const favorites = await prisma.favorite.findMany({
-    where: { userId: session.userId },
-    include: { listing: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const [favorites, total] = await Promise.all([
+    prisma.favorite.findMany({
+      where: { userId: session.userId },
+      include: { listing: true },
+      orderBy: { createdAt: "desc" },
+      skip: page.skip,
+      take: page.take,
+    }),
+    prisma.favorite.count({ where: { userId: session.userId } }),
+  ]);
 
   return (
     <Container className="py-12">
@@ -29,6 +41,7 @@ export default async function SavedHomesPage() {
         ))}
       </div>
       {favorites.length === 0 ? <p className="mt-8 text-sm text-muted">No saved homes yet.</p> : null}
+      <PaginationLinks page={page.page} pageSize={page.pageSize} total={total} path="/buyer/saved" />
     </Container>
   );
 }

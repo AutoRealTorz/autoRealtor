@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { toDetail, toSummary } from "./parse";
-import { applySearch } from "./search";
+import { LISTING_SUMMARY_SELECT, listingOrderBy, listingWhere, searchListings } from "./query";
 import type { ListingDataSource, ListingDetail, ListingSearchQuery, ListingSearchResult, ListingSummary } from "./types";
 
 export class SampleIdxSource implements ListingDataSource {
@@ -8,11 +8,11 @@ export class SampleIdxSource implements ListingDataSource {
   label = "Sample NSAR-style IDX adapter";
 
   async search(query: ListingSearchQuery): Promise<ListingSearchResult> {
-    const rows = await prisma.listing.findMany();
-    const summaries = rows.map(toSummary);
-    const result = applySearch(summaries, query);
+    const result = await searchListings(query, { page: 1, pageSize: 48 });
     return {
-      ...result,
+      listings: result.listings,
+      total: result.total,
+      truncated: result.truncated,
       sourceId: this.id,
       sourceLabel: this.label,
     };
@@ -35,6 +35,8 @@ export class SampleIdxSource implements ListingDataSource {
         status: { in: ["ACTIVE", "PENDING", "CONDITIONAL"] },
         city: listing.city,
       },
+      select: LISTING_SUMMARY_SELECT,
+      take: 24,
     });
     return rows
       .map(toSummary)
@@ -47,3 +49,5 @@ export class SampleIdxSource implements ListingDataSource {
 export function getListingSource(): ListingDataSource {
   return new SampleIdxSource();
 }
+
+export { listingOrderBy, listingWhere };

@@ -25,7 +25,7 @@ import {
   timeoutAndEscalate,
 } from "@/lib/dispatch";
 import { containsControlChars } from "@/lib/input-safety";
-import { getMessagingAdapter } from "@/lib/messaging/adapter";
+import { enqueueTransactional } from "@/lib/outbox";
 import {
   renderAccountCreated,
   renderFallbackQueued,
@@ -313,7 +313,6 @@ export async function bookShowing(formData: FormData) {
 
   await dispatchShowing(showing.id);
 
-  const messenger = getMessagingAdapter();
   const first = user.name.split(" ")[0] ?? user.name;
   const preferredTimes = windows.map((window) => `${window.date} ${window.time}`).join("; ");
   const vars = {
@@ -324,7 +323,7 @@ export async function bookShowing(formData: FormData) {
     claimUrl: claimToken ? claimUrl(claimToken) : undefined,
   };
   if (created && claimToken) {
-    await messenger.sendTransactional({
+    await enqueueTransactional({
       userId: user.id,
       showingId: showing.id,
       email: user.email,
@@ -332,7 +331,7 @@ export async function bookShowing(formData: FormData) {
       rendered: renderAccountCreated(vars),
     });
   }
-  await messenger.sendTransactional({
+  await enqueueTransactional({
     userId: user.id,
     showingId: showing.id,
     email: user.email,
@@ -365,7 +364,7 @@ export async function acceptRequest(formData: FormData) {
     include: { buyer: true },
   });
   if (showing) {
-    await getMessagingAdapter().sendTransactional({
+    await enqueueTransactional({
       userId: showing.buyerId,
       showingId: showing.id,
       email: showing.buyer.email,
@@ -419,7 +418,7 @@ export async function confirmShowing(formData: FormData) {
     redirect(`/showings/${showingId}?error=${encodeURIComponent(confirmed.error)}`);
   }
 
-  await getMessagingAdapter().sendTransactional({
+  await enqueueTransactional({
     userId: showing.buyerId,
     showingId: showing.id,
     email: showing.buyer.email,
@@ -503,7 +502,7 @@ export async function cancelShowing(formData: FormData) {
   });
   await releaseShowingSlots(showingId);
   if (wasConfirmed && showing.realtor) {
-    await getMessagingAdapter().sendTransactional({
+    await enqueueTransactional({
       userId: showing.realtor.user.id,
       showingId: showing.id,
       email: showing.realtor.user.email,
@@ -607,7 +606,7 @@ export async function simulateOfferTimeout(formData: FormData) {
       preferredTimes: formatHalifax(updated.startsAt),
       brokerage: "Keller Williams Select Realty",
     };
-    await getMessagingAdapter().sendTransactional({
+    await enqueueTransactional({
       userId: updated.buyerId,
       showingId: updated.id,
       email: updated.buyer.email,

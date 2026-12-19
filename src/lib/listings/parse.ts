@@ -1,6 +1,6 @@
 import type { HistoryPoint, ListingDetail, ListingPhoto, ListingSummary, PriceEvent } from "./types";
 
-type ListingRow = {
+type ListingSummaryRow = {
   id: string;
   slug: string;
   address: string;
@@ -16,7 +16,6 @@ type ListingRow = {
   lotSqft: number | null;
   propertyType: string;
   yearBuilt: number;
-  description: string;
   fakeMlsNumber: string;
   featured: boolean;
   status: string;
@@ -27,14 +26,18 @@ type ListingRow = {
   daysOnMarket: number;
   listedAt: Date;
   sellerBrokerage: string;
+  condoFees: number | null;
+  photosJson: string;
+};
+
+type ListingRow = ListingSummaryRow & {
+  description: string;
   heating: string;
   water: string;
   sewer: string;
   parking: string;
   basement: string;
-  condoFees: number | null;
   pidSample: string;
-  photosJson: string;
   featuresJson: string;
   assessmentHistoryJson: string;
   taxHistoryJson: string;
@@ -42,7 +45,7 @@ type ListingRow = {
   source: string;
 };
 
-export function toSummary(row: ListingRow): ListingSummary {
+export function toSummary(row: ListingSummaryRow): ListingSummary {
   return {
     id: row.id,
     slug: row.slug,

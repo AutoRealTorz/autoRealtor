@@ -7,7 +7,7 @@ import { createSession, clearSession, hashPassword, verifyPassword } from "@/lib
 import { findUserByClaimToken, findUserByResetToken, issueResetToken, resetUrl } from "@/lib/account-claim";
 import { prisma } from "@/lib/db";
 import { homeForRole, isRole, safeNext } from "@/lib/domain";
-import { getMessagingAdapter } from "@/lib/messaging/adapter";
+import { enqueueTransactional } from "@/lib/outbox";
 import { renderPasswordReset } from "@/lib/messaging/templates";
 import { clientIdentity, consumeRateLimit, honeypotTripped, verifyBotCheck } from "@/lib/rate-limit";
 import { newUnsubscribeToken } from "@/lib/tokens";
@@ -157,7 +157,7 @@ export async function requestPasswordReset(formData: FormData) {
   const user = email ? await prisma.user.findUnique({ where: { email } }) : null;
   if (user?.emailVerifiedAt && user.active) {
     const token = await issueResetToken(user.id);
-    await getMessagingAdapter().sendTransactional({
+    await enqueueTransactional({
       userId: user.id,
       email: user.email,
       phone: user.phone,

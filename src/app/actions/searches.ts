@@ -4,15 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { appendAudit, AUDIT_EVENT } from "@/lib/audit";
-import { criteriaFromForm, describeCriteria, detectAlertHits, isAlertFrequency, parseSavedSearchCriteria } from "@/lib/alerts";
-import { alertDedupeKey, alertRunDue, parseLastPrices, snapshotPrices } from "@/lib/alerts-schedule";
+import { criteriaFromForm, describeCriteria, isAlertFrequency } from "@/lib/alerts";
+import { runSavedSearchAlertsForUser } from "@/lib/alert-runner";
 import { consumeRateLimit } from "@/lib/rate-limit";
-import { EXPRESS_ALERT_CONSENT_TEXT, canSendCommercial } from "@/lib/casl";
+import { EXPRESS_ALERT_CONSENT_TEXT } from "@/lib/casl";
 import { prisma } from "@/lib/db";
 import { ROLES } from "@/lib/domain";
-import { toSummary } from "@/lib/listings/parse";
-import { getMessagingAdapter } from "@/lib/messaging/adapter";
-import { renderSavedSearchAlert } from "@/lib/messaging/templates";
 
 function buyerOrLogin() {
   return getSession();
@@ -179,94 +176,12 @@ export async function runSavedSearchAlerts(formData: FormData) {
   const forceQuietHours = formData.get("forceQuietHours") === "1";
   const now = forceQuietHours ? halifaxQuietHourSample() : new Date();
 
-  const [user, searches, listings] = await Promise.all([
-    prisma.user.findUniqueOrThrow({ where: { id: session.userId }, include: { consents: true } }),
-    prisma.savedSearch.findMany({ where: { userId: session.userId, active: true } }),
-    prisma.listing.findMany(),
-  ]);
-  const summaries = listings.map(toSummary);
-  const consents = user.consents.map((consent) => ({
-    kind: consent.kind,
-    consentType: consent.consentType,
-    purpose: consent.purpose,
-    expiresAt: consent.expiresAt,
-    withdrawnAt: consent.withdrawnAt,
-    createdAt: consent.createdAt,
-  }));
-
-  let delivered = 0;
-  let blocked = 0;
-  const messenger = getMessagingAdapter();
-
-  for (const search of searches) {
-    if (!previewOnly && !alertRunDue(search.alertFrequency, search.lastRunAt, now)) {
-      continue;
-    }
-    const criteria = parseSavedSearchCriteria(JSON.parse(search.criteriaJson) as unknown);
-    const previousPrices = parseLastPrices(search.lastPricesJson);
-    const hits = detectAlertHits(summaries, criteria, previousPrices).filter((hit) => {
-      if (hit.kind === "PRICE_DROP") return true;
-      return previousPrices[hit.listing.id] === undefined;
-    });
-    for (const hit of hits.slice(0, 5)) {
-      const allowed = canSendCommercial(consents, now);
-      const kind = previewOnly ? "PREVIEW" : hit.kind;
-      const dedupeKey = alertDedupeKey(hit.listing.id, kind, hit.listing.price);
-      try {
-        await prisma.alertHit.create({
-          data: {
-            savedSearchId: search.id,
-            listingId: hit.listing.id,
-            kind,
-            summary: hit.summary,
-            delivered: !previewOnly && allowed,
-            blockedReason: previewOnly ? "Preview only" : allowed ? null : "No valid express consent for alerts.",
-            dedupeKey,
-          },
-        });
-      } catch {
-        continue;
-      }
-      if (previewOnly) continue;
-      const result = await messenger.sendCommercial({
-        userId: user.id,
-        email: user.email,
-        phone: user.phone,
-        consents,
-        now,
-        rendered: renderSavedSearchAlert({
-          buyerFirstName: user.name.split(" ")[0] ?? user.name,
-          listingAddress: hit.listing.address,
-          preferredTimes: "",
-          brokerage: "Keller Williams Select Realty",
-          unsubscribeToken: user.unsubscribeToken,
-          searchName: search.name,
-          alertSummary: hit.summary,
-        }),
-      });
-      if (result.sent) delivered += 1;
-      else blocked += 1;
-    }
-    const matched = summaries.filter((listing) => listing.status === "ACTIVE");
-    await prisma.savedSearch.update({
-      where: { id: search.id },
-      data: {
-        lastRunAt: previewOnly ? search.lastRunAt : now,
-        lastPricesJson: JSON.stringify(snapshotPrices(previousPrices, matched)),
-      },
-    });
-  }
-
-  await appendAudit({
-    actorId: session.userId,
+  const { delivered, blocked } = await runSavedSearchAlertsForUser({
+    userId: session.userId,
+    previewOnly,
+    now,
+    actorName: session.name,
     actorRole: session.role,
-    eventType: AUDIT_EVENT.ALERT_RUN,
-    entityType: "User",
-    entityId: session.userId,
-    summary: previewOnly
-      ? `${session.name} previewed saved-search alerts.`
-      : `${session.name} ran saved-search alerts.`,
-    payload: { previewOnly, delivered, blocked, searchCount: searches.length },
   });
 
   revalidatePath("/buyer/searches");

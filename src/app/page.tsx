@@ -3,15 +3,16 @@ import { ListingCard } from "@/components/listing-card";
 import { Container, btnGold, btnLight } from "@/components/ui";
 import { estimateCashback } from "@/lib/cashback";
 import { formatCad } from "@/lib/format";
-import { getListingSource } from "@/lib/listings/sample-source";
+import { getCachedFeaturedListings } from "@/lib/public-cache";
 import type { ListingSummary } from "@/lib/listings/types";
+
+export const revalidate = 60;
 
 export default async function HomePage() {
   let featured: ListingSummary[] = [];
   let databaseReady = true;
   try {
-    const result = await getListingSource().search({ sort: "price-desc" });
-    featured = result.listings.filter((listing) => listing.featured).slice(0, 6);
+    featured = await getCachedFeaturedListings();
   } catch {
     databaseReady = false;
   }

@@ -2,23 +2,34 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Container, PageIntro } from "@/components/ui";
 import { parseAuditPayload } from "@/lib/audit";
+import { PaginationLinks } from "@/components/pagination-links";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ROLES, homeForRole } from "@/lib/domain";
+import { AUDIT_PAGE_SIZE, parsePageParams } from "@/lib/pagination";
 import { formatHalifax } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Audit log" };
 
-export default async function AuditLogPage() {
+export default async function AuditLogPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const session = await getSession();
   if (!session) redirect("/login?next=/admin/audit");
   if (session.role !== ROLES.ADMIN) redirect(homeForRole(session.role));
+  const page = parsePageParams(await searchParams, { pageSize: AUDIT_PAGE_SIZE });
 
-  const events = await prisma.auditLog.findMany({
-    orderBy: { createdAt: "desc" },
-    take: 200,
-    include: { actor: true },
-  });
+  const [events, total] = await Promise.all([
+    prisma.auditLog.findMany({
+      orderBy: { createdAt: "desc" },
+      skip: page.skip,
+      take: page.take,
+      include: { actor: true },
+    }),
+    prisma.auditLog.count(),
+  ]);
 
   return (
     <Container className="py-12">
@@ -59,6 +70,7 @@ export default async function AuditLogPage() {
           </tbody>
         </table>
       </div>
+      <PaginationLinks page={page.page} pageSize={page.pageSize} total={total} path="/admin/audit" />
     </Container>
   );
 }

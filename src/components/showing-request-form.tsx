@@ -1,10 +1,13 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { bookShowing } from "@/app/actions/showings";
 import { Flash } from "@/components/flash";
 import { Field, btnPrimary, inputClass } from "@/components/ui";
 import { EXPRESS_ALERT_CONSENT_TEXT } from "@/lib/casl";
 import { WWREI_TEXT } from "@/lib/copy";
-import { showingTimeOptions } from "@/lib/time";
+import { halifaxDateInputValue, nextSharedShowingSlot, showingTimeOptions } from "@/lib/time";
 
 export function ShowingRequestForm({
   listingId,
@@ -18,28 +21,47 @@ export function ShowingRequestForm({
 }: {
   listingId?: string;
   returnTo: string;
-  signedInBuyer: boolean;
-  defaultDate: string;
-  defaultTime: string;
-  minDate: string;
+  signedInBuyer?: boolean;
+  defaultDate?: string;
+  defaultTime?: string;
+  minDate?: string;
   error?: string;
   children?: ReactNode;
 }) {
+  const slot = nextSharedShowingSlot();
+  const resolvedDate = defaultDate ?? slot.date;
+  const resolvedTime = defaultTime ?? slot.time;
+  const resolvedMinDate = minDate ?? halifaxDateInputValue(new Date());
+  const searchParams = useSearchParams();
+  const [sessionBuyer, setSessionBuyer] = useState(signedInBuyer ?? false);
   const times = showingTimeOptions();
+  const flash = error ?? searchParams.get("error") ?? undefined;
+  const signedIn = signedInBuyer ?? sessionBuyer;
+
+  useEffect(() => {
+    if (signedInBuyer !== undefined) return;
+    fetch("/api/session", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((body: { session: { role: string } | null }) => {
+        setSessionBuyer(body.session?.role === "BUYER");
+      })
+      .catch(() => setSessionBuyer(false));
+  }, [signedInBuyer]);
+
   return (
     <form action={bookShowing} className="mt-4 space-y-4">
       {listingId ? <input type="hidden" name="listingId" value={listingId} /> : null}
       <input type="hidden" name="returnTo" value={returnTo} />
       <input type="hidden" name="idempotencyKey" value={crypto.randomUUID()} />
       <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
-      <Flash message={error} />
+      <Flash message={flash} />
       {children}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Preferred date">
-          <input className={inputClass} type="date" name="date1" required defaultValue={defaultDate} min={minDate} />
+          <input className={inputClass} type="date" name="date1" required defaultValue={resolvedDate} min={resolvedMinDate} />
         </Field>
         <Field label="Preferred time">
-          <select className={inputClass} name="time1" required defaultValue={defaultTime}>
+          <select className={inputClass} name="time1" required defaultValue={resolvedTime}>
             {times.map((option) => (
               <option key={option} value={option}>
                 {option}
@@ -48,7 +70,7 @@ export function ShowingRequestForm({
           </select>
         </Field>
         <Field label="Second date" hint="Optional">
-          <input className={inputClass} type="date" name="date2" min={minDate} />
+          <input className={inputClass} type="date" name="date2" min={resolvedMinDate} />
         </Field>
         <Field label="Second time">
           <select className={inputClass} name="time2" defaultValue="">
@@ -61,7 +83,7 @@ export function ShowingRequestForm({
           </select>
         </Field>
       </div>
-      {!signedInBuyer ? (
+      {!signedIn ? (
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="First name">
             <input className={inputClass} name="firstName" required autoComplete="given-name" />
@@ -81,7 +103,7 @@ export function ShowingRequestForm({
         <input className="mt-1" type="checkbox" name="wwrei" required />
         <span>{WWREI_TEXT}</span>
       </label>
-      {!signedInBuyer ? (
+      {!signedIn ? (
         <label className="flex items-start gap-2 text-sm leading-relaxed text-forest-900">
           <input className="mt-1" type="checkbox" name="marketingConsent" />
           <span>{EXPRESS_ALERT_CONSENT_TEXT}</span>

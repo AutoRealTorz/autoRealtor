@@ -3,6 +3,7 @@ import { CashbackCalculator } from "@/components/cashback-calculator";
 import { Container, PageIntro, Panel } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Cashback estimate" };
+export const revalidate = 300;
 
 export default function CashbackPage() {
   return (

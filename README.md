@@ -56,7 +56,7 @@ Other neighbourhoods behave differently on purpose. A weekday in Bedford offers 
 
 ## What it does
 
-- Buyers search fictional HRM-area listings on a split map and list, with filters, hover sync, and saved homes.
+- Buyers search fictional HRM-area listings on a split map and list, with server-side viewport filters, clustered pins, hover sync, and saved homes.
 - Listing pages show sample photos, specs, assessment and tax history, price history, monthly payment and Nova Scotia closing-cost estimates, cashback with NSREC terms, comparables, and a showing request.
 - A visitor can request a showing without an account. Submitting records a buyer account, sends a claim link to set a password, and writes a demo email/SMS/in-app confirmation through a messaging adapter. The visitor is not signed in until the claim is complete.
 - A showing request is matched on service area, a free hour, and then rating, with open workload and review count as tie-breaks.
@@ -116,14 +116,14 @@ browser
     → auth cookie (signed JWT, httpOnly)
     → dispatch (rank, offer, accept, decline)
     → Prisma
-      → SQLite (prisma/dev.db)
+      → SQLite locally (WAL) or PostgreSQL in production
 ```
 
 | Piece | Choice |
 | --- | --- |
 | App | Next.js 16, React 19, TypeScript, App Router |
 | UI | Tailwind CSS 4. Forest green, gold, cream |
-| Data | Prisma 6, SQLite for local development |
+| Data | Prisma 6, SQLite + WAL locally, PostgreSQL/PostGIS-ready in production |
 | Auth | Email and password. bcrypt hashes. A signed httpOnly cookie via `jose` |
 | Tests | Vitest for matching, cashback, and Halifax time |
 
@@ -141,7 +141,7 @@ scripts/setup.sh       the one setup command
 
 Sessions last 14 days. Server actions check the role and the owner of the record before they change anything. A buyer cannot accept a showing. A realtor cannot open another buyer’s checklist. Admin can read every booking.
 
-There is no live payment rail, no vendor e-sign envelope, and no live listing feed. Demo e-sign records a typed name and timestamp. Document storage uses a local vault adapter. Email and SMS stay on the demo messaging adapter. Service “bookings” and partner referrals update a status on the purchase file. The provider names are fictional. SQLite remains the local and CI database, behind Prisma so Postgres can replace it later.
+There is no live payment rail, no vendor e-sign envelope, and no live listing feed. Demo e-sign records a typed name and timestamp. Document storage uses a local vault adapter. Email and SMS enqueue through a database outbox and drain on the demo path or the background worker. Service “bookings” and partner referrals update a status on the purchase file. The provider names are fictional. SQLite remains the local and CI database. Production Postgres setup is in `docs/postgres.md`.
 
 ## Tests and CI
 
@@ -163,7 +163,7 @@ GitHub Actions (`.github/workflows/ci.yml`) installs dependencies, migrates and 
 
 ## Limits
 
-- One SQLite file. Two people booking the same hour at the same moment are not locked against each other.
+- Local development still uses one SQLite file, now in WAL mode. Production should use PostgreSQL. Slot locks from the P0 work still serialize the same realtor hour.
 - Licence numbers are not checked with the Nova Scotia Real Estate Commission.
 - Advice notes are general education for the demo. They are not legal, tax, lending, or insurance advice.
 - Re-running the seed deletes showings, purchase files, and any buyer who registered after setup.

@@ -1,10 +1,13 @@
 import type { NextConfig } from "next";
+import { mapTileImageHosts } from "./src/lib/map-tiles";
+
+const tileHosts = mapTileImageHosts(process.env.NEXT_PUBLIC_MAP_TILE_URL);
 
 const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.tile.openstreetmap.org",
+  `img-src 'self' data: blob: ${tileHosts.join(" ")}`,
   "font-src 'self' data:",
   "connect-src 'self'",
   "frame-ancestors 'none'",
@@ -34,6 +37,18 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Content-Security-Policy", value: contentSecurityPolicy },
         ],
+      },
+      {
+        source: "/listings",
+        headers: [{ key: "Cache-Control", value: "public, s-maxage=60, stale-while-revalidate=300" }],
+      },
+      {
+        source: "/listings/:slug",
+        headers: [{ key: "Cache-Control", value: "public, s-maxage=60, stale-while-revalidate=300" }],
+      },
+      {
+        source: "/",
+        headers: [{ key: "Cache-Control", value: "public, s-maxage=60, stale-while-revalidate=300" }],
       },
     ];
   },

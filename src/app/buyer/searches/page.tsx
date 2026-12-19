@@ -6,8 +6,10 @@ import { Flash } from "@/components/flash";
 import { Container, PageIntro, Panel, btnGhost, btnPrimary, inputClass } from "@/components/ui";
 import { describeCriteria, parseSavedSearchCriteria } from "@/lib/alerts";
 import { getSession } from "@/lib/auth";
+import { PaginationLinks } from "@/components/pagination-links";
 import { prisma } from "@/lib/db";
 import { ROLES, homeForRole, queryValue } from "@/lib/domain";
+import { parsePageParams } from "@/lib/pagination";
 import { formatHalifax } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Saved searches" };
@@ -21,12 +23,18 @@ export default async function SavedSearchesPage({
   if (!session) redirect("/login?next=/buyer/searches");
   if (session.role !== ROLES.BUYER) redirect(homeForRole(session.role));
   const query = await searchParams;
+  const page = parsePageParams(query);
 
-  const searches = await prisma.savedSearch.findMany({
-    where: { userId: session.userId },
-    include: { hits: { where: { kind: { not: "PREVIEW" } }, orderBy: { createdAt: "desc" }, take: 5 } },
-    orderBy: { createdAt: "desc" },
-  });
+  const [searches, total] = await Promise.all([
+    prisma.savedSearch.findMany({
+      where: { userId: session.userId },
+      include: { hits: { where: { kind: { not: "PREVIEW" } }, orderBy: { createdAt: "desc" }, take: 5 } },
+      orderBy: { createdAt: "desc" },
+      skip: page.skip,
+      take: page.take,
+    }),
+    prisma.savedSearch.count({ where: { userId: session.userId } }),
+  ]);
 
   return (
     <Container className="py-12">
@@ -133,11 +141,12 @@ export default async function SavedSearchesPage({
                     </li>
                   ))}
                 </ul>
-              ) : null}
-            </Panel>
-          );
-        })}
+          ) : null}
+        </Panel>
+      );
+    })}
       </div>
+      <PaginationLinks page={page.page} pageSize={page.pageSize} total={total} path="/buyer/searches" />
     </Container>
   );
 }

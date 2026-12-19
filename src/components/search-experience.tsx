@@ -1,16 +1,17 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ListingCard } from "@/components/listing-card";
 import { SaveSearchForm } from "@/components/save-search-form";
 import { SearchMap } from "@/components/search-map";
 import { readLocalFavorites } from "@/components/favorite-button";
 import { inputClass } from "@/components/ui";
 import { COMMUNITIES, NEIGHBOURHOODS } from "@/lib/neighbourhoods";
-import { applySearch } from "@/lib/listings/search";
 import { IDX_DISCLAIMER } from "@/lib/copy";
 import { PROPERTY_TYPES, SORT_OPTIONS, type ListingSummary, type SortOption } from "@/lib/listings/types";
 import type { MapBounds } from "@/components/listing-map";
+import type { MapPin } from "@/lib/map-cluster";
 
 const SORT_LABEL: Record<SortOption, string> = {
   newest: "Newest",
@@ -21,15 +22,16 @@ const SORT_LABEL: Record<SortOption, string> = {
   "dom-asc": "Fewest days on market",
 };
 
-export function SearchExperience({
-  listings,
-  signedIn,
-  savedIds,
-}: {
+type SearchResponse = {
   listings: ListingSummary[];
-  signedIn: boolean;
-  savedIds: string[];
-}) {
+  total: number;
+  page: number;
+  pageSize: number;
+  truncated: boolean;
+};
+
+export function SearchExperience() {
+  const router = useRouter();
   const [q, setQ] = useState("");
   const [city, setCity] = useState("");
   const [neighbourhood, setNeighbourhood] = useState("");
@@ -47,30 +49,70 @@ export function SearchExperience({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [bounds, setBounds] = useState<MapBounds | null>(null);
   const [followMap, setFollowMap] = useState(true);
+  const [page, setPage] = useState(1);
+  const [pageQuery, setPageQuery] = useState("");
+  const [signedIn, setSignedIn] = useState(false);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [listings, setListings] = useState<ListingSummary[]>([]);
+  const [pins, setPins] = useState<MapPin[]>([]);
+  const [total, setTotal] = useState(0);
+  const [truncated, setTruncated] = useState(false);
   const localSaved = useSyncExternalStore(subscribeFavorites, readLocalFavorites, emptyFavorites);
   const favoriteIds = signedIn ? savedIds : localSaved;
-
-  const visible = useMemo(() => {
-    const result = applySearch(listings, {
-      q,
-      city: city || undefined,
-      neighbourhood: neighbourhood || undefined,
-      minPrice: minPrice ? Number(minPrice) : undefined,
-      maxPrice: maxPrice ? Number(maxPrice) : undefined,
-      minBeds: minBeds ? Number(minBeds) : undefined,
-      minBaths: minBaths ? Number(minBaths) : undefined,
-      propertyType: propertyType || undefined,
-      status: status || undefined,
-      minSqft: minSqft ? Number(minSqft) : undefined,
-      maxDaysOnMarket: maxDaysOnMarket ? Number(maxDaysOnMarket) : undefined,
-      sort,
-      favoritesOnly,
-      favoriteIds,
-      ...(followMap && bounds ? bounds : {}),
+  const handleBounds = useCallback((next: MapBounds) => {
+    setBounds((current) => {
+      if (
+        current &&
+        current.north === next.north &&
+        current.south === next.south &&
+        current.east === next.east &&
+        current.west === next.west
+      ) {
+        return current;
+      }
+      return next;
     });
-    return result;
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/favorites", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((body: { signedIn: boolean; ids: string[] }) => {
+        setSignedIn(body.signedIn);
+        setSavedIds(body.ids);
+      })
+      .catch(() => {
+        setSignedIn(false);
+        setSavedIds([]);
+      });
+  }, []);
+
+  const queryString = useMemo(() => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (city) params.set("city", city);
+    if (neighbourhood) params.set("neighbourhood", neighbourhood);
+    if (minPrice) params.set("minPrice", minPrice);
+    if (maxPrice) params.set("maxPrice", maxPrice);
+    if (minBeds) params.set("minBeds", minBeds);
+    if (minBaths) params.set("minBaths", minBaths);
+    if (propertyType) params.set("propertyType", propertyType);
+    if (status) params.set("status", status);
+    if (minSqft) params.set("minSqft", minSqft);
+    if (maxDaysOnMarket) params.set("maxDaysOnMarket", maxDaysOnMarket);
+    params.set("sort", sort);
+    if (favoritesOnly) {
+      params.set("favorites", "1");
+      params.set("favoriteIds", favoriteIds.join(","));
+    }
+    if (followMap && bounds) {
+      params.set("north", String(bounds.north));
+      params.set("south", String(bounds.south));
+      params.set("east", String(bounds.east));
+      params.set("west", String(bounds.west));
+    }
+    return params.toString();
   }, [
-    listings,
     q,
     city,
     neighbourhood,
@@ -88,6 +130,34 @@ export function SearchExperience({
     followMap,
     bounds,
   ]);
+
+  if (pageQuery !== queryString) {
+    setPageQuery(queryString);
+    setPage(1);
+  }
+
+  useEffect(() => {
+    const handle = window.setTimeout(() => {
+      const searchParams = new URLSearchParams(queryString);
+      searchParams.set("page", String(pageQuery === queryString ? page : 1));
+      Promise.all([
+        fetch(`/api/listings/search?${searchParams.toString()}`).then((response) => response.json() as Promise<SearchResponse>),
+        fetch(`/api/listings/pins?${queryString}`).then((response) => response.json() as Promise<{ pins: MapPin[] }>),
+      ])
+        .then(([search, pinResult]) => {
+          setListings(search.listings ?? []);
+          setTotal(search.total ?? 0);
+          setTruncated(Boolean(search.truncated));
+          setPins(pinResult.pins ?? []);
+        })
+        .catch(() => {
+          setListings([]);
+          setPins([]);
+          setTotal(0);
+        });
+    }, 180);
+    return () => window.clearTimeout(handle);
+  }, [queryString, page, pageQuery]);
 
   return (
     <div className="flex h-[calc(100dvh-8.5rem)] flex-col overflow-hidden">
@@ -134,24 +204,30 @@ export function SearchExperience({
       <div className="grid min-h-0 flex-1 lg:grid-cols-[1.05fr_0.95fr]">
         <div className="h-[42vh] min-h-0 lg:h-full">
           <SearchMap
-            listings={visible.listings}
+            pins={pins}
             hoveredId={hoveredId}
             selectedId={selectedId}
             onHover={setHoveredId}
             onSelect={(id) => {
               setSelectedId(id);
-              document.getElementById(`listing-${id}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              const card = document.getElementById(`listing-${id}`);
+              if (card) {
+                card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                return;
+              }
+              const pin = pins.find((item) => item.id === id);
+              if (pin) router.push(`/listings/${pin.slug}`);
             }}
-            onBounds={setBounds}
+            onBounds={handleBounds}
           />
         </div>
         <div className="min-h-0 overflow-y-auto bg-cream px-4 py-4">
           <p className="text-sm text-forest-800">
-            {visible.total} sample {visible.total === 1 ? "home" : "homes"}
-            {visible.truncated ? " · showing the first 500" : ""}
+            {total} sample {total === 1 ? "home" : "homes"}
+            {truncated ? " · more results on the next page" : ""}
           </p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {visible.listings.map((listing) => (
+            {listings.map((listing) => (
               <div key={listing.id} id={`listing-${listing.id}`}>
                 <ListingCard
                   listing={listing}
@@ -163,7 +239,22 @@ export function SearchExperience({
               </div>
             ))}
           </div>
-          {visible.listings.length === 0 ? <p className="mt-8 text-sm text-muted">No sample homes match those filters.</p> : null}
+          {listings.length === 0 ? <p className="mt-8 text-sm text-muted">No sample homes match those filters.</p> : null}
+          {total > listings.length || page > 1 ? (
+            <div className="mt-4 flex gap-3 text-sm">
+              {page > 1 ? (
+                <button className="font-semibold text-forest-800 underline-offset-4 hover:underline" type="button" onClick={() => setPage(page - 1)}>
+                  Previous
+                </button>
+              ) : null}
+              <span>Page {page}</span>
+              {truncated ? (
+                <button className="font-semibold text-forest-800 underline-offset-4 hover:underline" type="button" onClick={() => setPage(page + 1)}>
+                  Next
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           <p className="mt-6 text-xs leading-relaxed text-muted">{IDX_DISCLAIMER}</p>
         </div>
       </div>

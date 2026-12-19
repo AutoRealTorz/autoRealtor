@@ -25,7 +25,7 @@ export default async function RealtorTransactionPage({
   const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId } });
   const file = await loadTransactionWorkspace(id);
   if (!file || !profile || file.realtorId !== profile.id) notFound();
-  const partners = await prisma.partner.findMany({ where: { active: true }, orderBy: { kind: "asc" } });
+  const partners = await prisma.partner.findMany({ where: { active: true }, orderBy: { kind: "asc" }, take: 50 });
 
   return (
     <Container className="py-12">
