@@ -50,7 +50,7 @@ function fail(returnTo: string, message: string): never {
 function refreshShowing(showingId: string) {
   revalidatePath("/buyer");
   revalidatePath("/buyer/messages");
-  revalidatePath("/realtor");
+  revalidatePath("/agent");
   revalidatePath("/admin");
   revalidatePath(`/showings/${showingId}`);
 }
@@ -350,9 +350,9 @@ export async function bookShowing(formData: FormData) {
 export async function acceptRequest(formData: FormData) {
   const session = await getSession();
   const showingId = String(formData.get("showingId") ?? "");
-  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/realtor");
+  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/agent");
   const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId }, include: { user: true } });
-  if (!profile) redirect("/realtor");
+  if (!profile) redirect("/agent");
   const result = await acceptShowing(showingId, profile.id);
   refreshShowing(showingId);
   if (!result.ok) {
@@ -384,9 +384,9 @@ export async function acceptRequest(formData: FormData) {
 export async function confirmShowing(formData: FormData) {
   const session = await getSession();
   const showingId = String(formData.get("showingId") ?? "");
-  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/realtor");
+  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/agent");
   const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId }, include: { user: true } });
-  if (!profile) redirect("/realtor");
+  if (!profile) redirect("/agent");
 
   const date = String(formData.get("date") ?? "");
   const time = String(formData.get("time") ?? "");
@@ -440,19 +440,19 @@ export async function confirmShowing(formData: FormData) {
 export async function claimUnmatched(formData: FormData) {
   const session = await getSession();
   const showingId = String(formData.get("showingId") ?? "");
-  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/realtor");
+  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/agent");
   const profile = await prisma.realtorProfile.findUnique({
     where: { userId: session.userId },
     include: { user: true, areas: true },
   });
-  if (!profile) redirect("/realtor");
+  if (!profile) redirect("/agent");
   const showing = await prisma.showing.findUnique({ where: { id: showingId } });
   if (!showing || (showing.status !== SHOWING_STATUS.UNMATCHED && showing.status !== SHOWING_STATUS.FALLBACK)) {
-    redirect(`/realtor?error=${encodeURIComponent("That request is no longer open to claim.")}`);
+    redirect(`/agent?error=${encodeURIComponent("That request is no longer open to claim.")}`);
   }
   const covers = profile.areas.some((area) => area.neighbourhood === showing.neighbourhood);
   if (!covers || !profile.active) {
-    redirect(`/realtor?error=${encodeURIComponent("You do not cover that neighbourhood.")}`);
+    redirect(`/agent?error=${encodeURIComponent("You do not cover that neighbourhood.")}`);
   }
 
   const claimed = await claimOpenShowing({
@@ -463,7 +463,7 @@ export async function claimUnmatched(formData: FormData) {
   });
   refreshShowing(showingId);
   if (!claimed.ok) {
-    redirect(`/realtor?error=${encodeURIComponent(claimed.error)}`);
+    redirect(`/agent?error=${encodeURIComponent(claimed.error)}`);
   }
   redirect(`/showings/${showingId}`);
 }
@@ -472,15 +472,15 @@ export async function declineRequest(formData: FormData) {
   const session = await getSession();
   const showingId = String(formData.get("showingId") ?? "");
   const reason = String(formData.get("reason") ?? "").trim().slice(0, 280);
-  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/realtor");
+  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/agent");
   const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId } });
-  if (!profile) redirect("/realtor");
+  if (!profile) redirect("/agent");
   const result = await declineAndAdvance(showingId, profile.id, reason);
   refreshShowing(showingId);
   if (!result.ok) {
     redirect(`/showings/${showingId}?error=${encodeURIComponent(result.error)}`);
   }
-  redirect(`/realtor`);
+  redirect(`/agent`);
 }
 
 export async function cancelShowing(formData: FormData) {
@@ -541,9 +541,9 @@ export async function completeShowing(formData: FormData) {
 export async function markBookedInShowingTime(formData: FormData) {
   const session = await getSession();
   const showingId = String(formData.get("showingId") ?? "");
-  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/realtor");
+  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/agent");
   const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId }, include: { user: true } });
-  if (!profile) redirect("/realtor");
+  if (!profile) redirect("/agent");
   const showing = await prisma.showing.findUnique({ where: { id: showingId } });
   if (!showing || showing.realtorId !== profile.id) {
     redirect(`/showings/${showingId}?error=${encodeURIComponent("This showing is not assigned to you.")}`);
@@ -556,7 +556,7 @@ export async function markBookedInShowingTime(formData: FormData) {
     data: {
       status: SHOWING_STATUS.BOOKED_IN_SHOWINGTIME,
       bookedInShowingTimeAt: new Date(),
-      matchNote: `${profile.user.name} marked this showing booked in ShowingTime. Confirmation is still recorded in autoRealtor.`,
+      matchNote: `${profile.user.name} marked this showing booked in ShowingTime. Confirmation is still recorded in Gondova.`,
     },
   });
   await appendAudit({
@@ -622,7 +622,7 @@ export async function runExpiredOffers() {
   if (!session || session.role !== ROLES.ADMIN) redirect("/login?next=/admin");
   await processExpiredOffers();
   revalidatePath("/admin");
-  revalidatePath("/realtor");
+  revalidatePath("/agent");
   redirect("/admin?expired=1");
 }
 

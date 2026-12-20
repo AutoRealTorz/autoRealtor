@@ -10,13 +10,13 @@ import { WEEKDAYS, parseClock } from "@/lib/time";
 
 export async function updateRealtorProfile(formData: FormData) {
   const session = await getSession();
-  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/realtor/profile");
+  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/agent/profile");
   const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId } });
   if (!profile) redirect("/");
 
   const areas = [...new Set(formData.getAll("area").map(String).filter(isNeighbourhood))];
   if (areas.length === 0) {
-    redirect("/realtor/profile?error=" + encodeURIComponent("Choose at least one neighbourhood."));
+    redirect("/agent/profile?error=" + encodeURIComponent("Choose at least one neighbourhood."));
   }
 
   const windows: { dayOfWeek: number; startMinutes: number; endMinutes: number }[] = [];
@@ -26,7 +26,7 @@ export async function updateRealtorProfile(formData: FormData) {
     const end = parseClock(String(formData.get(`d-${day.dayOfWeek}-end`) ?? ""));
     if (start === null || end === null || start >= end) {
       redirect(
-        "/realtor/profile?error=" +
+        "/agent/profile?error=" +
           encodeURIComponent(`Set a start and an end for ${day.label}, with the end after the start.`),
       );
     }
@@ -47,7 +47,7 @@ export async function updateRealtorProfile(formData: FormData) {
     }),
   ]);
 
-  revalidatePath("/realtor");
-  revalidatePath("/realtor/profile");
-  redirect("/realtor/profile?saved=1");
+  revalidatePath("/agent");
+  revalidatePath("/agent/profile");
+  redirect("/agent/profile?saved=1");
 }

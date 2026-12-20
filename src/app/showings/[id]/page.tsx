@@ -95,7 +95,7 @@ export default async function ShowingPage({
           {showing.matchNote ? <p className="mt-3 text-sm leading-relaxed text-forest-900">{showing.matchNote}</p> : null}
           <p className="mt-3 text-sm text-muted">Buyer: {showing.buyer.name}</p>
           {showing.attempts.length === 0 ? (
-            <p className="mt-4 text-sm text-muted">No realtors were ranked for this visit.</p>
+            <p className="mt-4 text-sm text-muted">No agents were ranked for this visit.</p>
           ) : (
             <ol className="mt-4 space-y-3">
               {showing.attempts.map((attempt) => (
@@ -122,7 +122,7 @@ export default async function ShowingPage({
             <Panel>
               <h2 className="font-serif text-2xl text-forest-950">Offer window</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                The offered realtor has a limited window to claim this showing. If it expires, the visit moves to the next matched realtor, then to the broker fallback queue.
+                The offered agent has a limited window to claim this showing. If it expires, the visit moves to the next matched agent, then to the broker fallback queue.
               </p>
               {showing.offerExpiresAt ? (
                 <p className="mt-2 text-sm text-forest-800">
@@ -142,7 +142,7 @@ export default async function ShowingPage({
             <Panel>
               <h2 className="font-serif text-2xl text-forest-950">ShowingTime booking helper</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                Copy the structured details into ShowingTime. autoRealtor does not submit ShowingTime appointments.
+                Copy the structured details into ShowingTime. Gondova does not submit ShowingTime appointments.
               </p>
               <pre className="mt-3 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-2xl bg-cream px-3 py-3 text-xs text-forest-950">
                 {formatShowingTimeCopy({
@@ -219,7 +219,7 @@ export default async function ShowingPage({
             <Panel>
               <h2 className="font-serif text-2xl text-forest-950">Your response</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                Claiming opens the buyer checklist. Declining offers the visit to the next realtor in line.
+                Claiming opens the buyer checklist. Declining offers the visit to the next agent in line.
               </p>
               <form action={acceptRequest} className="mt-4">
                 <input type="hidden" name="showingId" value={showing.id} />
@@ -279,7 +279,7 @@ export default async function ShowingPage({
 
           {showing.status === SHOWING_STATUS.UNMATCHED || showing.status === SHOWING_STATUS.FALLBACK ? (
             <p className="text-sm leading-relaxed text-forest-900">
-              This request is with the brokerage fallback queue or has no matched realtor. Try another time, or wait for broker assignment.{" "}
+              This request is with the brokerage fallback queue or has no matched agent. Try another time, or wait for broker assignment.{" "}
               <Link className="font-semibold underline-offset-4 hover:underline" href="/listings">
                 Back to the board
               </Link>
@@ -304,7 +304,7 @@ function journeyLink(journeyId: string | undefined, status: string) {
     );
   }
   if (status === SHOWING_STATUS.MATCHED || status === SHOWING_STATUS.REQUESTED) {
-    return <p className="text-sm text-muted">The checklist opens when a realtor accepts.</p>;
+    return <p className="text-sm text-muted">The checklist opens when an agent accepts.</p>;
   }
   return null;
 }

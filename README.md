@@ -1,6 +1,6 @@
-# autoRealtor
+# Gondova
 
-autoRealtor is a Nova Scotia home-buying demo: a buyer searches a map and list of sample homes, requests a showing, and a nearby licensee accepts it Uber-style. The same file then carries the purchase from offer to closing and cashback.
+Gondova is a Nova Scotia home-buying demo at [gondova.ca](https://gondova.ca) and [gondova.com](https://gondova.com): a buyer searches a map and list of sample homes, requests a showing, and a nearby licensee accepts it Uber-style. The same file then carries the purchase from offer to closing and cashback.
 
 This repository is a portfolio piece for **Milan Gonda** of **Keller Williams Select Realty** in Halifax, Nova Scotia. It is not an official Keller Williams product. Every listing is invented. Ratings, review counts, and licence numbers are sample data, including Milan’s.
 
@@ -32,14 +32,14 @@ Every seeded account uses the password `demo1234`.
 
 | Role | Name | Email |
 | --- | --- | --- |
-| Buyer | Avery Chen | avery@demo.autorealtor.test |
-| Realtor | Milan Gonda | milan@demo.autorealtor.test |
-| Realtor | Camille Boudreau | camille@demo.autorealtor.test |
-| Realtor | Priya Sandhu | priya@demo.autorealtor.test |
-| Realtor | Owen MacLeod | owen@demo.autorealtor.test |
-| Admin | Riley Quinn | admin@demo.autorealtor.test |
+| Buyer | Avery Chen | avery@demo.gondova.ca |
+| Agent | Milan Gonda | milan@demo.gondova.ca |
+| Agent | Camille Boudreau | camille@demo.gondova.ca |
+| Agent | Priya Sandhu | priya@demo.gondova.ca |
+| Agent | Owen MacLeod | owen@demo.gondova.ca |
+| Admin | Riley Quinn | admin@demo.gondova.ca |
 
-Camille, Priya, Owen, Avery, and Riley are fictional. New visitors can register as buyers. Realtor profiles in this demo are the four sample licensees.
+Camille, Priya, Owen, Avery, and Riley are fictional. New visitors can register as buyers. Agent profiles in this demo are the four sample licensees.
 
 ### A path through the product
 
@@ -48,7 +48,7 @@ Camille, Priya, Owen, Avery, and Riley are fictional. New visitors can register 
 3. Request a showing as a visitor: enter name, email, and mobile. The app records a buyer account, writes a claim link to the demo message log, and does not sign you in until you set a password.
 4. Sign in as Milan and accept from Dispatch. Confirm the time. Decline instead if you want to see the visit move to Camille.
 5. Sign back in as the buyer. Save a search from the map, open Saved searches, opt in on the Consent centre, then Preview or Run alerts. Use the unsubscribe link to stop commercial messages.
-6. On a claimed showing, the realtor copies ShowingTime details, downloads an `.ics` file, and marks the visit booked in ShowingTime. Use **Simulate timeout / escalate** on an open offer to move it to the next realtor or the broker fallback queue.
+6. On a claimed showing, the agent copies ShowingTime details, downloads an `.ics` file, and marks the visit booked in ShowingTime. Use **Simulate timeout / escalate** on an open offer to move it to the next agent or the broker fallback queue.
 7. From the purchase file, open the transaction file: demo-sign WWREI, the BBA, and the written rebate schedule; track conditions; attach a vault document; and request a consented partner referral.
 8. Sign in as Riley. Admin sees every showing, the fallback queue, the compliance review queue, and the append-only audit log.
 
@@ -60,14 +60,14 @@ Other neighbourhoods behave differently on purpose. A weekday in Bedford offers 
 - Listing pages show sample photos, specs, assessment and tax history, price history, monthly payment and Nova Scotia closing-cost estimates, cashback with NSREC terms, comparables, and a showing request.
 - A visitor can request a showing without an account. Submitting records a buyer account, sends a claim link to set a password, and writes a demo email/SMS/in-app confirmation through a messaging adapter. The visitor is not signed in until the claim is complete.
 - A showing request is matched on service area, a free hour, and then rating, with open workload and review count as tie-breaks.
-- The matched realtor accepts or declines. A decline offers the visit to the next person in line.
+- The matched agent accepts or declines. A decline offers the visit to the next person in line.
 - After an accept, the buyer gets a checklist and timeline from the showing through offer, conditions, and closing, with an advice note on each step.
 - The buyer can request a home inspection, a radon test, a lawyer, a mortgage broker, and an insurance quote, and move each one through requested, scheduled, complete, or cancelled.
 - A cashback calculator does price × buy-side commission × 50%. The rate defaults to 2.5% and can be edited. The result is labeled as an estimate.
-- Realtors edit the neighbourhoods they cover and their weekly hours.
+- Agents edit the neighbourhoods they cover and their weekly hours.
 - Buyers can save map/filter searches and run instant, daily, or weekly alerts after express CASL consent. Showing inquiries record six-month implied consent. Commercial messages carry sender identification and a one-click unsubscribe. Quiet hours in America/Halifax hold commercial SMS.
-- Realtor offers expire after a configurable window (15 minutes by default). Unclaimed offers escalate, then land in the broker fallback queue.
-- A claimed realtor gets a ShowingTime booking helper: copy structured details, download an `.ics` invite, and move the showing through claimed → booked in ShowingTime → confirmed → completed.
+- Agent offers expire after a configurable window (15 minutes by default). Unclaimed offers escalate, then land in the broker fallback queue.
+- A claimed agent gets a ShowingTime booking helper: copy structured details, download an `.ics` invite, and move the showing through claimed → booked in ShowingTime → confirmed → completed.
 - Once a buyer moves forward, the transaction file holds WWREI and BBA demo e-sign with the written rebate schedule, an offer and condition tracker, a document vault, consented partner referrals, and FINTRAC status with a vendor reference only.
 - Brokers review a compliance queue and an append-only audit log.
 - Admin can see all showings and service bookings.
@@ -88,7 +88,7 @@ Other neighbourhoods behave differently on purpose. A weekday in Bedford offers 
 
 The rules live in `src/lib/matching.ts` and do not touch the database, which is why the tests can run without one.
 
-1. The realtor is active and has a licence number on the profile.
+1. The agent is active and has a licence number on the profile.
 2. One of their service areas is the listing neighbourhood. Matching ignores case and extra spaces.
 3. Their weekly hours, in `America/Halifax`, cover the whole 60-minute visit. A visit that would run past the end of the window, or past midnight, does not count.
 4. They do not already have an offered or accepted visit that overlaps that hour. A visit that starts when the previous one ends is allowed.
@@ -133,13 +133,13 @@ src/components     shared UI
 src/lib/matching.ts    pure dispatch ranking
 src/lib/cashback.ts    pure estimate
 src/lib/dispatch.ts    offers, declines, and the purchase file
-src/lib/sample-data.ts fictional listings and realtors
+src/lib/sample-data.ts fictional listings and agents
 prisma/schema.prisma
 prisma/seed.ts
 scripts/setup.sh       the one setup command
 ```
 
-Sessions last 14 days. Server actions check the role and the owner of the record before they change anything. A buyer cannot accept a showing. A realtor cannot open another buyer’s checklist. Admin can read every booking.
+Sessions last 14 days. Server actions check the role and the owner of the record before they change anything. A buyer cannot accept a showing. An agent cannot open another buyer’s checklist. Admin can read every booking.
 
 There is no live payment rail, no vendor e-sign envelope, and no live listing feed. Demo e-sign records a typed name and timestamp. Document storage uses a local vault adapter. Email and SMS enqueue through a database outbox and drain on the demo path or the background worker. Service “bookings” and partner referrals update a status on the purchase file. The provider names are fictional. SQLite remains the local and CI database. Production Postgres setup is in `docs/postgres.md`.
 
@@ -163,7 +163,7 @@ GitHub Actions (`.github/workflows/ci.yml`) installs dependencies, migrates and 
 
 ## Limits
 
-- Local development still uses one SQLite file, now in WAL mode. Production should use PostgreSQL. Slot locks from the P0 work still serialize the same realtor hour.
+- Local development still uses one SQLite file, now in WAL mode. Production should use PostgreSQL. Slot locks from the P0 work still serialize the same agent hour.
 - Licence numbers are not checked with the Nova Scotia Real Estate Commission.
 - Advice notes are general education for the demo. They are not legal, tax, lending, or insurance advice.
 - Re-running the seed deletes showings, purchase files, and any buyer who registered after setup.

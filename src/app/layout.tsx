@@ -15,18 +15,34 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
 });
 
+const siteDescription =
+  "Book a Halifax home showing and get matched with an available agent. A portfolio demo for Milan Gonda of Keller Williams Select Realty.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://gondova.ca"),
   title: {
-    default: "autoRealtor",
-    template: "%s · autoRealtor",
+    default: "Gondova",
+    template: "%s · Gondova",
   },
-  description:
-    "Book a Halifax home showing and get matched with an available realtor. A portfolio demo for Milan Gonda of Keller Williams Select Realty.",
-  applicationName: "autoRealtor",
+  description: siteDescription,
+  applicationName: "Gondova",
   manifest: "/manifest.webmanifest",
+  openGraph: {
+    title: "Gondova",
+    description: siteDescription,
+    url: "https://gondova.ca",
+    siteName: "Gondova",
+    locale: "en_CA",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Gondova",
+    description: siteDescription,
+  },
   appleWebApp: {
     capable: true,
-    title: "autoRealtor",
+    title: "Gondova",
     statusBarStyle: "black-translucent",
   },
   formatDetection: {

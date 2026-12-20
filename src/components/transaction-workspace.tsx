@@ -343,7 +343,7 @@ export function TransactionWorkspace({
             </button>
           </form>
         ) : (
-          <p className="mt-2 text-sm text-muted">Your realtor or broker records verification. This portal never asks for ID images.</p>
+          <p className="mt-2 text-sm text-muted">Your agent or broker records verification. This portal never asks for ID images.</p>
         )}
       </Panel>
     </div>

@@ -34,7 +34,7 @@ export default async function BuyerTransactionPage({
       <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-gold-700">Transaction file</p>
       <h1 className="mt-2 font-serif text-4xl tracking-tight text-forest-950">{file.addressLabel}</h1>
       <p className="mt-2 text-sm text-muted">
-        {file.realtor ? `With ${file.realtor.user.name}, ${file.realtor.brokerage}` : "No realtor on this file"}
+        {file.realtor ? `With ${file.realtor.user.name}, ${file.realtor.brokerage}` : "No agent on this file"}
       </p>
       <div className="mt-8">
         <TransactionWorkspace

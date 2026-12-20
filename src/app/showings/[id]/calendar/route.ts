@@ -25,7 +25,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
   const brokerage = showing.realtor?.brokerage ?? "Keller Williams Select Realty";
   const ics = buildShowingIcs({
-    uid: `${showing.id}@demo.autorealtor.test`,
+    uid: `${showing.id}@demo.gondova.ca`,
     startsAt: showing.startsAt,
     durationMinutes: showing.durationMinutes,
     summary: `Showing: ${showing.addressLabel}`,

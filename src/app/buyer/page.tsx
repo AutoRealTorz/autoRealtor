@@ -54,11 +54,11 @@ export default async function BuyerPage({
       <PageIntro
         eyebrow="Buyer"
         title={`Hello, ${session.name.split(" ")[0]}.`}
-        lede="Showings you have requested, saved homes, messages, and the purchase files that open once a realtor accepts."
+        lede="Showings you have requested, saved homes, messages, and the purchase files that open once an agent accepts."
       />
       {requested ? (
         <p className="mt-6 rounded-2xl border border-forest-600/30 bg-forest-100 px-4 py-3 text-sm text-forest-950">
-          Your showing request is in. A confirmation is in your message log, and a licensed realtor can accept it from the dispatch board.
+          Your showing request is in. A confirmation is in your message log, and a licensed agent can accept it from the dispatch board.
         </p>
       ) : null}
       <div className="mt-8 flex flex-wrap gap-3">
@@ -105,7 +105,7 @@ export default async function BuyerPage({
                 <p className="font-semibold text-forest-950">{showing.addressLabel}</p>
                 <p className="mt-1 text-sm text-muted">{formatHalifax(showing.startsAt)}</p>
                 <p className="mt-1 text-sm text-forest-800">
-                  {showing.realtor ? `Matched with ${showing.realtor.user.name}` : "No realtor assigned"}
+                  {showing.realtor ? `Matched with ${showing.realtor.user.name}` : "No agent assigned"}
                   {showing.startsAt < now ? " · earlier" : ""}
                 </p>
               </div>
@@ -125,7 +125,7 @@ export default async function BuyerPage({
         <h2 className="font-serif text-3xl text-forest-950">Purchase files</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {journeys.length === 0 ? (
-            <p className="text-sm text-muted">A checklist appears after a realtor accepts a showing.</p>
+            <p className="text-sm text-muted">A checklist appears after an agent accepts a showing.</p>
           ) : null}
           {journeys.map((journey) => {
             const done = journey.tasks.filter((task) => task.status === "DONE").length;

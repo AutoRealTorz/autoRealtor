@@ -39,7 +39,7 @@ async function loadOwnedFile(fileId: string) {
 }
 
 function filePath(sessionRole: string, fileId: string) {
-  if (sessionRole === ROLES.REALTOR) return `/realtor/transactions/${fileId}`;
+  if (sessionRole === ROLES.REALTOR) return `/agent/transactions/${fileId}`;
   if (sessionRole === ROLES.ADMIN) return `/admin/compliance`;
   return `/buyer/transactions/${fileId}`;
 }
@@ -56,7 +56,7 @@ export async function openTransactionFile(formData: FormData) {
   if (session.role === ROLES.BUYER && journey.buyerId !== session.userId) redirect("/buyer");
   if (session.role === ROLES.REALTOR) {
     const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId } });
-    if (!profile || journey.realtorId !== profile.id) redirect("/realtor");
+    if (!profile || journey.realtorId !== profile.id) redirect("/agent");
   }
   if (session.role !== ROLES.BUYER && session.role !== ROLES.REALTOR && session.role !== ROLES.ADMIN) {
     redirect("/");
@@ -187,7 +187,7 @@ export async function updateOfferTracker(formData: FormData) {
     },
   });
   revalidatePath(`/buyer/transactions/${fileId}`);
-  revalidatePath(`/realtor/transactions/${fileId}`);
+  revalidatePath(`/agent/transactions/${fileId}`);
 }
 
 export async function toggleCondition(formData: FormData) {
@@ -201,7 +201,7 @@ export async function toggleCondition(formData: FormData) {
     data: { completedAt: condition.completedAt ? null : new Date() },
   });
   revalidatePath(`/buyer/transactions/${condition.fileId}`);
-  revalidatePath(`/realtor/transactions/${condition.fileId}`);
+  revalidatePath(`/agent/transactions/${condition.fileId}`);
 }
 
 export async function uploadTransactionDocument(formData: FormData) {
@@ -249,7 +249,7 @@ export async function uploadTransactionDocument(formData: FormData) {
     payload: { fileId, kind, sizeBytes: document.sizeBytes },
   });
   revalidatePath(`/buyer/transactions/${fileId}`);
-  revalidatePath(`/realtor/transactions/${fileId}`);
+  revalidatePath(`/agent/transactions/${fileId}`);
   redirect(filePath(session.role, fileId));
 }
 
@@ -300,7 +300,7 @@ export async function updateReferralStatus(formData: FormData) {
   }
   await prisma.partnerReferral.update({ where: { id: referralId }, data: { status } });
   revalidatePath(`/buyer/transactions/${referral.fileId}`);
-  revalidatePath(`/realtor/transactions/${referral.fileId}`);
+  revalidatePath(`/agent/transactions/${referral.fileId}`);
 }
 
 export async function approveBrokerRebate(formData: FormData) {
@@ -354,7 +354,7 @@ export async function recordFintracStatus(formData: FormData) {
   if (!file) redirect("/admin/compliance");
   if (session.role === ROLES.REALTOR) {
     const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId } });
-    if (!profile || file.realtorId !== profile.id) redirect("/realtor");
+    if (!profile || file.realtorId !== profile.id) redirect("/agent");
   }
 
   const verification = await getFintracAdapter().startDemoVerification(fileId);
@@ -377,8 +377,8 @@ export async function recordFintracStatus(formData: FormData) {
     payload: { status: verification.status, vendorRef: verification.vendorRef, method: verification.method },
   });
   revalidatePath("/admin/compliance");
-  revalidatePath(`/realtor/transactions/${fileId}`);
-  redirect(session.role === ROLES.ADMIN ? "/admin/compliance?fintrac=1" : `/realtor/transactions/${fileId}?fintrac=1`);
+  revalidatePath(`/agent/transactions/${fileId}`);
+  redirect(session.role === ROLES.ADMIN ? "/admin/compliance?fintrac=1" : `/agent/transactions/${fileId}?fintrac=1`);
 }
 
 export async function closeTransactionFile(formData: FormData) {
@@ -386,7 +386,7 @@ export async function closeTransactionFile(formData: FormData) {
   const { session, file, allowed } = await loadOwnedFile(fileId);
   if (!session || !file || !allowed) redirect("/buyer");
   if (session.role === ROLES.BUYER) {
-    redirect(`/buyer/transactions/${fileId}?error=${encodeURIComponent("The realtor or broker closes the transaction file.")}`);
+    redirect(`/buyer/transactions/${fileId}?error=${encodeURIComponent("The agent or broker closes the transaction file.")}`);
   }
   await prisma.transactionFile.update({
     where: { id: fileId },
@@ -397,7 +397,7 @@ export async function closeTransactionFile(formData: FormData) {
     data: { milestone: "CLOSING" },
   });
   revalidatePath(`/buyer/transactions/${fileId}`);
-  revalidatePath(`/realtor/transactions/${fileId}`);
+  revalidatePath(`/agent/transactions/${fileId}`);
   revalidatePath("/admin/compliance");
   redirect(filePath(session.role, fileId) + "?closed=1");
 }

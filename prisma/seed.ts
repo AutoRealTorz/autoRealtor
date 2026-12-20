@@ -130,18 +130,18 @@ async function main() {
     });
   }
 
-  const avery = await prisma.user.findUniqueOrThrow({ where: { email: "avery@demo.autorealtor.test" } });
+  const avery = await prisma.user.findUniqueOrThrow({ where: { email: "avery@demo.gondova.ca" } });
   const milan = await prisma.user.findUniqueOrThrow({
-    where: { email: "milan@demo.autorealtor.test" },
+    where: { email: "milan@demo.gondova.ca" },
     include: { realtorProfile: true },
   });
   const camille = await prisma.user.findUniqueOrThrow({
-    where: { email: "camille@demo.autorealtor.test" },
+    where: { email: "camille@demo.gondova.ca" },
     include: { realtorProfile: true },
   });
   const listing = await prisma.listing.findUniqueOrThrow({ where: { slug: "south-end-harbourview" } });
   if (!milan.realtorProfile || !camille.realtorProfile) {
-    throw new Error("Sample realtor profiles were not created.");
+    throw new Error("Sample agent profiles were not created.");
   }
 
   await prisma.favorite.create({
@@ -174,7 +174,7 @@ async function main() {
             realtorId: camille.realtorProfile.id,
             rank: 2,
             outcome: "SKIPPED",
-            note: "Another realtor accepted.",
+            note: "Another agent accepted.",
           },
         ],
       },
@@ -298,7 +298,7 @@ async function main() {
     },
   });
 
-  console.log(`Seeded ${SAMPLE_LISTINGS.length} fictional listings, ${REALTORS.length} realtors, and one purchase in progress.`);
+  console.log(`Seeded ${SAMPLE_LISTINGS.length} fictional listings, ${REALTORS.length} agents, and one purchase in progress.`);
 }
 
 main()

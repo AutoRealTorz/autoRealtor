@@ -23,7 +23,7 @@ export default async function RegisterPage({
       <PageIntro
         eyebrow="Buyers"
         title="Create a buyer account."
-        lede="Registration is for buyers. The realtor and admin accounts are seeded so the dispatch demo has known people in it."
+        lede="Registration is for buyers. The agent and admin accounts are seeded so the dispatch demo has known people in it."
       />
       <Panel className="mt-8 max-w-lg">
         <Flash message={error} />

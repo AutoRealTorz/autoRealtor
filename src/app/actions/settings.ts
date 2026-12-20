@@ -12,6 +12,6 @@ export async function updateOfferTimeout(formData: FormData) {
   const minutes = Number(formData.get("timeoutMinutes"));
   await setOfferTimeoutMinutes(minutes);
   revalidatePath("/admin");
-  revalidatePath("/realtor");
+  revalidatePath("/agent");
   redirect("/admin?timeout=1");
 }

@@ -9,7 +9,7 @@ import { newUnsubscribeToken } from "./tokens";
 const prisma = new PrismaClient();
 
 describe("sqlite integration", () => {
-  const email = `phase34-${Date.now()}@demo.autorealtor.test`;
+  const email = `phase34-${Date.now()}@demo.gondova.ca`;
   let userId = "";
   let showingId = "";
   let realtorA = "";

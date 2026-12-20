@@ -104,7 +104,7 @@ export default async function AdminPage({
                     ))}
                   </select>
                   <button className={btnGhost} type="submit">
-                    Assign realtor
+                    Assign agent
                   </button>
                 </form>
               </li>
@@ -134,7 +134,7 @@ export default async function AdminPage({
                 <th className="px-4 py-3 font-medium">When</th>
                 <th className="px-4 py-3 font-medium">Home</th>
                 <th className="px-4 py-3 font-medium">Buyer</th>
-                <th className="px-4 py-3 font-medium">Realtor</th>
+                <th className="px-4 py-3 font-medium">Agent</th>
                 <th className="px-4 py-3 font-medium">Status</th>
               </tr>
             </thead>

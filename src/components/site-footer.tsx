@@ -7,7 +7,7 @@ export function SiteFooter() {
     <footer className="mt-16 hidden border-t border-forest-900/10 bg-forest-950 text-cream lg:block">
       <Container className="grid gap-8 py-10 md:grid-cols-[1.4fr_0.8fr]">
         <div>
-          <p className="font-serif text-2xl">autoRealtor</p>
+          <p className="font-serif text-2xl">Gondova</p>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-gold-200">{PORTFOLIO_NOTE}</p>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-gold-200">{BROKERAGE_ATTRIBUTION}</p>
           <p className="mt-3 max-w-xl text-xs leading-relaxed text-gold-200/80">{IDX_DISCLAIMER}</p>
@@ -32,7 +32,7 @@ export function SiteFooter() {
             </li>
             <li>
               <Link className="hover:text-cream" href="/login">
-                Buyer, realtor, and admin sign-in
+                Buyer, agent, and admin sign-in
               </Link>
             </li>
           </ul>

@@ -92,7 +92,7 @@ describe("P1 scalability", () => {
   it("does not run timeout sweeps from GET page modules", () => {
     const pages = [
       "src/app/admin/page.tsx",
-      "src/app/realtor/page.tsx",
+      "src/app/agent/page.tsx",
       "src/app/showings/[id]/page.tsx",
     ];
     for (const page of pages) {
@@ -104,7 +104,7 @@ describe("P1 scalability", () => {
   it("expires offers through the background worker path", async () => {
     const buyer = await prisma.user.create({
       data: {
-        email: `worker-${Date.now()}@demo.autorealtor.test`,
+        email: `worker-${Date.now()}@demo.gondova.ca`,
         passwordHash: "x",
         name: "Worker Buyer",
         role: "BUYER",
@@ -148,7 +148,7 @@ describe("P1 scalability", () => {
     process.env.OUTBOX_AUTO_DRAIN = "false";
     const user = await prisma.user.create({
       data: {
-        email: `outbox-${Date.now()}@demo.autorealtor.test`,
+        email: `outbox-${Date.now()}@demo.gondova.ca`,
         passwordHash: "x",
         name: "Outbox Buyer",
         role: "BUYER",
@@ -185,7 +185,7 @@ describe("P1 scalability", () => {
   it("evaluates saved-search alerts with indexed listing queries", async () => {
     const user = await prisma.user.create({
       data: {
-        email: `alerts-${Date.now()}@demo.autorealtor.test`,
+        email: `alerts-${Date.now()}@demo.gondova.ca`,
         passwordHash: "x",
         name: "Alert Buyer",
         role: "BUYER",

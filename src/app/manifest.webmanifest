@@ -1,7 +1,7 @@
 {
-  "name": "autoRealtor",
-  "short_name": "autoRealtor",
-  "description": "Search Halifax sample homes, swipe listing photos, and book or claim showings from your phone.",
+  "name": "Gondova",
+  "short_name": "Gondova",
+  "description": "Gondova: search Halifax sample homes, swipe listing photos, and book or claim showings from your phone.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

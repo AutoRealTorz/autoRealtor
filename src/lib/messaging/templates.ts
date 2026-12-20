@@ -47,16 +47,16 @@ export function renderShowingRequested(vars: MessageVars): RenderedMessage {
       `We received your request to see ${vars.listingAddress}.`,
       `Preferred times: ${vars.preferredTimes}.`,
       "",
-      "A licensed realtor with the brokerage will confirm a time. This message is a demo confirmation, not a booked appointment with the listing brokerage.",
+      "A licensed agent with the brokerage will confirm a time. This message is a demo confirmation, not a booked appointment with the listing brokerage.",
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `autoRealtor: We got your showing request for ${vars.listingAddress}. A licensed realtor will confirm shortly. ${vars.brokerage || BROKERAGE}.`,
+    smsBody: `Gondova: We got your showing request for ${vars.listingAddress}. A licensed agent will confirm shortly. ${vars.brokerage || BROKERAGE}.`,
   };
 }
 
 export function renderRealtorAccepted(vars: MessageVars): RenderedMessage {
   const first = vars.buyerFirstName || "there";
-  const realtor = vars.realtorName || "Your realtor";
+  const realtor = vars.realtorName || "Your agent";
   return {
     template: "realtor_accepted",
     subject: `${realtor} claimed your showing request`,
@@ -67,7 +67,7 @@ export function renderRealtorAccepted(vars: MessageVars): RenderedMessage {
       "The time still needs to be booked with the listing brokerage in ShowingTime. We will send another note when it is confirmed.",
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `autoRealtor: ${realtor} claimed your request for ${vars.listingAddress}. ShowingTime booking is next.`,
+    smsBody: `Gondova: ${realtor} claimed your request for ${vars.listingAddress}. ShowingTime booking is next.`,
   };
 }
 
@@ -81,12 +81,12 @@ export function renderShowingConfirmed(vars: MessageVars): RenderedMessage {
       `Hi ${first},`,
       "",
       `Your showing at ${vars.listingAddress} is confirmed for ${when}.`,
-      vars.realtorName ? `${vars.realtorName} will meet you there.` : "Your realtor will meet you there.",
+      vars.realtorName ? `${vars.realtorName} will meet you there.` : "Your agent will meet you there.",
       "",
       "Please review the Working With the Real Estate Industry disclosure before the visit if you have not already.",
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `autoRealtor: Showing confirmed at ${vars.listingAddress} for ${when.replace(/\.$/, "")}.`,
+    smsBody: `Gondova: Showing confirmed at ${vars.listingAddress} for ${when.replace(/\.$/, "")}.`,
   };
 }
 
@@ -95,7 +95,7 @@ export function renderAccountCreated(vars: MessageVars): RenderedMessage {
   const claim = vars.claimUrl || "/claim";
   return {
     template: "account_created",
-    subject: "Claim your autoRealtor buyer account",
+    subject: "Claim your Gondova buyer account",
     emailBody: [
       `Hi ${first},`,
       "",
@@ -105,7 +105,7 @@ export function renderAccountCreated(vars: MessageVars): RenderedMessage {
       "The link expires in 24 hours. If you did not request a showing, ignore this message.",
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `autoRealtor: Claim your buyer account and set a password: ${claim}`,
+    smsBody: `Gondova: Claim your buyer account and set a password: ${claim}`,
   };
 }
 
@@ -114,7 +114,7 @@ export function renderPasswordReset(vars: MessageVars): RenderedMessage {
   const reset = vars.resetUrl || "/reset-password";
   return {
     template: "password_reset",
-    subject: "Reset your autoRealtor password",
+    subject: "Reset your Gondova password",
     emailBody: [
       `Hi ${first},`,
       "",
@@ -123,7 +123,7 @@ export function renderPasswordReset(vars: MessageVars): RenderedMessage {
       "If you did not ask for a reset, ignore this message.",
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `autoRealtor: Reset your password: ${reset}`,
+    smsBody: `Gondova: Reset your password: ${reset}`,
   };
 }
 
@@ -138,7 +138,7 @@ export function renderShowingCancelled(vars: MessageVars): RenderedMessage {
       `The buyer cancelled the showing at ${vars.listingAddress} (${vars.preferredTimes}).`,
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `autoRealtor: The buyer cancelled the showing at ${vars.listingAddress}.`,
+    smsBody: `Gondova: The buyer cancelled the showing at ${vars.listingAddress}.`,
   };
 }
 
@@ -156,7 +156,7 @@ export function renderSavedSearchAlert(vars: MessageVars): RenderedMessage {
       "You asked for these alerts. This is a commercial message under CASL.",
       commercialClose(vars),
     ].join("\n"),
-    smsBody: `autoRealtor alert: ${vars.alertSummary || "A home matches your saved search."} Unsubscribe: ${vars.unsubscribeToken ? `/unsubscribe/${vars.unsubscribeToken}` : "buyer portal"}. ${vars.brokerage || BROKERAGE}.`,
+    smsBody: `Gondova alert: ${vars.alertSummary || "A home matches your saved search."} Unsubscribe: ${vars.unsubscribeToken ? `/unsubscribe/${vars.unsubscribeToken}` : "buyer portal"}. ${vars.brokerage || BROKERAGE}.`,
   };
 }
 
@@ -164,14 +164,14 @@ export function renderOfferEscalated(vars: MessageVars): RenderedMessage {
   const first = vars.buyerFirstName || "there";
   return {
     template: "offer_escalated",
-    subject: `Your showing request for ${vars.listingAddress} moved to the next realtor`,
+    subject: `Your showing request for ${vars.listingAddress} moved to the next agent`,
     emailBody: [
       `Hi ${first},`,
       "",
-      `The previous realtor did not claim ${vars.listingAddress} in time. We offered it to the next available matched realtor.`,
+      `The previous agent did not claim ${vars.listingAddress} in time. We offered it to the next available matched agent.`,
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `autoRealtor: Your showing request for ${vars.listingAddress} moved to the next realtor.`,
+    smsBody: `Gondova: Your showing request for ${vars.listingAddress} moved to the next agent.`,
   };
 }
 
@@ -183,9 +183,9 @@ export function renderFallbackQueued(vars: MessageVars): RenderedMessage {
     emailBody: [
       `Hi ${first},`,
       "",
-      `No matched realtor claimed the showing for ${vars.listingAddress}. The request is in the broker fallback queue.`,
+      `No matched agent claimed the showing for ${vars.listingAddress}. The request is in the broker fallback queue.`,
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `autoRealtor: No realtor claimed ${vars.listingAddress}. The brokerage will follow up.`,
+    smsBody: `Gondova: No agent claimed ${vars.listingAddress}. The brokerage will follow up.`,
   };
 }

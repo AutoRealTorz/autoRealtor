@@ -58,10 +58,10 @@ export function SessionNav() {
         ) : null}
         {session?.role === "REALTOR" ? (
           <>
-            <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/realtor">
+            <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/agent">
               Dispatch
             </Link>
-            <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/realtor/profile">
+            <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/agent/profile">
               Areas and hours
             </Link>
           </>

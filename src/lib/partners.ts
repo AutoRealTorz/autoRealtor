@@ -5,7 +5,7 @@ export const SAMPLE_PARTNERS = [
     firm: "Harbour & Hill Inspections (sample)",
     city: "Halifax",
     phone: "902-555-0141",
-    email: "inspect@demo.autorealtor.test",
+    email: "inspect@demo.gondova.ca",
     summary: "Sample Halifax home inspector. A referral records consent and a status. It does not hire anyone.",
   },
   {
@@ -14,7 +14,7 @@ export const SAMPLE_PARTNERS = [
     firm: "Bedford Basin Home Checks (sample)",
     city: "Bedford",
     phone: "902-555-0142",
-    email: "basinchecks@demo.autorealtor.test",
+    email: "basinchecks@demo.gondova.ca",
     summary: "Sample inspector covering Bedford and Sackville.",
   },
   {
@@ -23,7 +23,7 @@ export const SAMPLE_PARTNERS = [
     firm: "Sample Peninsula Mortgage",
     city: "Halifax",
     phone: "902-555-0151",
-    email: "mortgage@demo.autorealtor.test",
+    email: "mortgage@demo.gondova.ca",
     summary: "Sample mortgage broker introduction. Not a lender and not a loan commitment.",
   },
   {
@@ -32,7 +32,7 @@ export const SAMPLE_PARTNERS = [
     firm: "Sample Citadel Law",
     city: "Halifax",
     phone: "902-555-0161",
-    email: "law@demo.autorealtor.test",
+    email: "law@demo.gondova.ca",
     summary: "Sample Nova Scotia real estate lawyer. This demo does not retain counsel.",
   },
   {
@@ -41,7 +41,7 @@ export const SAMPLE_PARTNERS = [
     firm: "Sample Narrows Legal",
     city: "Dartmouth",
     phone: "902-555-0162",
-    email: "narrows@demo.autorealtor.test",
+    email: "narrows@demo.gondova.ca",
     summary: "Sample Dartmouth conveyancing desk.",
   },
 ] as const;

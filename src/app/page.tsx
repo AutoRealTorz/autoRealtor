@@ -28,10 +28,10 @@ export default async function HomePage() {
               Halifax · portfolio demo
             </p>
             <h1 className="mt-4 max-w-xl font-serif text-4xl leading-[1.05] tracking-tight text-gold-200 sm:text-6xl">
-              Book the showing. We find the realtor.
+              Book the showing. We find the agent.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream/85">
-              Pick a home and a time. autoRealtor offers the visit to a licensed realtor who covers that neighbourhood,
+              Pick a home and a time. Gondova offers the visit to a licensed agent who covers that neighbourhood,
               is free for the hour, and ranks highest. When they accept, the same file carries the buyer from offer to keys.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -43,7 +43,7 @@ export default async function HomePage() {
               </Link>
             </div>
             <p className="mt-6 max-w-xl text-sm leading-relaxed text-gold-200/80">
-              Built for Milan Gonda, a realtor with Keller Williams Select Realty in Halifax, Nova Scotia. Listings in
+              Built for Milan Gonda, a real estate agent with Keller Williams Select Realty in Halifax, Nova Scotia. Listings in
               this app are fictional.
             </p>
           </div>

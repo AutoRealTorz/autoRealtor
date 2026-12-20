@@ -14,7 +14,7 @@ const HOLD_GRACE_MS = 2 * 60 * 60 * 1000;
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
 export class SlotConflictError extends Error {
-  constructor(message = "That realtor hour is already held.") {
+  constructor(message = "That agent hour is already held.") {
     super(message);
     this.name = "SlotConflictError";
   }
@@ -285,7 +285,7 @@ export async function dispatchShowing(showingId: string) {
           status: SHOWING_STATUS.FALLBACK,
           realtorId: null,
           offerExpiresAt: null,
-          matchNote: `No active licensed realtor covers ${showing.neighbourhood} for this hour. The request is in the broker fallback queue.`,
+          matchNote: `No active licensed agent covers ${showing.neighbourhood} for this hour. The request is in the broker fallback queue.`,
         },
       });
       return;
@@ -319,7 +319,7 @@ export async function dispatchShowing(showingId: string) {
       eventType: AUDIT_EVENT.DISPATCH_FALLBACK,
       entityType: "Showing",
       entityId: showingId,
-      summary: `Showing ${showing.addressLabel} entered the broker fallback queue with no matched realtor.`,
+      summary: `Showing ${showing.addressLabel} entered the broker fallback queue with no matched agent.`,
       payload: { neighbourhood: showing.neighbourhood },
     });
   } else if (updated?.realtorId) {
@@ -327,7 +327,7 @@ export async function dispatchShowing(showingId: string) {
       eventType: AUDIT_EVENT.DISPATCH_OFFER,
       entityType: "Showing",
       entityId: showingId,
-      summary: `Showing ${showing.addressLabel} offered to the first matched realtor.`,
+      summary: `Showing ${showing.addressLabel} offered to the first matched agent.`,
       payload: { realtorId: updated.realtorId, expiresAt: updated.offerExpiresAt?.toISOString() ?? null, timeoutMinutes },
     });
   }
@@ -437,14 +437,14 @@ async function offerNextOrFallback(showingId: string, timedOutRealtorId: string,
         status: SHOWING_STATUS.FALLBACK,
         realtorId: null,
         offerExpiresAt: null,
-        matchNote: "No remaining matched realtor claimed this showing. It is in the broker fallback queue.",
+        matchNote: "No remaining matched agent claimed this showing. It is in the broker fallback queue.",
       },
     });
     result = { status: SHOWING_STATUS.FALLBACK, realtorId: null };
   });
 
   if (aborted) {
-    return { ok: false as const, error: "This offer is no longer waiting on a realtor." };
+    return { ok: false as const, error: "This offer is no longer waiting on an agent." };
   }
 
   if (result.status === SHOWING_STATUS.FALLBACK) {
@@ -462,7 +462,7 @@ async function offerNextOrFallback(showingId: string, timedOutRealtorId: string,
       entityId: showingId,
       summary:
         reason === "timeout"
-          ? `Offer for ${showing.addressLabel} timed out and escalated to the next realtor.`
+          ? `Offer for ${showing.addressLabel} timed out and escalated to the next agent.`
           : `Showing ${showing.addressLabel} escalated after a decline.`,
       payload: { reason, timedOutRealtorId, nextRealtorId: result.realtorId },
     });
@@ -491,7 +491,7 @@ export async function declineAndAdvance(showingId: string, realtorProfileId: str
 export async function timeoutAndEscalate(showingId: string, options?: { force?: boolean; now?: Date }) {
   const showing = await prisma.showing.findUnique({ where: { id: showingId } });
   if (!showing || showing.status !== SHOWING_STATUS.MATCHED || !showing.realtorId) {
-    return { ok: false as const, error: "This offer is not waiting on a realtor." };
+    return { ok: false as const, error: "This offer is not waiting on an agent." };
   }
   const now = options?.now ?? new Date();
   if (!options?.force && !isOfferExpired(showing.offerExpiresAt, now)) {
@@ -558,7 +558,7 @@ export async function acceptShowing(showingId: string, realtorProfileId: string,
       });
       await tx.matchAttempt.updateMany({
         where: { showingId, outcome: ATTEMPT_OUTCOME.QUEUED },
-        data: { outcome: ATTEMPT_OUTCOME.SKIPPED, note: "Another realtor claimed the showing." },
+        data: { outcome: ATTEMPT_OUTCOME.SKIPPED, note: "Another agent claimed the showing." },
       });
       await createJourneyIfMissing(tx, { ...showing, realtorId: realtorProfileId });
       accepted = true;
@@ -582,7 +582,7 @@ export async function acceptShowing(showingId: string, realtorProfileId: string,
     eventType: AUDIT_EVENT.DISPATCH_CLAIM,
     entityType: "Showing",
     entityId: showingId,
-    summary: `Showing ${showing.addressLabel} claimed by the offered realtor.`,
+    summary: `Showing ${showing.addressLabel} claimed by the offered agent.`,
     payload: { realtorId: realtorProfileId },
   });
 

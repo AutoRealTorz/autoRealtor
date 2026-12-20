@@ -8,7 +8,7 @@ export function Logo() {
         <path d="M7 15.2 16 8l9 7.2V25H7Z" fill="#1B4332" />
         <path d="M13.5 25v-5.2h5V25" fill="#E8D5A3" />
       </svg>
-      <span className="font-serif text-xl tracking-tight">autoRealtor</span>
+      <span className="font-serif text-xl tracking-tight">Gondova</span>
     </Link>
   );
 }

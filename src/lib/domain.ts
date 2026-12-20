@@ -82,12 +82,12 @@ export const CASHBACK_STATUS = {
 
 export const SHOWING_LABEL: Record<string, string> = {
   REQUESTED: "Requested",
-  MATCHED: "Offered to realtor",
+  MATCHED: "Offered to agent",
   ACCEPTED: "Claimed",
   CLAIMED: "Claimed",
   BOOKED_IN_SHOWINGTIME: "Booked in ShowingTime",
   CONFIRMED: "Confirmed",
-  UNMATCHED: "No realtor free",
+  UNMATCHED: "No agent free",
   FALLBACK: "Broker fallback queue",
   CANCELLED: "Cancelled",
   COMPLETED: "Completed",
@@ -136,7 +136,7 @@ export const SERVICE_LABEL: Record<string, string> = {
 
 export const ROLE_LABEL: Record<Role, string> = {
   BUYER: "Buyer",
-  REALTOR: "Realtor",
+  REALTOR: "Agent",
   ADMIN: "Admin",
 };
 
@@ -145,7 +145,7 @@ export function isRole(value: unknown): value is Role {
 }
 
 export function homeForRole(role: Role): string {
-  if (role === ROLES.REALTOR) return "/realtor";
+  if (role === ROLES.REALTOR) return "/agent";
   if (role === ROLES.ADMIN) return "/admin";
   return "/buyer";
 }

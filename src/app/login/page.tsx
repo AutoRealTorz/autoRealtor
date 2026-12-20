@@ -27,11 +27,11 @@ export default async function LoginPage({
     <Container className="py-12">
       <PageIntro
         eyebrow={demoMode ? "Demo access" : "Account"}
-        title={demoMode ? "Sign in as a buyer, a realtor, or the admin." : "Sign in to autoRealtor."}
+        title={demoMode ? "Sign in as a buyer, an agent, or the admin." : "Sign in to Gondova."}
         lede={
           demoMode
-            ? `Every seeded account uses the password ${DEMO_PASSWORD}. New buyers can register. Realtor profiles in this demo are the four sample licensees.`
-            : "Use the email and password for your buyer, realtor, or admin account."
+            ? `Every seeded account uses the password ${DEMO_PASSWORD}. New buyers can register. Agent profiles in this demo are the four sample licensees.`
+            : "Use the email and password for your buyer, agent, or admin account."
         }
       />
       <div className={`mt-8 grid gap-6 ${demoMode ? "lg:grid-cols-[0.8fr_1.2fr]" : ""}`}>
