@@ -3,39 +3,48 @@
 @theme inline {
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
-  --color-forest-950: #071510;
-  --color-forest-900: #0e2419;
-  --color-forest-800: #143528;
-  --color-forest-700: #1b4332;
+  --color-forest-950: #152c22;
+  --color-forest-900: #142b21;
+  --color-forest-800: #1a3a2c;
+  --color-forest-700: #1f4a38;
   --color-forest-600: #2d6a4f;
   --color-forest-500: #40916c;
-  --color-forest-100: #d8f3dc;
-  --color-gold-200: #f3e8c8;
-  --color-gold-300: #e8d5a3;
-  --color-gold-400: #d4bc7d;
-  --color-gold-500: #c6a664;
+  --color-forest-100: #e4f0e8;
+  --color-gold-200: #f6edd9;
+  --color-gold-300: #efc794;
+  --color-gold-400: #efc794;
+  --color-gold-500: #d4a85a;
   --color-gold-700: #8c6a2f;
-  --color-cream: #f6f1e7;
-  --color-paper: #fbfaf6;
-  --color-ink: #14221b;
-  --color-muted: #5c6b63;
+  --color-cream: #f7f4ee;
+  --color-paper: #fbfaf7;
+  --color-ink: #142b21;
+  --color-muted: #4f5f57;
+  --color-danger: #8a3b2a;
 }
 
 :root {
-  --app-header: 6.75rem;
-  --bottom-nav: 3.5rem;
+  --demo-banner: 3.15rem;
+  --header-bar: 4.25rem;
+  --app-header: calc(var(--demo-banner) + var(--header-bar));
+  --bottom-nav: 3.75rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --demo-banner: 2.35rem;
+  }
 }
 
 html {
   color-scheme: light;
-  background: #f6f1e7;
+  background: #f7f4ee;
   overflow-x: hidden;
   max-width: 100%;
 }
 
 body {
-  background-color: #f6f1e7;
-  background-image: radial-gradient(ellipse 80% 420px at 50% -80px, rgba(198, 166, 100, 0.28), transparent 70%);
+  background-color: #f7f4ee;
+  background-image: radial-gradient(ellipse 80% 420px at 50% -80px, rgba(239, 199, 148, 0.28), transparent 70%);
   background-repeat: no-repeat;
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -63,6 +72,20 @@ body:has(.listing-mobile-cta) footer {
   }
 }
 
+html:has(.search-shell),
+body:has(.search-shell) {
+  overflow: hidden;
+  height: 100%;
+}
+
+body:has(.search-shell) footer {
+  display: none;
+}
+
+body:has(.search-shell) main {
+  padding-bottom: 0;
+}
+
 img,
 svg,
 video,
@@ -79,8 +102,8 @@ textarea {
 }
 
 ::selection {
-  background: #e8d5a3;
-  color: #071510;
+  background: #efc794;
+  color: #152c22;
 }
 
 :focus-visible {
@@ -112,4 +135,30 @@ textarea {
 
 .overscroll-contain {
   overscroll-behavior: contain;
+}
+
+.table-scroll {
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-scroll::after {
+  content: "";
+  pointer-events: none;
+  position: sticky;
+  right: 0;
+  top: 0;
+  float: right;
+  width: 1.75rem;
+  height: 100%;
+  margin-left: -1.75rem;
+  background: linear-gradient(to right, transparent, rgba(251, 250, 247, 0.95));
+}
+
+@media (min-width: 768px) {
+  .table-scroll::after {
+    display: none;
+  }
 }

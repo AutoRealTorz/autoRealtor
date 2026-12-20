@@ -11,10 +11,10 @@ export function SiteHeader() {
       <div className="bg-gold-400 px-4 py-2 text-center text-[11px] font-semibold tracking-wide text-forest-950 sm:px-5 sm:text-xs">
         {DEMO_BANNER}
       </div>
-      <div className="border-b border-gold-500/30 bg-forest-950">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 lg:flex-wrap lg:gap-x-5 lg:gap-y-3 lg:px-5 lg:py-4">
+      <div className="border-b border-gold-500/25 bg-forest-950">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 lg:gap-x-5 lg:px-5 lg:py-3">
           <Logo />
-          <div className="hidden min-w-0 flex-1 lg:flex lg:flex-wrap lg:items-center">
+          <div className="hidden min-w-0 flex-1 lg:flex lg:items-center">
             <SessionNav />
           </div>
           <MobileNav variant="header" />

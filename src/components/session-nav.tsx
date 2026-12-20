@@ -1,72 +1,65 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { logout } from "@/app/actions/auth";
 import { ROLE_LABEL } from "@/lib/domain";
 import { useSessionView } from "@/lib/use-session-view";
+
+function NavLink({ href, children }: { href: string; children: string }) {
+  const pathname = usePathname();
+  const active =
+    href === "/listings"
+      ? pathname === "/listings" || (pathname.startsWith("/listings/") && !pathname.startsWith("/listings/paste"))
+      : pathname === href || pathname.startsWith(`${href}/`);
+  return (
+    <Link
+      className={`inline-flex min-h-11 items-center border-b-2 text-sm ${
+        active ? "border-gold-400 text-cream" : "border-transparent text-gold-200 hover:text-cream"
+      }`}
+      href={href}
+    >
+      {children}
+    </Link>
+  );
+}
 
 export function SessionNav() {
   const session = useSessionView();
 
   return (
     <>
-      <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gold-200">
-        <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/listings">
-          Search
-        </Link>
-        <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/listings/paste">
-          Paste a listing
-        </Link>
-        <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/cashback">
-          Cashback
-        </Link>
+      <nav className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gold-200">
+        <NavLink href="/listings">Search</NavLink>
+        <NavLink href="/listings/paste">Paste a listing</NavLink>
+        <NavLink href="/cashback">Cashback</NavLink>
         {session?.role === "BUYER" ? (
           <>
-            <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/buyer">
-              My file
-            </Link>
-            <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/buyer/saved">
-              Saved
-            </Link>
-            <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/buyer/searches">
-              Searches
-            </Link>
-            <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/buyer/consent">
-              Consent
-            </Link>
-            <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/buyer/messages">
-              Messages
-            </Link>
+            <NavLink href="/buyer">My file</NavLink>
+            <NavLink href="/buyer/saved">Saved</NavLink>
+            <NavLink href="/buyer/searches">Searches</NavLink>
+            <NavLink href="/buyer/consent">Consent</NavLink>
+            <NavLink href="/buyer/messages">Messages</NavLink>
           </>
         ) : null}
         {session?.role === "REALTOR" ? (
           <>
-            <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/agent">
-              Dispatch
-            </Link>
-            <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/agent/profile">
-              Areas and hours
-            </Link>
+            <NavLink href="/agent">Dispatch</NavLink>
+            <NavLink href="/agent/profile">Areas and hours</NavLink>
           </>
         ) : null}
         {session?.role === "ADMIN" ? (
           <>
-            <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/admin">
-              All bookings
-            </Link>
-            <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/admin/compliance">
-              Compliance
-            </Link>
-            <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/admin/audit">
-              Audit log
-            </Link>
+            <NavLink href="/admin">All bookings</NavLink>
+            <NavLink href="/admin/compliance">Compliance</NavLink>
+            <NavLink href="/admin/audit">Audit log</NavLink>
           </>
         ) : null}
       </nav>
-      <div className="ml-auto flex flex-wrap items-center gap-3 text-sm">
+      <div className="ml-auto flex shrink-0 flex-wrap items-center gap-3 text-sm">
         {session ? (
           <>
-            <p className="text-cream">
+            <p className="max-w-[12rem] truncate text-cream">
               {session.name}
               <span className="text-gold-300"> · {ROLE_LABEL[session.role]}</span>
             </p>

@@ -38,7 +38,23 @@ export default async function AuditLogPage({
         title="Append-only compliance audit log"
         lede="Showing requests, CASL consent and unsubscribe, dispatch offer/claim/timeout/escalation, WWREI and BBA acceptance, partner referral consent, and broker rebate approval."
       />
-      <div className="mt-8 overflow-x-auto rounded-3xl border border-forest-900/10 bg-white">
+      <div className="mt-8 grid gap-3 md:hidden">
+        {events.length === 0 ? <p className="text-sm text-muted">No audit events yet.</p> : null}
+        {events.map((event) => (
+          <article key={event.id} className="rounded-3xl border border-forest-900/10 bg-white p-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-700">{event.eventType.replaceAll("_", " ")}</p>
+            <p className="mt-2 text-sm font-semibold text-forest-950">{event.summary}</p>
+            <p className="mt-1 text-sm text-muted">
+              {formatHalifax(event.createdAt)} · {event.actor?.name ?? "System"}
+            </p>
+            <details className="mt-2">
+              <summary className="cursor-pointer text-xs font-semibold text-forest-800">Event details</summary>
+              <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all text-xs text-muted">{JSON.stringify(parseAuditPayload(event.payloadJson))}</pre>
+            </details>
+          </article>
+        ))}
+      </div>
+      <div className="table-scroll mt-8 hidden rounded-3xl border border-forest-900/10 bg-white md:block">
         <table className="min-w-full text-left text-sm">
           <thead className="border-b border-forest-900/10 text-xs uppercase tracking-wider text-muted">
             <tr>
@@ -59,11 +75,11 @@ export default async function AuditLogPage({
             {events.map((event) => (
               <tr key={event.id} className="border-b border-forest-900/5 align-top last:border-0">
                 <td className="px-4 py-3 whitespace-nowrap">{formatHalifax(event.createdAt)}</td>
-                <td className="px-4 py-3 font-semibold text-forest-950">{event.eventType}</td>
+                <td className="px-4 py-3 font-semibold text-forest-950">{event.eventType.replaceAll("_", " ")}</td>
                 <td className="px-4 py-3">{event.actor?.name ?? "System"}</td>
                 <td className="px-4 py-3">
                   {event.summary}
-                  <pre className="mt-1 overflow-x-auto text-xs text-muted">{JSON.stringify(parseAuditPayload(event.payloadJson))}</pre>
+                  <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-all text-xs text-muted">{JSON.stringify(parseAuditPayload(event.payloadJson))}</pre>
                 </td>
               </tr>
             ))}

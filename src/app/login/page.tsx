@@ -4,9 +4,8 @@ import { redirect } from "next/navigation";
 import { login } from "@/app/actions/auth";
 import { DemoSignIn } from "@/components/demo-sign-in";
 import { Flash } from "@/components/flash";
-import { Logo } from "@/components/marks";
 import { TurnstileWidget } from "@/components/turnstile-widget";
-import { Container, Field, PageIntro, Panel, btnPrimary, inputClass } from "@/components/ui";
+import { AuthLinks, Container, Field, PageIntro, Panel, btnPrimary, inputClass } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { isDemoModeEnabled } from "@/lib/demo-mode";
 import { homeForRole, queryValue, safeNext } from "@/lib/domain";
@@ -26,10 +25,7 @@ export default async function LoginPage({
   const demoMode = isDemoModeEnabled();
 
   return (
-    <Container className="py-12">
-      <div className="mb-6">
-        <Logo tone="light" />
-      </div>
+    <Container className="py-8 lg:py-12">
       <PageIntro
         eyebrow={demoMode ? "Demo access" : "Account"}
         title={demoMode ? "Sign in as a buyer, an agent, or the admin." : "Sign in to Gondova."}
@@ -39,18 +35,20 @@ export default async function LoginPage({
             : "Use the email and password for your buyer, agent, or admin account."
         }
       />
-      <div className={`mt-8 grid gap-6 ${demoMode ? "lg:grid-cols-[0.8fr_1.2fr]" : ""}`}>
+      <div className={`mt-8 grid items-start gap-6 ${demoMode ? "lg:grid-cols-[minmax(0,22rem)_1fr]" : "max-w-lg"}`}>
         <Panel>
           <h2 className="font-serif text-2xl text-forest-950">Email and password</h2>
-          <Flash message={queryValue(params.error)} />
-          {queryValue(params.reset) === "1" ? <Flash message="Password updated. Sign in with the new password." tone="ok" /> : null}
-          {queryValue(params.unverified) === "1" ? (
-            <p className="mt-3 text-sm">
-              <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href="/verify-email">
-                Resend the verification email
-              </Link>
-            </p>
-          ) : null}
+          <div className="mt-4 space-y-3">
+            <Flash message={queryValue(params.error)} />
+            {queryValue(params.reset) === "1" ? <Flash message="Password updated. Sign in with the new password." tone="ok" /> : null}
+            {queryValue(params.unverified) === "1" ? (
+              <p className="text-sm">
+                <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href="/verify-email">
+                  Resend the verification email
+                </Link>
+              </p>
+            ) : null}
+          </div>
           <form action={login} className="mt-4 space-y-4">
             {next ? <input type="hidden" name="next" value={next} /> : null}
             <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
@@ -61,24 +59,22 @@ export default async function LoginPage({
               <input className={inputClass} type="password" name="password" required autoComplete="current-password" />
             </Field>
             <TurnstileWidget />
-            <button className={btnPrimary} type="submit">
+            <button className={`${btnPrimary} w-full sm:w-auto`} type="submit">
               Sign in
             </button>
           </form>
-          <p className="mt-4 text-sm text-muted">
-            New buyer?{" "}
+          <AuthLinks>
+            <span>New buyer?</span>
             <Link className="inline-flex min-h-11 items-center font-semibold text-forest-800 underline-offset-4 hover:underline" href="/register">
               Create an account
             </Link>
-            {" · "}
             <Link className="inline-flex min-h-11 items-center font-semibold text-forest-800 underline-offset-4 hover:underline" href="/reset-password">
               Forgot password
             </Link>
-            {" · "}
             <Link className="inline-flex min-h-11 items-center font-semibold text-forest-800 underline-offset-4 hover:underline" href="/verify-email">
               Verify email
             </Link>
-          </p>
+          </AuthLinks>
         </Panel>
         {demoMode ? (
           <div>

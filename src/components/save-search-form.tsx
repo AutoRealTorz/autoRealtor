@@ -21,8 +21,8 @@ export function SaveSearchForm({
 }) {
   if (!signedIn) {
     return (
-      <a className={`${btnGhost} mb-2`} href="/login?next=/listings">
-        Sign in to save this search
+      <a className={`${btnGhost} w-full`} href="/login?next=/listings">
+        Sign in to save
       </a>
     );
   }

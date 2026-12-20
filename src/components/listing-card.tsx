@@ -62,13 +62,13 @@ export function ListingCard({
       </div>
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">
+          <p className="min-w-0 text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">
             {listingPlaceLabel(listing.neighbourhood, listing.city)}
           </p>
           <FavoriteButton listingId={listing.id} initialSaved={saved} signedIn={signedIn} />
         </div>
         <Link href={`/listings/${listing.slug}`}>
-          <h2 className="mt-2 font-serif text-2xl tracking-tight text-forest-950 group-hover:text-forest-700">{listing.address}</h2>
+          <h2 className="mt-2 font-serif text-2xl leading-tight tracking-tight text-forest-950 group-hover:text-forest-700">{listing.address}</h2>
         </Link>
         <p className="mt-3 font-serif text-3xl text-forest-800">{formatCad(listing.price)}</p>
         <p className="mt-2 text-sm text-muted">
@@ -83,7 +83,7 @@ export function ListingCard({
           </Link>
         </p>
         <p className="mt-3 text-sm text-forest-900">{listing.sellerBrokerage}</p>
-        <p className="mt-auto pt-4 font-mono text-xs text-muted">Sample ID {listing.fakeMlsNumber}</p>
+        <p className="mt-auto break-all pt-4 font-mono text-xs text-muted">Sample ID {listing.fakeMlsNumber}</p>
       </div>
     </article>
   );
