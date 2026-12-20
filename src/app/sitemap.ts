@@ -1,17 +1,16 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
+import { PUBLIC_SITEMAP_PATHS, absoluteUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-const STATIC_PATHS = ["/", "/listings", "/listings/paste", "/cashback", "/cashback/terms", "/login", "/register"] as const;
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const entries: MetadataRoute.Sitemap = STATIC_PATHS.map((path) => ({
-    url: `https://gondova.ca${path === "/" ? "" : path}`,
+  const entries: MetadataRoute.Sitemap = PUBLIC_SITEMAP_PATHS.map((path) => ({
+    url: absoluteUrl(path),
     lastModified: now,
     changeFrequency: path === "/" || path === "/listings" ? "daily" : "weekly",
-    priority: path === "/" ? 1 : path === "/listings" ? 0.9 : 0.6,
+    priority: path === "/" ? 1 : path === "/listings" ? 0.9 : path === "/how-it-works" || path === "/faq" ? 0.7 : 0.6,
   }));
 
   try {
@@ -22,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
     for (const listing of listings) {
       entries.push({
-        url: `https://gondova.ca/listings/${listing.slug}`,
+        url: absoluteUrl(`/listings/${listing.slug}`),
         lastModified: listing.listedAt,
         changeFrequency: "weekly",
         priority: 0.7,
