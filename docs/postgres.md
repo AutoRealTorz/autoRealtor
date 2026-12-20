@@ -17,16 +17,35 @@ PostGIS is optional for the current bounding-box search, which uses `Listing.lat
 npm run db:postgres:schema
 export DATABASE_URL="postgresql://gondova:change-me@127.0.0.1:5432/gondova?connection_limit=10&pool_timeout=20"
 npx prisma generate --schema prisma/schema.postgresql.prisma
-npx prisma db push --schema prisma/schema.postgresql.prisma
-npx tsx prisma/seed.ts
+npm run db:push:pg
+npm run db:seed:pg
 psql "$DATABASE_URL" -f prisma/postgres/postgis.sql
 ```
+
+`db:push:pg` applies `prisma/schema.postgresql.prisma`. `db:seed:pg` generates the Postgres Prisma client and runs `prisma/seed.ts`. Both read `DATABASE_URL`.
 
 `connection_limit` is Prisma's pool size per process. Put PgBouncer or the host pooler in front of Postgres when you run more than one Node instance. Use a direct URL for migrations if the pooler is transaction-mode.
 
 SQLite migrations in `prisma/migrations` stay the local/CI path. Do not run those SQLite SQL files against Postgres.
 
-## 3. Switch back to SQLite
+## 3. Deploy on Vercel with Neon
+
+Keep `prisma/schema.prisma` on SQLite for local development and CI. Vercel runs the `vercel-build` script, which generates the Prisma client from `prisma/schema.postgresql.prisma` and then runs `next build`.
+
+1. Create a Neon Postgres database and copy its connection string.
+2. In the Vercel project, set `DATABASE_URL` to that Neon URL (`postgresql://…` with `sslmode=require`). Also set `AUTH_SECRET` and the other production values from `.env.example`.
+3. From a machine that can reach Neon, with `DATABASE_URL` exported:
+
+```bash
+npm run db:push:pg
+npm run db:seed:pg
+```
+
+4. Deploy. Listing detail pages call Prisma during `generateStaticParams`, so the Neon schema and seed data must exist before the first production build.
+
+Neon’s pooled URL is fine for the app runtime. If `prisma db push` fails through a transaction-mode pooler, point `DATABASE_URL` at Neon’s direct (unpooled) URL for the push and seed commands.
+
+## 4. Switch back to SQLite
 
 ```bash
 export DATABASE_URL="file:./dev.db"
@@ -34,7 +53,7 @@ npx prisma generate
 npx prisma migrate deploy
 ```
 
-## 4. Runtime notes
+## 5. Runtime notes
 
 - SQLite opens with WAL and `busy_timeout=5000` so local readers are not blocked by the rollback journal.
 - Listing search, pins, dispatch ranking, alerts, and admin queues use the indexes added for status, price, coordinates, showing start times, and worker queues.
