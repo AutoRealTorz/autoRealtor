@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Outfit } from "next/font/google";
+import { DemoModeBanner } from "@/components/DemoModeBanner";
+import { JsonLd } from "@/components/json-ld";
 import { MobileNav } from "@/components/mobile-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { brandOgImage } from "@/lib/brand";
+import { isDemoListingDataEnabled } from "@/lib/demo-mode";
+import { organizationJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -75,7 +79,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
+        <JsonLd data={organizationJsonLd()} />
         <SiteHeader />
+        <DemoModeBanner enabled={isDemoListingDataEnabled()} />
         <main id="content" className="min-w-0 flex-1 overflow-x-hidden">
           {children}
         </main>

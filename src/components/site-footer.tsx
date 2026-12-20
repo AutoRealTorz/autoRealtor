@@ -41,6 +41,26 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/how-it-works">
+                How it works
+              </Link>
+            </li>
+            <li>
+              <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/faq">
+                FAQ
+              </Link>
+            </li>
+            <li>
+              <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/privacy">
+                Privacy
+              </Link>
+            </li>
+            <li>
+              <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/terms">
+                Terms
+              </Link>
+            </li>
+            <li>
               <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/login">
                 Buyer, agent, and admin sign-in
               </Link>
