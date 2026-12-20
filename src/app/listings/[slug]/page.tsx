@@ -14,6 +14,7 @@ import { ASSESSMENT_NOTE, BROKERAGE_ATTRIBUTION, IDX_DISCLAIMER, SAMPLE_LISTING_
 import { formatCad, formatCount } from "@/lib/format";
 import { prisma } from "@/lib/db";
 import { getCachedComparables, getCachedListingBySlug } from "@/lib/public-cache";
+import { halifaxDateInputValue, nextSharedShowingSlot } from "@/lib/time";
 
 export const revalidate = 60;
 
@@ -64,6 +65,8 @@ export default async function ListingDetailPage({
   if (!listing) notFound();
   const comparables = await getCachedComparables(listing.id);
   const returnTo = `/listings/${listing.slug}`;
+  const slot = nextSharedShowingSlot();
+  const minDate = halifaxDateInputValue(new Date());
 
   return (
     <Container className="overflow-x-hidden py-6 pb-36 lg:py-10 lg:pb-10">
@@ -188,7 +191,13 @@ export default async function ListingDetailPage({
             </p>
             {listing.status === "ACTIVE" ? (
               <Suspense fallback={<p className="mt-4 text-sm text-muted">Loading showing form…</p>}>
-                <ShowingRequestForm listingId={listing.id} returnTo={returnTo} />
+                <ShowingRequestForm
+                  listingId={listing.id}
+                  returnTo={returnTo}
+                  defaultDate={slot.date}
+                  defaultTime={slot.time}
+                  minDate={minDate}
+                />
               </Suspense>
             ) : (
               <p className="mt-4 text-sm text-forest-900">This sample listing is {listing.status.toLowerCase()} and is not open for showings.</p>
@@ -219,7 +228,15 @@ export default async function ListingDetailPage({
           </Panel>
         </div>
       </div>
-      <ListingMobileBooking listingId={listing.id} returnTo={returnTo} price={listing.price} status={listing.status} />
+      <ListingMobileBooking
+        listingId={listing.id}
+        returnTo={returnTo}
+        price={listing.price}
+        status={listing.status}
+        defaultDate={slot.date}
+        defaultTime={slot.time}
+        minDate={minDate}
+      />
     </Container>
   );
 }

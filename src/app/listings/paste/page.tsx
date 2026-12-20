@@ -3,11 +3,14 @@ import { Suspense } from "react";
 import { ShowingRequestForm } from "@/components/showing-request-form";
 import { Container, Field, PageIntro, Panel, inputClass } from "@/components/ui";
 import { NEIGHBOURHOODS } from "@/lib/neighbourhoods";
+import { halifaxDateInputValue, nextSharedShowingSlot } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Paste a listing" };
 export const revalidate = 60;
 
 export default function PasteListingPage() {
+  const slot = nextSharedShowingSlot();
+  const minDate = halifaxDateInputValue(new Date());
   return (
     <Container className="py-12">
       <PageIntro
@@ -17,7 +20,12 @@ export default function PasteListingPage() {
       />
       <Panel className="mt-8 max-w-2xl">
         <Suspense fallback={<p className="text-sm text-muted">Loading showing form…</p>}>
-          <ShowingRequestForm returnTo="/listings/paste">
+          <ShowingRequestForm
+            returnTo="/listings/paste"
+            defaultDate={slot.date}
+            defaultTime={slot.time}
+            minDate={minDate}
+          >
             <Field label="Street address">
               <input className={inputClass} name="address" required placeholder="42 Imaginary Street" />
             </Field>

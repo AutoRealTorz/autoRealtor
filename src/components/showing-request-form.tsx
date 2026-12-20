@@ -40,6 +40,7 @@ export function ShowingRequestForm({
   const resolvedTime = defaultTime ?? slot.time;
   const resolvedMinDate = minDate ?? halifaxDateInputValue(new Date());
   const searchParams = useSearchParams();
+  const [idempotencyKey, setIdempotencyKey] = useState("");
   const [sessionBuyer, setSessionBuyer] = useState(signedInBuyer ?? false);
   const [sessionPhone, setSessionPhone] = useState("");
   const [sessionPhoneVerified, setSessionPhoneVerified] = useState(false);
@@ -53,6 +54,10 @@ export function ShowingRequestForm({
   const phoneChanged =
     Boolean(sessionPhone) && guestPhone.replace(/\D/g, "") !== sessionPhone.replace(/\D/g, "");
   const needsPhoneOtp = phoneRequired && (!signedIn || !sessionPhoneVerified || phoneChanged || !sessionPhone);
+
+  useEffect(() => {
+    setIdempotencyKey(crypto.randomUUID());
+  }, []);
 
   useEffect(() => {
     fetch("/api/session", { cache: "no-store" })
@@ -76,7 +81,7 @@ export function ShowingRequestForm({
     <form action={bookShowing} className="mt-4 space-y-4">
       {listingId ? <input type="hidden" name="listingId" value={listingId} /> : null}
       <input type="hidden" name="returnTo" value={returnTo} />
-      <input type="hidden" name="idempotencyKey" value={crypto.randomUUID()} />
+      <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
       <Flash message={flash} />
       {children}

@@ -11,11 +11,17 @@ export function ListingMobileBooking({
   returnTo,
   price,
   status,
+  defaultDate,
+  defaultTime,
+  minDate,
 }: {
   listingId: string;
   returnTo: string;
   price: number;
   status: string;
+  defaultDate?: string;
+  defaultTime?: string;
+  minDate?: string;
 }) {
   const [open, setOpen] = useState(false);
   const cashback = estimateCashback(price).cashback;
@@ -45,7 +51,13 @@ export function ListingMobileBooking({
       <BottomSheet open={open} title="Request a showing" onClose={() => setOpen(false)} labelledBy="showing-sheet-title">
         {canBook ? (
           <Suspense fallback={<p className="text-sm text-muted">Loading showing form…</p>}>
-            <ShowingRequestForm listingId={listingId} returnTo={returnTo} />
+            <ShowingRequestForm
+              listingId={listingId}
+              returnTo={returnTo}
+              defaultDate={defaultDate}
+              defaultTime={defaultTime}
+              minDate={minDate}
+            />
           </Suspense>
         ) : (
           <p className="text-sm text-forest-900">This sample listing is {status.toLowerCase()} and is not open for showings.</p>
