@@ -9,6 +9,7 @@ import { ListingMobileBooking } from "@/components/listing-mobile-booking";
 import { PaymentEstimator } from "@/components/payment-estimator";
 import { ShowingRequestForm } from "@/components/showing-request-form";
 import { Container, Panel } from "@/components/ui";
+import { brandOgImage } from "@/lib/brand";
 import { ASSESSMENT_NOTE, BROKERAGE_ATTRIBUTION, IDX_DISCLAIMER, SAMPLE_LISTING_BANNER } from "@/lib/copy";
 import { formatCad, formatCount } from "@/lib/format";
 import { prisma } from "@/lib/db";
@@ -30,8 +31,13 @@ export async function generateMetadata({
     return {
       title,
       description,
-      openGraph: { title: `${title} · Gondova`, description, url: `https://gondova.ca/listings/${listing.slug}` },
-      twitter: { title: `${title} · Gondova`, description },
+      openGraph: {
+        title: `${title} · Gondova`,
+        description,
+        url: `https://gondova.ca/listings/${listing.slug}`,
+        images: [brandOgImage],
+      },
+      twitter: { title: `${title} · Gondova`, description, images: [brandOgImage.url] },
     };
   } catch {
     return { title: "Sample home" };

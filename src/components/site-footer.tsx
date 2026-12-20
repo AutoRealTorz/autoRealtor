@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui";
 import { BROKERAGE_ATTRIBUTION, IDX_DISCLAIMER, PORTFOLIO_NOTE } from "@/lib/copy";
@@ -7,7 +8,16 @@ export function SiteFooter() {
     <footer className="mt-16 border-t border-forest-900/10 bg-forest-950 pb-[calc(var(--bottom-nav)+env(safe-area-inset-bottom))] text-cream lg:pb-0">
       <Container className="grid gap-8 py-10 md:grid-cols-[1.4fr_0.8fr]">
         <div>
-          <p className="font-serif text-2xl">Gondova</p>
+          <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 text-cream">
+            <Image
+              src="/brand/gondova-mark-transparent.png"
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9"
+            />
+            <span className="font-serif text-2xl">Gondova</span>
+          </Link>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-gold-200">{PORTFOLIO_NOTE}</p>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-gold-200">{BROKERAGE_ATTRIBUTION}</p>
           <p className="mt-3 max-w-xl text-xs leading-relaxed text-gold-200/80">{IDX_DISCLAIMER}</p>

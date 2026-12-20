@@ -3,6 +3,7 @@ import { Fraunces, Outfit } from "next/font/google";
 import { MobileNav } from "@/components/mobile-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { brandOgImage } from "@/lib/brand";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -34,15 +35,17 @@ export const metadata: Metadata = {
     siteName: "Gondova",
     locale: "en_CA",
     type: "website",
+    images: [brandOgImage],
   },
   robots: {
     index: true,
     follow: true,
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Gondova",
     description: siteDescription,
+    images: [brandOgImage.url],
   },
   appleWebApp: {
     capable: true,
@@ -51,10 +54,6 @@ export const metadata: Metadata = {
   },
   formatDetection: {
     telephone: false,
-  },
-  icons: {
-    icon: "/icon.svg",
-    apple: "/icon.svg",
   },
 };
 

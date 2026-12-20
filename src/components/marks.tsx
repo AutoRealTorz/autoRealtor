@@ -1,13 +1,19 @@
+import Image from "next/image";
 import Link from "next/link";
 
-export function Logo() {
+export function Logo({ tone = "dark" }: { tone?: "dark" | "light" }) {
+  const wordmark = tone === "light" ? "text-forest-950" : "text-cream";
+  const markSrc = tone === "light" ? "/brand/gondova-mark.png" : "/brand/gondova-mark-transparent.png";
   return (
-    <Link href="/" className="flex min-h-11 items-center gap-2.5 text-cream">
-      <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden>
-        <rect width="32" height="32" rx="8" fill="#C6A664" />
-        <path d="M7 15.2 16 8l9 7.2V25H7Z" fill="#1B4332" />
-        <path d="M13.5 25v-5.2h5V25" fill="#E8D5A3" />
-      </svg>
+    <Link href="/" className={`flex min-h-11 items-center gap-2.5 ${wordmark}`}>
+      <Image
+        src={markSrc}
+        alt=""
+        width={36}
+        height={36}
+        className={tone === "light" ? "h-9 w-9 rounded-lg" : "h-9 w-9"}
+        preload
+      />
       <span className="font-serif text-xl tracking-tight">Gondova</span>
     </Link>
   );
