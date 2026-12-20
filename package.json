@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
+    "vercel-build": "prisma generate --schema prisma/schema.postgresql.prisma && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "prisma generate && next typegen && tsc --noEmit",
@@ -16,6 +17,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "db:postgres:schema": "node scripts/sync-postgres-schema.mjs",
+    "db:push:pg": "prisma db push --schema prisma/schema.postgresql.prisma",
+    "db:seed:pg": "prisma generate --schema prisma/schema.postgresql.prisma && tsx prisma/seed.ts",
     "setup": "node scripts/setup.mjs"
   },
   "prisma": {
