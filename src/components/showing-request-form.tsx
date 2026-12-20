@@ -4,10 +4,17 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { bookShowing } from "@/app/actions/showings";
 import { Flash } from "@/components/flash";
+import { PhoneOtpFields } from "@/components/phone-otp-fields";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Field, btnPrimary, inputClass } from "@/components/ui";
 import { EXPRESS_ALERT_CONSENT_TEXT } from "@/lib/casl";
 import { WWREI_TEXT } from "@/lib/copy";
 import { halifaxDateInputValue, nextSharedShowingSlot, showingTimeOptions } from "@/lib/time";
+
+type SessionPayload = {
+  session: { role: string; phone?: string | null; phoneVerified?: boolean } | null;
+  phoneVerification?: { required: boolean; twilioConfigured: boolean };
+};
 
 export function ShowingRequestForm({
   listingId,
@@ -34,18 +41,35 @@ export function ShowingRequestForm({
   const resolvedMinDate = minDate ?? halifaxDateInputValue(new Date());
   const searchParams = useSearchParams();
   const [sessionBuyer, setSessionBuyer] = useState(signedInBuyer ?? false);
+  const [sessionPhone, setSessionPhone] = useState("");
+  const [sessionPhoneVerified, setSessionPhoneVerified] = useState(false);
+  const [phoneRequired, setPhoneRequired] = useState(false);
+  const [twilioConfigured, setTwilioConfigured] = useState(false);
+  const [guestPhone, setGuestPhone] = useState("");
+  const [phoneProof, setPhoneProof] = useState("");
   const times = showingTimeOptions();
   const flash = error ?? searchParams.get("error") ?? undefined;
   const signedIn = signedInBuyer ?? sessionBuyer;
+  const phoneChanged =
+    Boolean(sessionPhone) && guestPhone.replace(/\D/g, "") !== sessionPhone.replace(/\D/g, "");
+  const needsPhoneOtp = phoneRequired && (!signedIn || !sessionPhoneVerified || phoneChanged || !sessionPhone);
 
   useEffect(() => {
-    if (signedInBuyer !== undefined) return;
     fetch("/api/session", { cache: "no-store" })
       .then((response) => response.json())
-      .then((body: { session: { role: string } | null }) => {
-        setSessionBuyer(body.session?.role === "BUYER");
+      .then((body: SessionPayload) => {
+        if (signedInBuyer === undefined) {
+          setSessionBuyer(body.session?.role === "BUYER");
+        }
+        setSessionPhone(body.session?.phone ?? "");
+        setSessionPhoneVerified(Boolean(body.session?.phoneVerified));
+        setGuestPhone(body.session?.phone ?? "");
+        setPhoneRequired(Boolean(body.phoneVerification?.required));
+        setTwilioConfigured(Boolean(body.phoneVerification?.twilioConfigured));
       })
-      .catch(() => setSessionBuyer(false));
+      .catch(() => {
+        if (signedInBuyer === undefined) setSessionBuyer(false);
+      });
   }, [signedInBuyer]);
 
   return (
@@ -94,11 +118,41 @@ export function ShowingRequestForm({
           <Field label="Email">
             <input className={inputClass} type="email" name="email" required autoComplete="email" />
           </Field>
-          <Field label="Mobile">
-            <input className={inputClass} name="phone" required autoComplete="tel" placeholder="902-555-0100" />
-          </Field>
+          {!needsPhoneOtp ? (
+            <Field label="Mobile">
+              <input
+                className={inputClass}
+                name="phone"
+                required
+                autoComplete="tel"
+                placeholder="902-555-0100"
+                value={guestPhone}
+                onChange={(event) => setGuestPhone(event.target.value)}
+              />
+            </Field>
+          ) : null}
         </div>
       ) : null}
+      {signedIn && phoneRequired && !needsPhoneOtp ? <input type="hidden" name="phone" value={sessionPhone} /> : null}
+      {signedIn && needsPhoneOtp ? (
+        <PhoneOtpFields
+          phone={guestPhone}
+          onPhoneChange={setGuestPhone}
+          proof={phoneProof}
+          onProofChange={setPhoneProof}
+          required
+          twilioConfigured={twilioConfigured}
+        />
+      ) : (
+        <PhoneOtpFields
+          phone={guestPhone}
+          onPhoneChange={setGuestPhone}
+          proof={phoneProof}
+          onProofChange={setPhoneProof}
+          required={!signedIn && needsPhoneOtp}
+          twilioConfigured={twilioConfigured}
+        />
+      )}
       <label className="flex min-h-11 items-start gap-3 text-sm leading-relaxed text-forest-900">
         <input className="mt-1 h-5 w-5 shrink-0" type="checkbox" name="wwrei" required />
         <span>{WWREI_TEXT}</span>
@@ -109,7 +163,8 @@ export function ShowingRequestForm({
           <span>{EXPRESS_ALERT_CONSENT_TEXT}</span>
         </label>
       ) : null}
-      <button className={`${btnPrimary} w-full sm:w-auto`} type="submit">
+      <TurnstileWidget />
+      <button className={`${btnPrimary} w-full sm:w-auto`} type="submit" disabled={needsPhoneOtp && !phoneProof}>
         Request a showing
       </button>
       <p className="text-xs leading-relaxed text-muted">

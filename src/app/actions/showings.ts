@@ -37,6 +37,9 @@ import {
 } from "@/lib/messaging/templates";
 import { isNeighbourhood } from "@/lib/neighbourhoods";
 import { SHOWING_DURATION_MINUTES } from "@/lib/matching";
+import { isPhoneVerificationRequired } from "@/lib/messaging/twilio";
+import { verifyPhoneProof } from "@/lib/phone-otp";
+import { normalizePhoneE164, phonesMatch } from "@/lib/phone";
 import { clientIdentity, consumeRateLimit, honeypotTripped, verifyBotCheck } from "@/lib/rate-limit";
 import { canSimulateOfferTimeout, timeoutForceAllowed } from "@/lib/showing-auth";
 import { newUnsubscribeToken } from "@/lib/tokens";
@@ -106,7 +109,7 @@ async function ensureBuyer(formData: FormData, returnTo: string) {
       data: {
         name: displayName(parsed.contact),
         email: parsed.contact.email,
-        phone: parsed.contact.phone,
+        phone: normalizePhoneE164(parsed.contact.phone) ?? parsed.contact.phone,
         passwordHash: await hashPassword(randomBytes(24).toString("hex")),
         role: "BUYER",
         marketingConsent,
@@ -231,6 +234,25 @@ export async function bookShowing(formData: FormData) {
 
   const { user, created, claimToken } = await ensureBuyer(formData, returnTo);
 
+  const submittedPhone = String(formData.get("phone") ?? user.phone ?? "").trim();
+  const normalizedPhone = submittedPhone ? normalizePhoneE164(submittedPhone) : null;
+  const alreadyVerified = Boolean(user.phoneVerifiedAt && normalizedPhone && phonesMatch(user.phone, normalizedPhone));
+  if (isPhoneVerificationRequired() && !alreadyVerified) {
+    const proof = String(formData.get("phoneProof") ?? "");
+    if (!normalizedPhone || !verifyPhoneProof(proof, normalizedPhone)) {
+      fail(returnTo, "Verify your mobile number with the 6-digit SMS code before requesting a showing.");
+    }
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { phone: normalizedPhone, phoneVerifiedAt: new Date() },
+    });
+  } else if (normalizedPhone && !phonesMatch(user.phone, normalizedPhone)) {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { phone: normalizedPhone },
+    });
+  }
+
   if (linkedListingId) {
     const open = await prisma.showing.findFirst({
       where: {
@@ -327,7 +349,7 @@ export async function bookShowing(formData: FormData) {
       userId: user.id,
       showingId: showing.id,
       email: user.email,
-      phone: user.phone,
+      phone: normalizedPhone ?? user.phone,
       rendered: renderAccountCreated(vars),
     });
   }
@@ -335,7 +357,7 @@ export async function bookShowing(formData: FormData) {
     userId: user.id,
     showingId: showing.id,
     email: user.email,
-    phone: user.phone,
+    phone: normalizedPhone ?? user.phone,
     rendered: renderShowingRequested(vars),
   });
 

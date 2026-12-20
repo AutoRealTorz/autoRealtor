@@ -33,6 +33,9 @@ describe("P1 scalability", () => {
     expect(schema).toContain('provider = "postgresql"');
     expect(schema).toContain("model Listing");
     expect(schema).toContain("model OutboxJob");
+    expect(schema).toContain("model PhoneVerificationCode");
+    expect(schema).toContain("emailVerifyTokenHash");
+    expect(schema).toContain("phoneVerifiedAt");
     const guide = readFileSync(resolve("docs/postgres.md"), "utf8");
     expect(guide).toContain("connection_limit");
     const pkg = JSON.parse(readFileSync(resolve("package.json"), "utf8")) as {

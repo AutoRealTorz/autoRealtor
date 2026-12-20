@@ -59,6 +59,9 @@ Other neighbourhoods behave differently on purpose. A weekday in Bedford offers 
 - Buyers search fictional HRM-area listings on a split map and list, with server-side viewport filters, clustered pins, hover sync, and saved homes.
 - Listing pages show sample photos, specs, assessment and tax history, price history, monthly payment and Nova Scotia closing-cost estimates, cashback with NSREC terms, comparables, and a showing request.
 - A visitor can request a showing without an account. Submitting records a buyer account, sends a claim link to set a password, and writes a demo email/SMS/in-app confirmation through a messaging adapter. The visitor is not signed in until the claim is complete.
+- New buyer registrations stay unverified until the email link is confirmed. When `RESEND_API_KEY` is set, that mail goes out through Resend; otherwise the demo message log keeps local signup usable.
+- Showing requests can require a Twilio SMS code when Twilio or `REQUIRE_PHONE_VERIFICATION=true` is configured. Demo mode without Twilio still accepts requests and shows that SMS verification is ready to connect.
+- Login, registration, password reset, verification resend, and showing requests can use Cloudflare Turnstile when the site and secret keys are set.
 - A showing request is matched on service area, a free hour, and then rating, with open workload and review count as tie-breaks.
 - The matched agent accepts or declines. A decline offers the visit to the next person in line.
 - After an accept, the buyer gets a checklist and timeline from the showing through offer, conditions, and closing, with an advice note on each step.
@@ -124,7 +127,7 @@ browser
 | App | Next.js 16, React 19, TypeScript, App Router |
 | UI | Tailwind CSS 4. Forest green, gold, cream |
 | Data | Prisma 6, SQLite + WAL locally, PostgreSQL/PostGIS-ready in production |
-| Auth | Email and password. bcrypt hashes. A signed httpOnly cookie via `jose` |
+| Auth | Email and password. bcrypt hashes. A signed httpOnly cookie via `jose`. Optional Resend verification, Twilio SMS OTP, and Turnstile |
 | Tests | Vitest for matching, cashback, and Halifax time |
 
 ```text

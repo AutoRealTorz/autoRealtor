@@ -19,6 +19,9 @@ model User {
   sessionVersion       Int       @default(0)
   active               Boolean   @default(true)
   emailVerifiedAt      DateTime?
+  emailVerifyTokenHash String?   @unique
+  emailVerifyTokenExpiresAt DateTime?
+  phoneVerifiedAt      DateTime?
   claimTokenHash       String?   @unique
   claimTokenExpiresAt  DateTime?
   resetTokenHash       String?   @unique
@@ -34,6 +37,7 @@ model User {
   savedSearches  SavedSearch[]
   transactions   TransactionFile[]
   auditEvents    AuditLog[]        @relation("AuditActor")
+  phoneCodes     PhoneVerificationCode[]
 }
 
 model RealtorProfile {
@@ -522,4 +526,19 @@ model OutboxJob {
 
   @@index([status, availableAt])
   @@index([kind, status])
+}
+
+model PhoneVerificationCode {
+  id         String    @id @default(cuid())
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+  @@index([userId])
 }

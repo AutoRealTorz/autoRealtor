@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requestPasswordReset } from "@/app/actions/auth";
 import { Flash } from "@/components/flash";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Container, Field, PageIntro, Panel, btnPrimary, inputClass } from "@/components/ui";
 import { queryValue } from "@/lib/domain";
 
@@ -29,6 +30,7 @@ export default async function ResetPasswordRequestPage({
             <Field label="Email">
               <input className={inputClass} type="email" name="email" required autoComplete="email" />
             </Field>
+            <TurnstileWidget />
             <button className={btnPrimary} type="submit">
               Send reset link
             </button>

@@ -13,6 +13,7 @@ export type MessageVars = {
   alertSummary?: string;
   claimUrl?: string;
   resetUrl?: string;
+  verifyUrl?: string;
 };
 
 export type RenderedMessage = {
@@ -106,6 +107,33 @@ export function renderAccountCreated(vars: MessageVars): RenderedMessage {
       transactionalFooter(),
     ].join("\n"),
     smsBody: `Gondova: Claim your buyer account and set a password: ${claim}`,
+  };
+}
+
+export function renderEmailVerification(vars: MessageVars): RenderedMessage {
+  const first = vars.buyerFirstName || "there";
+  const verify = vars.verifyUrl || "/verify-email";
+  return {
+    template: "email_verification",
+    subject: "Verify your Gondova email",
+    emailBody: [
+      `Hi ${first},`,
+      "",
+      "Confirm this email to finish creating your Gondova buyer account.",
+      verify,
+      "The link expires in 24 hours. If you did not create an account, ignore this message.",
+      transactionalFooter(),
+    ].join("\n"),
+    smsBody: `Gondova: Verify your email: ${verify}`,
+  };
+}
+
+export function renderPhoneOtp(code: string): RenderedMessage {
+  return {
+    template: "phone_otp",
+    subject: "Your Gondova verification code",
+    emailBody: [`Your Gondova verification code is ${code}.`, "It expires in 10 minutes.", transactionalFooter()].join("\n"),
+    smsBody: `Gondova verification code: ${code}. It expires in 10 minutes.`,
   };
 }
 

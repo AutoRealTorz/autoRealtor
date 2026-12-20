@@ -40,6 +40,7 @@ async function main() {
   await prisma.realtorProfile.deleteMany();
   await prisma.partner.deleteMany();
   await prisma.appSetting.deleteMany();
+  await prisma.phoneVerificationCode.deleteMany();
   await prisma.user.deleteMany();
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
@@ -54,6 +55,7 @@ async function main() {
         phone: account.role === "BUYER" ? "902-555-0148" : null,
         unsubscribeToken: newUnsubscribeToken(),
         emailVerifiedAt: new Date(),
+        phoneVerifiedAt: account.role === "BUYER" ? new Date() : null,
         active: true,
         sessionVersion: 0,
       },
