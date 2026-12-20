@@ -13,7 +13,7 @@ export default function PasteListingPage() {
       <PageIntro
         eyebrow="Your own address"
         title="Paste a listing the board does not have."
-        lede="There is no live MLS feed in this version. Type an address, pick the neighbourhood, and the same matcher runs. Treat anything you type here as demo data."
+        lede="There is no live listing feed in this version. Type an address, pick the neighbourhood, and the same matcher runs. Treat anything you type here as demo data."
       />
       <Panel className="mt-8 max-w-2xl">
         <Suspense fallback={<p className="text-sm text-muted">Loading showing form…</p>}>

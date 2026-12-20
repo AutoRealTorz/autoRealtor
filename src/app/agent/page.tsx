@@ -133,7 +133,7 @@ export default async function RealtorPage({
               .map((window) => `${weekdayLabel(window.dayOfWeek)} ${formatClock(window.startMinutes)}–${formatClock(window.endMinutes)}`)
               .join(" · ")}
       </p>
-      <Link className="mt-4 inline-flex text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/agent/profile">
+      <Link className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/agent/profile">
         Edit areas and hours
       </Link>
 

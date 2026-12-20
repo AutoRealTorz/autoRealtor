@@ -4,7 +4,7 @@ import { BROKERAGE_ATTRIBUTION, IDX_DISCLAIMER, PORTFOLIO_NOTE } from "@/lib/cop
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 hidden border-t border-forest-900/10 bg-forest-950 text-cream lg:block">
+    <footer className="mt-16 border-t border-forest-900/10 bg-forest-950 pb-[calc(var(--bottom-nav)+env(safe-area-inset-bottom))] text-cream lg:pb-0">
       <Container className="grid gap-8 py-10 md:grid-cols-[1.4fr_0.8fr]">
         <div>
           <p className="font-serif text-2xl">Gondova</p>
@@ -16,22 +16,22 @@ export function SiteFooter() {
           <p className="font-semibold text-cream">In this demo</p>
           <ul className="mt-3 space-y-2">
             <li>
-              <Link className="hover:text-cream" href="/listings">
+              <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/listings">
                 Map and list search
               </Link>
             </li>
             <li>
-              <Link className="hover:text-cream" href="/cashback">
+              <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/cashback">
                 Cashback estimate
               </Link>
             </li>
             <li>
-              <Link className="hover:text-cream" href="/cashback/terms">
+              <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/cashback/terms">
                 Rebate terms
               </Link>
             </li>
             <li>
-              <Link className="hover:text-cream" href="/login">
+              <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/login">
                 Buyer, agent, and admin sign-in
               </Link>
             </li>

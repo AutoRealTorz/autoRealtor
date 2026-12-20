@@ -35,6 +35,10 @@ export const metadata: Metadata = {
     locale: "en_CA",
     type: "website",
   },
+  robots: {
+    index: true,
+    follow: true,
+  },
   twitter: {
     card: "summary",
     title: "Gondova",
@@ -73,7 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <SiteHeader />
-        <main id="content" className="min-w-0 flex-1">
+        <main id="content" className="min-w-0 flex-1 overflow-x-hidden">
           {children}
         </main>
         <SiteFooter />

@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { logout } from "@/app/actions/auth";
-import { ROLE_LABEL, type Role } from "@/lib/domain";
-
-type SessionView = { name: string; role: Role } | null;
+import { ROLE_LABEL } from "@/lib/domain";
+import { useSessionView } from "@/lib/use-session-view";
 
 const TABS = [
   { href: "/listings", label: "Search", match: (path: string) => path === "/" || path.startsWith("/listings") },
@@ -17,24 +16,9 @@ const TABS = [
 
 export function MobileNav({ variant = "bar" }: { variant?: "header" | "bar" }) {
   const pathname = usePathname();
-  const [session, setSession] = useState<SessionView>(null);
+  const session = useSessionView();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/session", { cache: "no-store" })
-      .then((response) => response.json())
-      .then((body: { session: SessionView }) => {
-        if (!cancelled) setSession(body.session);
-      })
-      .catch(() => {
-        if (!cancelled) setSession(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const showingsHref = session?.role === "REALTOR" ? "/agent" : session?.role === "ADMIN" ? "/admin" : "/buyer";
   const accountHref = session ? (session.role === "REALTOR" ? "/agent" : session.role === "ADMIN" ? "/admin" : "/buyer") : "/login";

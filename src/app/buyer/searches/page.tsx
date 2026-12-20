@@ -44,10 +44,10 @@ export default async function SavedSearchesPage({
         lede="Save map and filter criteria, choose instant, daily, or weekly alerts, then preview or run alerts from this portal."
       />
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link className="text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/listings">
+        <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/listings">
           Back to search
         </Link>
-        <Link className="text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/buyer/consent">
+        <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/buyer/consent">
           CASL consent centre
         </Link>
       </div>
@@ -118,8 +118,8 @@ export default async function SavedSearchesPage({
                     <option value="WEEKLY">Weekly</option>
                   </select>
                 </label>
-                <label className="flex items-center gap-2 pb-2 text-sm">
-                  <input type="checkbox" name="active" defaultChecked={search.active} />
+                <label className="flex min-h-11 items-center gap-2 pb-2 text-sm">
+                  <input className="h-5 w-5" type="checkbox" name="active" defaultChecked={search.active} />
                   Active
                 </label>
                 <button className={btnGhost} type="submit">

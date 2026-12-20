@@ -22,7 +22,7 @@ describe("showing calendar files", () => {
     expect(ics).toMatch(/BEGIN:VEVENT/);
     expect(ics).toMatch(new RegExp(`DTSTART:${formatIcsUtc(startsAt)}`));
     expect(ics).toMatch(/DTEND:20261222T160000Z/);
-    expect(ics).toMatch(/MLS#: SAMPLE-1/);
+    expect(ics).toMatch(/Sample ID: SAMPLE-1/);
     expect(ics).toMatch(/ShowingTime/);
     expect(ics.endsWith("\r\n")).toBe(true);
   });

@@ -14,7 +14,7 @@ describe("listing search", () => {
     expect(result.every((listing) => listing.city === "Sackville" && listing.beds >= 3 && listing.status === "ACTIVE")).toBe(true);
   });
 
-  it("matches an address or sample MLS number", () => {
+  it("matches an address or sample listing ID", () => {
     expect(filterListings(listings, { q: "Harbourview" })).toHaveLength(1);
     expect(filterListings(listings, { q: "SAMPLE-HX-1001" })[0]?.slug).toBe("schmidtville-birch-gold");
   });

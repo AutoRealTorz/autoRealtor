@@ -15,3 +15,11 @@ export function formatCount(value: number): string {
 export function weekdayLabel(dayOfWeek: number): string {
   return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][dayOfWeek] ?? "Day";
 }
+
+export function formatDaysOnMarket(days: number): string {
+  return days === 1 ? "1 day on market" : `${days} days on market`;
+}
+
+export function listingPlaceLabel(neighbourhood: string, city: string): string {
+  return neighbourhood.trim().toLowerCase() === city.trim().toLowerCase() ? city : `${neighbourhood} · ${city}`;
+}

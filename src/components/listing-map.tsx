@@ -15,9 +15,9 @@ function priceIcon(pin: MapPin, active: boolean) {
   const color = active ? "#071510" : "#F6F1E7";
   return L.divIcon({
     className: "ar-pin",
-    html: `<div style="background:${background};color:${color};border-radius:999px;padding:8px 10px;font:600 12px/1.2 Outfit,sans-serif;box-shadow:0 6px 16px rgba(7,21,16,.28);white-space:nowrap;min-height:32px;display:flex;align-items:center">${formatCad(pin.price)}</div>`,
-    iconSize: [80, 32],
-    iconAnchor: [40, 16],
+    html: `<div style="background:${background};color:${color};border-radius:999px;padding:10px 12px;font:600 12px/1.2 Outfit,sans-serif;box-shadow:0 6px 16px rgba(7,21,16,.28);white-space:nowrap;min-height:44px;display:flex;align-items:center">${formatCad(pin.price)}</div>`,
+    iconSize: [88, 44],
+    iconAnchor: [44, 22],
   });
 }
 

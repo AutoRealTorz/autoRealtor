@@ -209,7 +209,7 @@ export function SearchExperience() {
               className={inputClass}
               value={filters.q}
               onChange={(event) => patchFilters({ q: event.target.value })}
-              placeholder="Address, MLS, neighbourhood"
+              placeholder="Address, sample ID, neighbourhood"
               aria-label="Search homes"
             />
             <button
@@ -371,8 +371,8 @@ export function SearchExperience() {
         <SearchFilterFields values={filters} onChange={patchFilters} signedIn={signedIn} />
       </BottomSheet>
       {previewId ? (
-        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav)+env(safe-area-inset-bottom)+4.25rem)] z-40 px-3 lg:hidden">
-          <div className="relative mx-auto max-h-[min(62dvh,28rem)] max-w-md overflow-y-auto overscroll-contain rounded-3xl">
+        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav)+env(safe-area-inset-bottom)+3.75rem)] z-40 px-3 lg:hidden">
+          <div className="relative mx-auto max-h-[min(42dvh,16.5rem)] max-w-md overflow-y-auto overscroll-contain rounded-3xl">
             <button
               type="button"
               className="absolute right-3 top-3 z-10 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-cream text-sm font-semibold text-forest-950"

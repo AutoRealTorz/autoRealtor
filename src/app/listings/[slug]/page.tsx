@@ -14,8 +14,29 @@ import { formatCad, formatCount } from "@/lib/format";
 import { prisma } from "@/lib/db";
 import { getCachedComparables, getCachedListingBySlug } from "@/lib/public-cache";
 
-export const metadata: Metadata = { title: "Sample home" };
 export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  try {
+    const listing = await getCachedListingBySlug(slug);
+    if (!listing) return { title: "Sample home" };
+    const title = listing.address;
+    const description = `Sample ${listing.propertyType.toLowerCase()} in ${listing.neighbourhood}, ${listing.city}. Fictional Gondova demo listing, not for sale.`;
+    return {
+      title,
+      description,
+      openGraph: { title: `${title} · Gondova`, description, url: `https://gondova.ca/listings/${listing.slug}` },
+      twitter: { title: `${title} · Gondova`, description },
+    };
+  } catch {
+    return { title: "Sample home" };
+  }
+}
 
 export async function generateStaticParams() {
   try {
@@ -39,7 +60,7 @@ export default async function ListingDetailPage({
   const returnTo = `/listings/${listing.slug}`;
 
   return (
-    <Container className="overflow-x-hidden py-6 pb-48 lg:py-10 lg:pb-10">
+    <Container className="overflow-x-hidden py-6 pb-36 lg:py-10 lg:pb-10">
       <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/listings">
         Back to map search
       </Link>
@@ -61,7 +82,7 @@ export default async function ListingDetailPage({
           <ListingGallery photos={listing.photos} propertyType={listing.propertyType} />
           <p className="rounded-2xl bg-gold-200/80 px-4 py-3 text-sm font-medium text-forest-950">{SAMPLE_LISTING_BANNER}</p>
           <p className="text-sm text-forest-900">
-            {listing.fakeMlsNumber} · {listing.status} · Listed by {listing.sellerBrokerage}
+            Sample ID {listing.fakeMlsNumber} · {listing.status} · Listed by {listing.sellerBrokerage}
           </p>
           <p className="max-w-3xl text-base leading-relaxed text-muted">{listing.description}</p>
           <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">

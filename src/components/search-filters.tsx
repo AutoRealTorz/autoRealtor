@@ -48,7 +48,7 @@ export function SearchFilterFields({
           className={inputClass}
           value={values.q}
           onChange={(event) => onChange({ q: event.target.value })}
-          placeholder="Address, MLS, neighbourhood"
+          placeholder="Address, sample ID, neighbourhood"
         />
       </label>
       <div className="grid grid-cols-2 gap-3">
@@ -125,7 +125,7 @@ export function DesktopSearchFilters({
           className={inputClass}
           value={values.q}
           onChange={(event) => onChange({ q: event.target.value })}
-          placeholder="Address, MLS, neighbourhood"
+          placeholder="Address, sample ID, neighbourhood"
         />
       </label>
       <FilterSelect label="Community" value={values.city} onChange={(city) => onChange({ city })} options={COMMUNITIES} />
@@ -159,11 +159,11 @@ export function DesktopSearchFilters({
         </select>
       </label>
       <label className="flex min-h-11 items-center gap-2 pb-2 text-sm text-forest-900">
-        <input type="checkbox" checked={values.favoritesOnly} onChange={(event) => onChange({ favoritesOnly: event.target.checked })} />
+        <input className="h-5 w-5" type="checkbox" checked={values.favoritesOnly} onChange={(event) => onChange({ favoritesOnly: event.target.checked })} />
         Saved
       </label>
       <label className="flex min-h-11 items-center gap-2 pb-2 text-sm text-forest-900">
-        <input type="checkbox" checked={values.followMap} onChange={(event) => onChange({ followMap: event.target.checked })} />
+        <input className="h-5 w-5" type="checkbox" checked={values.followMap} onChange={(event) => onChange({ followMap: event.target.checked })} />
         Map area
       </label>
       <SaveSearchForm

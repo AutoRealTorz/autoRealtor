@@ -10,7 +10,7 @@ export type ShowingTimeDetails = {
 export function formatShowingTimeCopy(details: ShowingTimeDetails): string {
   return [
     "ShowingTime booking helper (copy into ShowingTime; Gondova does not submit the appointment)",
-    `MLS#: ${details.mlsNumber}`,
+    `Sample ID: ${details.mlsNumber}`,
     `Address: ${details.address}`,
     `Buyer window: ${details.buyerWindow}`,
     `Buyer: ${details.buyerName}`,

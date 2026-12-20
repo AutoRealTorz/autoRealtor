@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FavoriteButton } from "@/components/favorite-button";
 import { PhotoCarousel } from "@/components/photo-carousel";
 import { estimateCashback } from "@/lib/cashback";
-import { formatCad, formatCount } from "@/lib/format";
+import { formatCad, formatCount, formatDaysOnMarket, listingPlaceLabel } from "@/lib/format";
 import type { ListingSummary } from "@/lib/listings/types";
 
 export type ListingCardData = Pick<
@@ -49,7 +49,13 @@ export function ListingCard({
       onMouseLeave={() => onHover?.(null)}
     >
       <div className="relative overflow-hidden bg-forest-800">
-        <PhotoCarousel photos={listing.photos} propertyType={listing.propertyType} href={`/listings/${listing.slug}`} label={`${listing.address} photos`} />
+        <PhotoCarousel
+          photos={listing.photos}
+          propertyType={listing.propertyType}
+          href={`/listings/${listing.slug}`}
+          label={`${listing.address} photos`}
+          aspectClass="aspect-[16/9] sm:aspect-[16/10]"
+        />
         <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-gold-400 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-forest-950">
           {listing.status === "ACTIVE" ? "Sample" : listing.status}
         </span>
@@ -57,7 +63,7 @@ export function ListingCard({
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">
-            {listing.neighbourhood} · {listing.city}
+            {listingPlaceLabel(listing.neighbourhood, listing.city)}
           </p>
           <FavoriteButton listingId={listing.id} initialSaved={saved} signedIn={signedIn} />
         </div>
@@ -68,7 +74,7 @@ export function ListingCard({
         <p className="mt-2 text-sm text-muted">
           {formatCount(listing.beds)} bd · {formatCount(listing.baths)} ba · {listing.sqft.toLocaleString("en-CA")} sq ft · {listing.propertyType}
         </p>
-        <p className="mt-2 text-sm text-forest-800">{listing.daysOnMarket} days on market</p>
+        <p className="mt-2 text-sm text-forest-800">{formatDaysOnMarket(listing.daysOnMarket)}</p>
         <p className="mt-3 text-sm font-medium text-forest-800">
           Est. cashback {formatCad(cashback)}
           {" · "}
@@ -77,7 +83,7 @@ export function ListingCard({
           </Link>
         </p>
         <p className="mt-3 text-sm text-forest-900">{listing.sellerBrokerage}</p>
-        <p className="mt-auto pt-4 font-mono text-xs text-muted">{listing.fakeMlsNumber}</p>
+        <p className="mt-auto pt-4 font-mono text-xs text-muted">Sample ID {listing.fakeMlsNumber}</p>
       </div>
     </article>
   );
