@@ -110,6 +110,16 @@ textarea {
   border: 0;
 }
 
+.ar-pin.is-active,
+.ar-cluster.is-active {
+  z-index: 1000 !important;
+}
+
+.ar-pin div,
+.ar-cluster div {
+  will-change: transform;
+}
+
 .overscroll-contain {
   overscroll-behavior: contain;
 }

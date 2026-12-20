@@ -66,6 +66,7 @@ export type ListingSummary = {
   sellerBrokerage: string;
   condoFees: number | null;
   photos: ListingPhoto[];
+  priceHistory?: PriceEvent[];
 };
 
 export type ListingDetail = ListingSummary & {

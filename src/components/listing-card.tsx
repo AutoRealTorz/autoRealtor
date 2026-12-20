@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { FavoriteButton } from "@/components/favorite-button";
 import { PhotoCarousel } from "@/components/photo-carousel";
+import { PropertyInsightBadges } from "@/components/property-insight-badges";
 import { estimateCashback } from "@/lib/cashback";
-import { formatCad, formatCount, formatDaysOnMarket, listingPlaceLabel } from "@/lib/format";
+import { formatCad, formatCount, listingPlaceLabel } from "@/lib/format";
 import type { ListingSummary } from "@/lib/listings/types";
 
 export type ListingCardData = Pick<
@@ -24,6 +25,7 @@ export type ListingCardData = Pick<
   | "status"
   | "photos"
   | "daysOnMarket"
+  | "priceHistory"
 >;
 
 export function ListingCard({
@@ -42,11 +44,13 @@ export function ListingCard({
   const cashback = estimateCashback(listing.price).cashback;
   return (
     <article
-      className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border bg-white transition ${
-        active ? "border-gold-500 shadow-[0_16px_40px_-28px_rgba(7,21,16,0.8)]" : "border-forest-900/10 hover:-translate-y-0.5 hover:border-gold-500"
+      tabIndex={-1}
+      className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border bg-white outline-none transition ${
+        active ? "border-[#EFC794] shadow-[0_16px_40px_-28px_rgba(7,21,16,0.8)] ring-2 ring-[#EFC794]" : "border-forest-900/10 hover:-translate-y-0.5 hover:border-gold-500"
       }`}
       onMouseEnter={() => onHover?.(listing.id)}
       onMouseLeave={() => onHover?.(null)}
+      onFocus={() => onHover?.(listing.id)}
     >
       <div className="relative overflow-hidden bg-forest-800">
         <PhotoCarousel
@@ -74,7 +78,14 @@ export function ListingCard({
         <p className="mt-2 text-sm text-muted">
           {formatCount(listing.beds)} bd · {formatCount(listing.baths)} ba · {listing.sqft.toLocaleString("en-CA")} sq ft · {listing.propertyType}
         </p>
-        <p className="mt-2 text-sm text-forest-800">{formatDaysOnMarket(listing.daysOnMarket)}</p>
+        <PropertyInsightBadges
+          price={listing.price}
+          sqft={listing.sqft}
+          daysOnMarket={listing.daysOnMarket}
+          status={listing.status}
+          priceHistory={listing.priceHistory}
+          compact
+        />
         <p className="mt-3 text-sm font-medium text-forest-800">
           Est. cashback {formatCad(cashback)}
           {" · "}
