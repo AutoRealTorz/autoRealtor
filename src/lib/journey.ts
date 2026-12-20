@@ -13,7 +13,7 @@ export const JOURNEY_TASKS: JourneyTaskTemplate[] = [
   {
     phase: "Showing",
     title: "Tour the home",
-    detail: "Walk the property with your realtor and note condition, light, noise, and how the rooms actually live.",
+    detail: "Walk the property with your agent and note condition, light, noise, and how the rooms actually live.",
     advice: "Bring a short must-have list. A showing is a first look. It is not a promise to buy.",
   },
   {
@@ -21,19 +21,19 @@ export const JOURNEY_TASKS: JourneyTaskTemplate[] = [
     title: "Decide whether to pursue it",
     detail: "Compare the home with your budget, your commute, and the other places you have already seen.",
     advice:
-      "Ask your realtor what similar homes in this neighbourhood have sold for. Those figures are context for an offer, not a guaranteed price.",
+      "Ask your agent what similar homes in this neighbourhood have sold for. Those figures are context for an offer, not a guaranteed price.",
   },
   {
     phase: "Offer",
     title: "Shape the offer",
-    detail: "Choose a price, a deposit, a closing date, and the conditions you still need, with your realtor.",
+    detail: "Choose a price, a deposit, a closing date, and the conditions you still need, with your agent.",
     advice:
-      "Inspection and financing conditions are how buyers limit risk. Your realtor prepares the offer. A lawyer can review it if you ask. This demo cannot.",
+      "Inspection and financing conditions are how buyers limit risk. Your agent prepares the offer. A lawyer can review it if you ask. This demo cannot.",
   },
   {
     phase: "Offer",
     title: "Submit the offer and track the reply",
-    detail: "Your realtor presents the offer. The seller may accept it, counter it, or decline it.",
+    detail: "Your agent presents the offer. The seller may accept it, counter it, or decline it.",
     advice: "Keep every counter in writing. Do not remove a condition you do not understand.",
   },
   {
@@ -67,7 +67,7 @@ export const JOURNEY_TASKS: JourneyTaskTemplate[] = [
     phase: "Closing",
     title: "Retain a real estate lawyer",
     detail: "In Nova Scotia a lawyer handles title, the deed, adjustments, and the flow of funds.",
-    advice: "Your realtor coordinates dates. The lawyer gives the legal advice. This app does not.",
+    advice: "Your agent coordinates dates. The lawyer gives the legal advice. This app does not.",
   },
   {
     phase: "Closing",

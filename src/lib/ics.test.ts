@@ -5,7 +5,7 @@ describe("showing calendar files", () => {
   it("emits a VEVENT with UTC stamps, location, and ShowingTime notes", () => {
     const startsAt = new Date("2026-12-22T15:00:00.000Z");
     const ics = buildShowingIcs({
-      uid: "showing-1@demo.autorealtor.test",
+      uid: "showing-1@demo.gondova.ca",
       startsAt,
       durationMinutes: 60,
       summary: "Showing: 88 Fictional Harbourview, South End",
@@ -29,7 +29,7 @@ describe("showing calendar files", () => {
 
   it("escapes CR, LF, and control characters so injected lines cannot break out", () => {
     const ics = buildShowingIcs({
-      uid: "showing-inject@demo.autorealtor.test",
+      uid: "showing-inject@demo.gondova.ca",
       startsAt: new Date("2026-12-22T15:00:00.000Z"),
       durationMinutes: 60,
       summary: "Showing",

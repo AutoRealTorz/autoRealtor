@@ -45,7 +45,7 @@ export const REBATE_SCHEDULE_TERMS = [
 ] as const;
 
 export const PARTNER_REFERRAL_CONSENT_TEXT =
-  "I consent to autoRealtor sharing my name, contact details, and this property address with the selected Nova Scotia partner so they can contact me about this referral. I can withdraw this consent. No referral fee is charged in this demo.";
+  "I consent to Gondova sharing my name, contact details, and this property address with the selected Nova Scotia partner so they can contact me about this referral. I can withdraw this consent. No referral fee is charged in this demo.";
 
 export function buildRebateSchedule(listPrice: number, buySideRatePercent = 2.5): RebateSchedule {
   const estimate = estimateCashback(listPrice, buySideRatePercent);

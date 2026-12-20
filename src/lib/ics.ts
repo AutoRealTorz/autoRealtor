@@ -48,13 +48,13 @@ export function buildShowingIcs(input: CalendarEventInput): string {
   const end = new Date(input.startsAt.getTime() + input.durationMinutes * 60_000);
   const stamp = formatIcsUtc(new Date());
   const organizer = input.organizerEmail
-    ? `ORGANIZER;CN=${escapeIcs(input.organizerName || "autoRealtor")}:MAILTO:${escapeIcs(input.organizerEmail)}`
+    ? `ORGANIZER;CN=${escapeIcs(input.organizerName || "Gondova")}:MAILTO:${escapeIcs(input.organizerEmail)}`
     : null;
 
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//autoRealtor//Showing Helper//EN",
+    "PRODID:-//Gondova//Showing Helper//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
@@ -86,8 +86,8 @@ export function showingCalendarDescription(input: {
     `Address: ${input.address}`,
     `Buyer window: ${input.buyerWindow}`,
     `Brokerage: ${input.brokerage}`,
-    input.realtorName ? `Realtor: ${input.realtorName}` : null,
-    "Book the listing side in ShowingTime. autoRealtor does not submit ShowingTime appointments.",
+    input.realtorName ? `Agent: ${input.realtorName}` : null,
+    "Book the listing side in ShowingTime. Gondova does not submit ShowingTime appointments.",
   ]
     .filter(Boolean)
     .join("\n");

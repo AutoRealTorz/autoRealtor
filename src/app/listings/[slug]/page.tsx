@@ -152,7 +152,7 @@ export default async function ListingDetailPage({
           <Panel>
             <h2 className="font-serif text-3xl text-forest-950">Request a showing</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Pick preferred times. A licensed realtor who covers {listing.neighbourhood} can accept from the dispatch board.
+              Pick preferred times. A licensed agent who covers {listing.neighbourhood} can accept from the dispatch board.
             </p>
             {listing.status === "ACTIVE" ? (
               <Suspense fallback={<p className="mt-4 text-sm text-muted">Loading showing form…</p>}>

@@ -5,15 +5,15 @@ export const QUIET_HOURS_START = 21 * 60; // 9:00 pm
 export const QUIET_HOURS_END = 8 * 60; // 8:00 am
 
 export const SENDER = {
-  name: "autoRealtor",
+  name: "Gondova",
   brokerage: "Keller Williams Select Realty",
   mailingAddress: "1791 Barrington Street, Halifax, NS B3J 3K9 (sample mailing address)",
-  contactEmail: "hello@demo.autorealtor.test",
+  contactEmail: "hello@gondova.ca",
   contactPhone: "902-555-0100",
 } as const;
 
 export const EXPRESS_ALERT_CONSENT_TEXT =
-  "I agree to receive saved-search alerts and marketing messages by email and SMS from autoRealtor, a program of Keller Williams Select Realty. I can unsubscribe at any time. This box is optional and is not required to book a showing.";
+  "I agree to receive saved-search alerts and marketing messages by email and SMS from Gondova, a program of Keller Williams Select Realty. I can unsubscribe at any time. This box is optional and is not required to book a showing.";
 
 export const IMPLIED_INQUIRY_CONSENT_TEXT =
   "Showing inquiry recorded. Under CASL, an inquiry gives implied consent for related commercial messages for six months. Ongoing alerts and marketing still need express consent.";

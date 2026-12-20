@@ -71,7 +71,7 @@ describe("mobile UX helpers", () => {
       theme_color: string;
       start_url: string;
     };
-    expect(manifest.name).toBe("autoRealtor");
+    expect(manifest.name).toBe("Gondova");
     expect(manifest.display).toBe("standalone");
     expect(manifest.theme_color).toBe("#071510");
     expect(manifest.start_url).toBe("/");

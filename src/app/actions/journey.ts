@@ -106,15 +106,15 @@ export async function updateService(formData: FormData) {
 
 export async function updateJourneyMilestone(formData: FormData) {
   const session = await getSession();
-  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/realtor");
+  if (!session || session.role !== ROLES.REALTOR) redirect("/login?next=/agent");
   const journeyId = String(formData.get("journeyId") ?? "");
   const milestone = String(formData.get("milestone") ?? "");
-  if (!(JOURNEY_MILESTONES as readonly string[]).includes(milestone)) redirect("/realtor");
+  if (!(JOURNEY_MILESTONES as readonly string[]).includes(milestone)) redirect("/agent");
   const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId } });
   const journey = await prisma.purchaseJourney.findUnique({ where: { id: journeyId } });
-  if (!profile || !journey || journey.realtorId !== profile.id) redirect("/realtor");
+  if (!profile || !journey || journey.realtorId !== profile.id) redirect("/agent");
   if (!canAdvanceMilestone(journey.milestone, milestone)) {
-    redirect("/realtor?error=" + encodeURIComponent("Move the file one milestone at a time."));
+    redirect("/agent?error=" + encodeURIComponent("Move the file one milestone at a time."));
   }
 
   const cashbackStatus =
@@ -134,7 +134,7 @@ export async function updateJourneyMilestone(formData: FormData) {
       data: { status: "CLOSED", closedAt: new Date() },
     });
   }
-  revalidatePath("/realtor");
+  revalidatePath("/agent");
   revalidatePath("/buyer");
   revalidatePath(`/buyer/journeys/${journeyId}`);
 }
@@ -152,7 +152,7 @@ export async function markCashbackPaid(formData: FormData) {
   if (!journey) redirect("/admin");
   if (session.role === ROLES.REALTOR) {
     const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId } });
-    if (!profile || journey.realtorId !== profile.id) redirect("/realtor");
+    if (!profile || journey.realtorId !== profile.id) redirect("/agent");
   }
   const gate = canMarkCashbackPaid({
     cashbackStatus: journey.cashbackStatus,
@@ -163,13 +163,13 @@ export async function markCashbackPaid(formData: FormData) {
     closedAt: journey.transaction?.closedAt ?? null,
   });
   if (!gate.ok) {
-    redirect((session.role === ROLES.ADMIN ? "/admin" : "/realtor") + "?error=" + encodeURIComponent(gate.error));
+    redirect((session.role === ROLES.ADMIN ? "/admin" : "/agent") + "?error=" + encodeURIComponent(gate.error));
   }
   await prisma.purchaseJourney.update({
     where: { id: journeyId },
     data: { milestone: "CASHBACK", cashbackStatus: CASHBACK_STATUS.PAID },
   });
-  revalidatePath("/realtor");
+  revalidatePath("/agent");
   revalidatePath("/admin");
   revalidatePath("/buyer");
   revalidatePath(`/buyer/journeys/${journeyId}`);

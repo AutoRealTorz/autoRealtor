@@ -60,7 +60,7 @@ describe("P0/P2 security and integrity regressions", () => {
   beforeAll(async () => {
     const buyer = await prisma.user.create({
       data: {
-        email: `sec-buyer-${stamp}@demo.autorealtor.test`,
+        email: `sec-buyer-${stamp}@demo.gondova.ca`,
         passwordHash: "x",
         name: "Security Buyer",
         role: "BUYER",
@@ -71,7 +71,7 @@ describe("P0/P2 security and integrity regressions", () => {
     buyerId = buyer.id;
     const other = await prisma.user.create({
       data: {
-        email: `sec-other-${stamp}@demo.autorealtor.test`,
+        email: `sec-other-${stamp}@demo.gondova.ca`,
         passwordHash: "x",
         name: "Other Buyer",
         role: "BUYER",
@@ -209,7 +209,7 @@ describe("P0/P2 security and integrity regressions", () => {
     expect(loser.ok).toBe(false);
   });
 
-  it("prevents two buyers from holding the same realtor hour", async () => {
+  it("prevents two buyers from holding the same agent hour", async () => {
     if (!realtorA) return;
     const startsAt = new Date("2027-05-12T15:00:00.000Z");
     const first = await prisma.showing.create({

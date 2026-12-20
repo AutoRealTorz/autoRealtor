@@ -7,7 +7,7 @@ export function WhenFields({ date, time, minDate }: { date: string; time: string
       <Field label="Date" hint="Times are Halifax local, Atlantic time.">
         <input className={inputClass} type="date" name="date" required defaultValue={date} min={minDate} />
       </Field>
-      <Field label="Start" hint="A showing is 60 minutes, so the hour has to fit a realtor’s day.">
+      <Field label="Start" hint="A showing is 60 minutes, so the hour has to fit an agent’s day.">
         <select className={inputClass} name="time" required defaultValue={time}>
           {showingTimeOptions().map((option) => (
             <option key={option} value={option}>

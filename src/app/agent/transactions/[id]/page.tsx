@@ -18,7 +18,7 @@ export default async function RealtorTransactionPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const session = await getSession();
-  if (!session) redirect("/login?next=/realtor");
+  if (!session) redirect("/login?next=/agent");
   if (session.role !== ROLES.REALTOR) redirect(homeForRole(session.role));
   const { id } = await params;
   const query = await searchParams;
@@ -29,7 +29,7 @@ export default async function RealtorTransactionPage({
 
   return (
     <Container className="py-8 lg:py-12">
-      <Link className="text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/realtor">
+      <Link className="text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/agent">
         Dispatch
       </Link>
       <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-gold-700">Transaction file</p>

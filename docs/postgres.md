@@ -5,8 +5,8 @@ Local development and CI keep SQLite (`DATABASE_URL=file:./dev.db`). Production 
 ## 1. Create the database
 
 ```bash
-createdb autorealtor
-psql autorealtor -c "CREATE EXTENSION IF NOT EXISTS postgis;"
+createdb gondova
+psql gondova -c "CREATE EXTENSION IF NOT EXISTS postgis;"
 ```
 
 PostGIS is optional for the current bounding-box search, which uses `Listing.lat` / `Listing.lng` btree indexes. Apply `prisma/postgres/postgis.sql` when you want a geography column and GIST index ready for later spatial predicates.
@@ -15,7 +15,7 @@ PostGIS is optional for the current bounding-box search, which uses `Listing.lat
 
 ```bash
 npm run db:postgres:schema
-export DATABASE_URL="postgresql://autorealtor:change-me@127.0.0.1:5432/autorealtor?connection_limit=10&pool_timeout=20"
+export DATABASE_URL="postgresql://gondova:change-me@127.0.0.1:5432/gondova?connection_limit=10&pool_timeout=20"
 npx prisma generate --schema prisma/schema.postgresql.prisma
 npx prisma db push --schema prisma/schema.postgresql.prisma
 npx tsx prisma/seed.ts

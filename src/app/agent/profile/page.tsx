@@ -17,13 +17,13 @@ export default async function RealtorProfilePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const session = await getSession();
-  if (!session) redirect("/login?next=/realtor/profile");
+  if (!session) redirect("/login?next=/agent/profile");
   if (session.role !== ROLES.REALTOR) redirect(homeForRole(session.role));
   const profile = await prisma.realtorProfile.findUnique({
     where: { userId: session.userId },
     include: { areas: true, windows: true },
   });
-  if (!profile) redirect("/realtor");
+  if (!profile) redirect("/agent");
 
   const query = await searchParams;
   const selected = new Set(profile.areas.map((area) => area.neighbourhood));

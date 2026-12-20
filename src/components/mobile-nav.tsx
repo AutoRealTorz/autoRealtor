@@ -12,7 +12,7 @@ const TABS = [
   { href: "/listings", label: "Search", match: (path: string) => path === "/" || path.startsWith("/listings") },
   { href: "/buyer/saved", label: "Saved", match: (path: string) => path.startsWith("/buyer/saved") },
   { href: "/buyer", label: "Showings", match: (path: string) => path === "/buyer" || path.startsWith("/showings") },
-  { href: "/login", label: "Account", match: (path: string) => path.startsWith("/login") || path.startsWith("/realtor") || path.startsWith("/admin") },
+  { href: "/login", label: "Account", match: (path: string) => path.startsWith("/login") || path.startsWith("/agent") || path.startsWith("/admin") },
 ] as const;
 
 export function MobileNav({ variant = "bar" }: { variant?: "header" | "bar" }) {
@@ -36,8 +36,8 @@ export function MobileNav({ variant = "bar" }: { variant?: "header" | "bar" }) {
     };
   }, []);
 
-  const showingsHref = session?.role === "REALTOR" ? "/realtor" : session?.role === "ADMIN" ? "/admin" : "/buyer";
-  const accountHref = session ? (session.role === "REALTOR" ? "/realtor" : session.role === "ADMIN" ? "/admin" : "/buyer") : "/login";
+  const showingsHref = session?.role === "REALTOR" ? "/agent" : session?.role === "ADMIN" ? "/admin" : "/buyer";
+  const accountHref = session ? (session.role === "REALTOR" ? "/agent" : session.role === "ADMIN" ? "/admin" : "/buyer") : "/login";
   const savedHref = session?.role === "BUYER" || !session ? "/buyer/saved" : showingsHref;
 
   if (variant === "header") {
@@ -85,8 +85,8 @@ export function MobileNav({ variant = "bar" }: { variant?: "header" | "bar" }) {
               ) : null}
               {session?.role === "REALTOR" ? (
                 <>
-                  <DrawerLink href="/realtor">Dispatch</DrawerLink>
-                  <DrawerLink href="/realtor/profile">Areas and hours</DrawerLink>
+                  <DrawerLink href="/agent">Dispatch</DrawerLink>
+                  <DrawerLink href="/agent/profile">Areas and hours</DrawerLink>
                 </>
               ) : null}
               {session?.role === "ADMIN" ? (

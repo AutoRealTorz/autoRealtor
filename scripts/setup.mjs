@@ -8,7 +8,7 @@ process.chdir(root);
 
 const major = Number(process.versions.node.split(".")[0]);
 if (major < 22) {
-  console.error(`autoRealtor needs Node.js 22 or newer. This machine is on ${process.versions.node}.`);
+  console.error(`Gondova needs Node.js 22 or newer. This machine is on ${process.versions.node}.`);
   process.exit(1);
 }
 

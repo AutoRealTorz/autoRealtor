@@ -26,6 +26,12 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      { source: "/realtor", destination: "/agent", permanent: true },
+      { source: "/realtor/:path*", destination: "/agent/:path*", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

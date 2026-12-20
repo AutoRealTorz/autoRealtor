@@ -53,7 +53,7 @@ export default async function JourneyPage({
       <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-gold-700">{journey.neighbourhood}</p>
       <h1 className="mt-2 max-w-3xl font-serif text-4xl tracking-tight text-forest-950 sm:text-5xl">{journey.addressLabel}</h1>
       <p className="mt-3 text-sm text-muted">
-        {journey.realtor ? `With ${journey.realtor.user.name}, ${journey.realtor.brokerage}` : "No realtor on this file"}
+        {journey.realtor ? `With ${journey.realtor.user.name}, ${journey.realtor.brokerage}` : "No agent on this file"}
         {journey.showing ? ` · showing ${journey.showing.status.toLowerCase()}` : ""}
       </p>
       <form action={openTransactionFile} className="mt-4">

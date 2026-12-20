@@ -24,7 +24,7 @@ export default async function RealtorPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const session = await getSession();
-  if (!session) redirect("/login?next=/realtor");
+  if (!session) redirect("/login?next=/agent");
   if (session.role !== ROLES.REALTOR) redirect(homeForRole(session.role));
   const query = await searchParams;
   const error = queryValue(query.error);
@@ -40,7 +40,7 @@ export default async function RealtorPage({
   if (!profile) {
     return (
       <Container className="py-12">
-        <PageIntro title="No realtor profile is attached to this account." />
+        <PageIntro title="No agent profile is attached to this account." />
       </Container>
     );
   }
@@ -133,7 +133,7 @@ export default async function RealtorPage({
               .map((window) => `${weekdayLabel(window.dayOfWeek)} ${formatClock(window.startMinutes)}–${formatClock(window.endMinutes)}`)
               .join(" · ")}
       </p>
-      <Link className="mt-4 inline-flex text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/realtor/profile">
+      <Link className="mt-4 inline-flex text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/agent/profile">
         Edit areas and hours
       </Link>
 
@@ -223,7 +223,7 @@ export default async function RealtorPage({
             </Panel>
           ))}
         </div>
-        <PaginationLinks page={page.page} pageSize={page.pageSize} total={journeyTotal} path="/realtor" />
+        <PaginationLinks page={page.page} pageSize={page.pageSize} total={journeyTotal} path="/agent" />
       </section>
 
       {earlier.length > 0 ? (
@@ -234,7 +234,7 @@ export default async function RealtorPage({
               <ShowingRow key={showing.id} showing={showing} />
             ))}
           </div>
-          <PaginationLinks page={page.page} pageSize={page.pageSize} total={earlierTotal} path="/realtor" />
+          <PaginationLinks page={page.page} pageSize={page.pageSize} total={earlierTotal} path="/agent" />
         </section>
       ) : null}
     </Container>
