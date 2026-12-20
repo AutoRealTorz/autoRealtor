@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { approveBrokerRebate, recordFintracStatus } from "@/app/actions/transactions";
 import { Flash } from "@/components/flash";
-import { Container, PageIntro, Panel, btnGhost, btnPrimary, inputClass } from "@/components/ui";
+import { Container, EmptyState, PageIntro, Panel, btnGhost, btnPrimary, inputClass } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { complianceChecklist } from "@/lib/compliance";
 import { PaginationLinks } from "@/components/pagination-links";
@@ -48,7 +48,7 @@ export default async function ComplianceQueuePage({
         {queryValue(query.fintrac) === "1" ? <Flash message="FINTRAC verification recorded." tone="ok" /> : null}
       </div>
       <div className="mt-8 grid gap-4">
-        {files.length === 0 ? <p className="text-sm text-muted">No active transaction files.</p> : null}
+        {files.length === 0 ? <EmptyState title="No active transaction files" body="Open purchase files that need broker review will appear here." /> : null}
         {files.map((file) => {
           const checklist = complianceChecklist(file);
           return (

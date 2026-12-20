@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ListingCard } from "@/components/listing-card";
-import { Container, PageIntro } from "@/components/ui";
+import { Container, EmptyState, PageIntro, btnPrimary } from "@/components/ui";
 import { PaginationLinks } from "@/components/pagination-links";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -40,7 +41,19 @@ export default async function SavedHomesPage({
           <ListingCard key={favorite.id} listing={toSummary(favorite.listing)} saved signedIn />
         ))}
       </div>
-      {favorites.length === 0 ? <p className="mt-8 text-sm text-muted">No saved homes yet.</p> : null}
+      {favorites.length === 0 ? (
+        <div className="mt-8">
+          <EmptyState
+            title="No saved homes yet"
+            body="Save a sample home from search or a listing page and it will appear here."
+            action={
+              <Link className={btnPrimary} href="/listings">
+                Search homes
+              </Link>
+            }
+          />
+        </div>
+      ) : null}
       <PaginationLinks page={page.page} pageSize={page.pageSize} total={total} path="/buyer/saved" />
     </Container>
   );

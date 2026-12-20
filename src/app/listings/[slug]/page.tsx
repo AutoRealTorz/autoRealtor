@@ -3,17 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CashbackCalculator } from "@/components/cashback-calculator";
+import { JsonLd } from "@/components/json-ld";
 import { ListingFavorite } from "@/components/listing-favorite";
 import { ListingGallery } from "@/components/listing-gallery";
 import { ListingMobileBooking } from "@/components/listing-mobile-booking";
 import { PaymentEstimator } from "@/components/payment-estimator";
 import { ShowingRequestForm } from "@/components/showing-request-form";
 import { Container, Panel } from "@/components/ui";
-import { brandOgImage } from "@/lib/brand";
 import { ASSESSMENT_NOTE, BROKERAGE_ATTRIBUTION, IDX_DISCLAIMER, SAMPLE_LISTING_BANNER } from "@/lib/copy";
 import { formatCad, formatCount } from "@/lib/format";
 import { prisma } from "@/lib/db";
 import { getCachedComparables, getCachedListingBySlug } from "@/lib/public-cache";
+import { listingJsonLd, listingPageMetadata } from "@/lib/seo";
 import { halifaxDateInputValue, nextSharedShowingSlot } from "@/lib/time";
 
 export const revalidate = 60;
@@ -26,22 +27,9 @@ export async function generateMetadata({
   const { slug } = await params;
   try {
     const listing = await getCachedListingBySlug(slug);
-    if (!listing) return { title: "Sample home" };
-    const title = listing.address;
-    const description = `Sample ${listing.propertyType.toLowerCase()} in ${listing.neighbourhood}, ${listing.city}. Fictional Gondova demo listing, not for sale.`;
-    return {
-      title,
-      description,
-      openGraph: {
-        title: `${title} · Gondova`,
-        description,
-        url: `https://gondova.ca/listings/${listing.slug}`,
-        images: [brandOgImage],
-      },
-      twitter: { title: `${title} · Gondova`, description, images: [brandOgImage.url] },
-    };
+    return listingPageMetadata(listing);
   } catch {
-    return { title: "Sample home" };
+    return listingPageMetadata(null);
   }
 }
 
@@ -70,6 +58,7 @@ export default async function ListingDetailPage({
 
   return (
     <Container className="overflow-x-hidden py-6 pb-36 lg:py-10 lg:pb-10">
+      <JsonLd data={listingJsonLd(listing)} />
       <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/listings">
         Back to map search
       </Link>

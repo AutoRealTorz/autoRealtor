@@ -71,8 +71,8 @@ export default async function ShowingPage({
   return (
     <Container className="overflow-x-hidden py-8 lg:py-12">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-700">{showing.neighbourhood}</p>
-      <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
-        <h1 className="max-w-3xl font-serif text-4xl tracking-tight text-forest-950 sm:text-5xl">{showing.addressLabel}</h1>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <h1 className="max-w-3xl font-serif text-[2rem] leading-[1.12] tracking-tight text-forest-950 sm:text-5xl">{showing.addressLabel}</h1>
         <StatusPill status={showing.status} label={SHOWING_LABEL[showing.status] ?? showing.status} />
       </div>
       <p className="mt-4 text-lg text-forest-900">{formatHalifax(showing.startsAt)} · {showing.durationMinutes} minutes</p>
@@ -99,12 +99,12 @@ export default async function ShowingPage({
           ) : (
             <ol className="mt-4 space-y-3">
               {showing.attempts.map((attempt) => (
-                <li key={attempt.id} className="flex items-start justify-between gap-3 rounded-2xl border border-forest-900/10 px-4 py-3">
-                  <div>
+                <li key={attempt.id} className="flex flex-col gap-3 rounded-2xl border border-forest-900/10 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
                     <p className="font-semibold text-forest-950">
                       {attempt.rank}. {attempt.realtor.user.name}
                     </p>
-                    <p className="text-sm text-muted">
+                    <p className="break-words text-sm text-muted">
                       {attempt.realtor.brokerage} · {attempt.realtor.rating.toFixed(1)} · sample licence{" "}
                       {attempt.realtor.licenceNumber}
                     </p>
@@ -262,7 +262,7 @@ export default async function ShowingPage({
           {isBuyer && showing.status !== SHOWING_STATUS.CANCELLED && showing.status !== SHOWING_STATUS.COMPLETED ? (
             <form action={cancelShowing}>
               <input type="hidden" name="showingId" value={showing.id} />
-              <button className={btnDanger} type="submit">
+              <button className={`${btnDanger} w-full sm:w-auto`} type="submit">
                 Cancel this showing
               </button>
             </form>
@@ -271,7 +271,7 @@ export default async function ShowingPage({
           {isBuyer && isClaimedShowing(showing.status) ? (
             <form action={completeShowing}>
               <input type="hidden" name="showingId" value={showing.id} />
-              <button className={btnGhost} type="submit">
+              <button className={`${btnGhost} w-full sm:w-auto`} type="submit">
                 Mark the visit complete
               </button>
             </form>

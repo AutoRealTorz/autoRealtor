@@ -34,7 +34,7 @@ test.describe("public browse", () => {
     await expect(firstPrice).toBeVisible();
 
     await page.locator('input[placeholder="Address, sample ID, neighbourhood"]').locator("visible=true").fill("zzzz-no-such-home");
-    await expect(page.getByText("No sample homes match those filters.")).toBeVisible();
+    await expect(page.getByText("No sample homes match")).toBeVisible();
     await guards.assertClean();
   });
 

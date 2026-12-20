@@ -12,13 +12,14 @@ export default function PasteListingPage() {
   const slot = nextSharedShowingSlot();
   const minDate = halifaxDateInputValue(new Date());
   return (
-    <Container className="py-12">
+    <Container className="py-8 lg:py-12">
+      <div className="mx-auto max-w-2xl">
       <PageIntro
         eyebrow="Your own address"
         title="Paste a listing the board does not have."
         lede="There is no live listing feed in this version. Type an address, pick the neighbourhood, and the same matcher runs. Treat anything you type here as demo data."
       />
-      <Panel className="mt-8 max-w-2xl">
+      <Panel className="mt-8">
         <Suspense fallback={<p className="text-sm text-muted">Loading showing form…</p>}>
           <ShowingRequestForm
             returnTo="/listings/paste"
@@ -47,6 +48,7 @@ export default function PasteListingPage() {
           </ShowingRequestForm>
         </Suspense>
       </Panel>
+      </div>
     </Container>
   );
 }

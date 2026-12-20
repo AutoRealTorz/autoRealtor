@@ -5,7 +5,7 @@ import { assignFallbackShowing, runExpiredOffers } from "@/app/actions/showings"
 import { updateOfferTimeout } from "@/app/actions/settings";
 import { Flash } from "@/components/flash";
 import { StatusPill } from "@/components/status-pill";
-import { Container, PageIntro, Panel, btnGhost, btnPrimary, inputClass } from "@/components/ui";
+import { Container, EmptyState, PageIntro, Panel, btnGhost, btnPrimary, inputClass } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ROLES, SERVICE_LABEL, SHOWING_LABEL, SHOWING_STATUS, homeForRole, queryValue } from "@/lib/domain";
@@ -72,7 +72,10 @@ export default async function AdminPage({
           <h2 className="font-serif text-2xl text-forest-950">Offer timeout</h2>
           <p className="mt-2 text-sm text-muted">Unclaimed offers expire after this many minutes, then escalate.</p>
           <form action={updateOfferTimeout} className="mt-4 flex flex-wrap items-end gap-2">
-            <input className={inputClass} name="timeoutMinutes" type="number" min={1} max={1440} defaultValue={timeoutMinutes} />
+            <label className="w-full max-w-40">
+              <span className="sr-only">Timeout minutes</span>
+              <input className={inputClass} name="timeoutMinutes" type="number" min={1} max={1440} defaultValue={timeoutMinutes} />
+            </label>
             <button className={btnPrimary} type="submit">
               Save timeout
             </button>
@@ -85,7 +88,11 @@ export default async function AdminPage({
         </Panel>
         <Panel>
           <h2 className="font-serif text-2xl text-forest-950">Broker fallback queue</h2>
-          {fallbackTotal === 0 ? <p className="mt-2 text-sm text-muted">No showings are waiting on the broker.</p> : null}
+          {fallbackTotal === 0 ? (
+            <div className="mt-3">
+              <p className="text-sm text-muted">No showings are waiting on the broker.</p>
+            </div>
+          ) : null}
           {fallbackTotal > fallback.length ? (
             <p className="mt-2 text-sm text-muted">Showing the first {fallback.length} of {fallbackTotal} fallback requests.</p>
           ) : null}
@@ -127,7 +134,25 @@ export default async function AdminPage({
 
       <section className="mt-10">
         <h2 className="font-serif text-3xl text-forest-950">Showings</h2>
-        <div className="mt-4 overflow-x-auto rounded-3xl border border-forest-900/10 bg-white">
+        <div className="mt-4 grid gap-3 md:hidden">
+          {showings.map((showing) => (
+            <Panel key={showing.id}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <Link className="font-semibold text-forest-950 underline-offset-4 hover:underline" href={`/showings/${showing.id}`}>
+                    {showing.addressLabel}
+                  </Link>
+                  <p className="mt-1 text-sm text-muted">{formatHalifax(showing.startsAt)}</p>
+                  <p className="mt-1 text-sm text-forest-800">
+                    {showing.buyer.name} · {showing.realtor?.user.name ?? "No agent"}
+                  </p>
+                </div>
+                <StatusPill status={showing.status} label={SHOWING_LABEL[showing.status] ?? showing.status} />
+              </div>
+            </Panel>
+          ))}
+        </div>
+        <div className="table-scroll mt-4 hidden rounded-3xl border border-forest-900/10 bg-white md:block">
           <table className="min-w-full text-left text-sm">
             <thead className="border-b border-forest-900/10 text-xs uppercase tracking-wider text-muted">
               <tr>
@@ -162,7 +187,25 @@ export default async function AdminPage({
 
       <section className="mt-10">
         <h2 className="font-serif text-3xl text-forest-950">Services</h2>
-        <div className="mt-4 overflow-x-auto rounded-3xl border border-forest-900/10 bg-white">
+        <div className="mt-4 grid gap-3 md:hidden">
+          {services.length === 0 ? <EmptyState title="No service bookings yet" body="Inspection, radon, lawyer, mortgage, and insurance requests will appear here." /> : null}
+          {services.map((service) => (
+            <Panel key={service.id}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-semibold text-forest-950">{humanizeToken(service.kind)}</p>
+                  <p className="mt-1 text-sm text-muted">{service.journey.addressLabel}</p>
+                  <p className="mt-1 text-sm text-forest-800">
+                    {service.journey.buyer.name} · {service.providerName}
+                  </p>
+                  <p className="mt-1 text-sm text-muted">{service.scheduledFor ?? "No date yet"}</p>
+                </div>
+                <StatusPill status={service.status} label={SERVICE_LABEL[service.status] ?? service.status} />
+              </div>
+            </Panel>
+          ))}
+        </div>
+        <div className="table-scroll mt-4 hidden rounded-3xl border border-forest-900/10 bg-white md:block">
           <table className="min-w-full text-left text-sm">
             <thead className="border-b border-forest-900/10 text-xs uppercase tracking-wider text-muted">
               <tr>
@@ -186,7 +229,7 @@ export default async function AdminPage({
                 <tr key={service.id} className="border-b border-forest-900/5 last:border-0">
                   <td className="px-4 py-3">{service.journey.buyer.name}</td>
                   <td className="px-4 py-3">{service.journey.addressLabel}</td>
-                  <td className="px-4 py-3">{service.kind}</td>
+                  <td className="px-4 py-3">{humanizeToken(service.kind)}</td>
                   <td className="px-4 py-3">{service.providerName}</td>
                   <td className="px-4 py-3">{service.scheduledFor ?? "—"}</td>
                   <td className="px-4 py-3">
@@ -208,4 +251,12 @@ export default async function AdminPage({
       </section>
     </Container>
   );
+}
+
+function humanizeToken(value: string) {
+  return value
+    .toLowerCase()
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
 }

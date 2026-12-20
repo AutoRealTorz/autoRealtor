@@ -73,7 +73,7 @@ describe("mobile UX helpers", () => {
     };
     expect(manifest.name).toBe("Gondova");
     expect(manifest.display).toBe("standalone");
-    expect(manifest.theme_color).toBe("#071510");
+    expect(manifest.theme_color).toBe("#152C22");
     expect(manifest.start_url).toBe("/");
   });
 });

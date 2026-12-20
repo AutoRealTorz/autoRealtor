@@ -123,6 +123,12 @@ model Listing {
   taxHistoryJson        String
   priceHistoryJson      String
   source                String   @default("sample-idx")
+  externalSource        String?
+  externalKey           String?
+  lastSyncedAt          DateTime?
+  listingBrokerage      String?
+  externalModifiedAt    DateTime?
+  listingUrl            String?
 
   showings     Showing[]
   journeys     PurchaseJourney[]
@@ -130,6 +136,7 @@ model Listing {
   transactions TransactionFile[]
   alertHits    AlertHit[]
 
+  @@unique([externalSource, externalKey])
   @@index([status])
   @@index([city])
   @@index([neighbourhood])
@@ -143,6 +150,8 @@ model Listing {
   @@index([featured, status])
   @@index([beds])
   @@index([baths])
+  @@index([externalSource, status])
+  @@index([lastSyncedAt])
 }
 
 model Favorite {
@@ -541,4 +550,24 @@ model PhoneVerificationCode {
 
   @@index([phone, createdAt])
   @@index([userId])
+}
+
+model SyncRun {
+  id           String    @id @default(cuid())
+  source       String
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+  dryRun       Boolean   @default(false)
+  status       String    @default("RUNNING")
+  inserted     Int       @default(0)
+  updated      Int       @default(0)
+  deactivated  Int       @default(0)
+  skipped      Int       @default(0)
+  errors       Int       @default(0)
+  errorSummary String?
+  watermark    String?
+  statsJson    String?
+
+  @@index([source, startedAt])
+  @@index([status, startedAt])
 }

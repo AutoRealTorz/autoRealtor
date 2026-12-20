@@ -22,7 +22,8 @@
     "db:postgres:schema": "node scripts/sync-postgres-schema.mjs",
     "db:push:pg": "prisma db push --schema prisma/schema.postgresql.prisma",
     "db:seed:pg": "prisma generate --schema prisma/schema.postgresql.prisma && tsx prisma/seed.ts",
-    "setup": "node scripts/setup.mjs"
+    "setup": "node scripts/setup.mjs",
+    "ddf:sync": "node scripts/ddf-sync.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

@@ -15,6 +15,7 @@ import { zonedDateTimeToUtc } from "../src/lib/time";
 const prisma = new PrismaClient();
 
 async function main() {
+  await prisma.syncRun.deleteMany();
   await prisma.outboxJob.deleteMany();
   await prisma.auditLog.deleteMany();
   await prisma.signatureEvent.deleteMany();
