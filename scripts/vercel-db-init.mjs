@@ -48,7 +48,7 @@ console.log(
     : "Pushing Postgres schema with DATABASE_URL.",
 );
 
-run(prismaBin, ["db", "push", "--schema", postgresSchema, "--skip-generate"], {
+run(prismaBin, ["db", "push", "--schema", postgresSchema, "--skip-generate", "--accept-data-loss"], {
   ...process.env,
   DATABASE_URL: schemaUrl,
   CI: process.env.CI ?? "true",

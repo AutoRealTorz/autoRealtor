@@ -47,6 +47,7 @@ describe("P1 scalability", () => {
     expect(init).toContain('NEXT_PUBLIC_DEMO_MODE === "true"');
     expect(init).toContain("prisma.listing.count()");
     expect(init).toContain("--skip-generate");
+    expect(init).toContain("--accept-data-loss");
     const postgis = readFileSync(resolve("prisma/postgres/postgis.sql"), "utf8");
     expect(postgis).toContain("GIST");
   });

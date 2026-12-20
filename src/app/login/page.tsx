@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { login } from "@/app/actions/auth";
 import { DemoSignIn } from "@/components/demo-sign-in";
 import { Flash } from "@/components/flash";
+import { Logo } from "@/components/marks";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Container, Field, PageIntro, Panel, btnPrimary, inputClass } from "@/components/ui";
 import { getSession } from "@/lib/auth";
@@ -26,6 +27,9 @@ export default async function LoginPage({
 
   return (
     <Container className="py-12">
+      <div className="mb-6">
+        <Logo tone="light" />
+      </div>
       <PageIntro
         eyebrow={demoMode ? "Demo access" : "Account"}
         title={demoMode ? "Sign in as a buyer, an agent, or the admin." : "Sign in to Gondova."}

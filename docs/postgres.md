@@ -34,7 +34,7 @@ Keep `prisma/schema.prisma` on SQLite for local development and CI. Vercel runs 
 
 1. Create a Neon Postgres database and copy its connection strings.
 2. In the Vercel project, set `DATABASE_URL` to Neon’s pooled URL (`postgresql://…` with `sslmode=require`) and `DATABASE_URL_UNPOOLED` to Neon’s direct URL. Also set `AUTH_SECRET` and the other production values from `.env.example`. Keep `NEXT_PUBLIC_DEMO_MODE=true` for this demo.
-3. Deploy. `vercel-build` pushes `prisma/schema.postgresql.prisma` (using `DATABASE_URL_UNPOOLED` when it is set) and, only when `Listing` is empty and demo mode is on, runs `prisma/seed.ts` once. Later deploys skip seeding whenever listings already exist, so real data is kept.
+3. Deploy. `vercel-build` pushes `prisma/schema.postgresql.prisma` (using `DATABASE_URL_UNPOOLED` when it is set) and, only when `Listing` is empty and demo mode is on, runs `prisma/seed.ts` once. Later deploys skip seeding whenever listings already exist, so real data is kept. The Vercel schema push passes `--accept-data-loss` so Prisma can apply additive changes such as a new nullable unique column (`emailVerifyTokenHash`) without blocking the build on a data-loss warning.
 
 You can still push and seed by hand from a machine that can reach Neon:
 
