@@ -30,20 +30,20 @@ SQLite migrations in `prisma/migrations` stay the local/CI path. Do not run thos
 
 ## 3. Deploy on Vercel with Neon
 
-Keep `prisma/schema.prisma` on SQLite for local development and CI. Vercel runs the `vercel-build` script, which generates the Prisma client from `prisma/schema.postgresql.prisma` and then runs `next build`.
+Keep `prisma/schema.prisma` on SQLite for local development and CI. Vercel runs the `vercel-build` script, which generates the Prisma client from `prisma/schema.postgresql.prisma`, initializes the database, and then runs `next build`.
 
-1. Create a Neon Postgres database and copy its connection string.
-2. In the Vercel project, set `DATABASE_URL` to that Neon URL (`postgresql://…` with `sslmode=require`). Also set `AUTH_SECRET` and the other production values from `.env.example`.
-3. From a machine that can reach Neon, with `DATABASE_URL` exported:
+1. Create a Neon Postgres database and copy its connection strings.
+2. In the Vercel project, set `DATABASE_URL` to Neon’s pooled URL (`postgresql://…` with `sslmode=require`) and `DATABASE_URL_UNPOOLED` to Neon’s direct URL. Also set `AUTH_SECRET` and the other production values from `.env.example`. Keep `NEXT_PUBLIC_DEMO_MODE=true` for this demo.
+3. Deploy. `vercel-build` pushes `prisma/schema.postgresql.prisma` (using `DATABASE_URL_UNPOOLED` when it is set) and, only when `Listing` is empty and demo mode is on, runs `prisma/seed.ts` once. Later deploys skip seeding whenever listings already exist, so real data is kept.
+
+You can still push and seed by hand from a machine that can reach Neon:
 
 ```bash
 npm run db:push:pg
 npm run db:seed:pg
 ```
 
-4. Deploy. Listing detail pages call Prisma during `generateStaticParams`, so the Neon schema and seed data must exist before the first production build.
-
-Neon’s pooled URL is fine for the app runtime. If `prisma db push` fails through a transaction-mode pooler, point `DATABASE_URL` at Neon’s direct (unpooled) URL for the push and seed commands.
+Neon’s pooled URL is fine for the app runtime. Schema push prefers the unpooled URL because transaction-mode poolers can reject Prisma DDL.
 
 ## 4. Switch back to SQLite
 

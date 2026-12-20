@@ -35,6 +35,15 @@ describe("P1 scalability", () => {
     expect(schema).toContain("model OutboxJob");
     const guide = readFileSync(resolve("docs/postgres.md"), "utf8");
     expect(guide).toContain("connection_limit");
+    const pkg = JSON.parse(readFileSync(resolve("package.json"), "utf8")) as {
+      scripts: Record<string, string>;
+    };
+    expect(pkg.scripts["vercel-build"]).toContain("scripts/vercel-db-init.mjs");
+    const init = readFileSync(resolve("scripts/vercel-db-init.mjs"), "utf8");
+    expect(init).toContain("DATABASE_URL_UNPOOLED");
+    expect(init).toContain('NEXT_PUBLIC_DEMO_MODE === "true"');
+    expect(init).toContain("prisma.listing.count()");
+    expect(init).toContain("--skip-generate");
     const postgis = readFileSync(resolve("prisma/postgres/postgis.sql"), "utf8");
     expect(postgis).toContain("GIST");
   });
