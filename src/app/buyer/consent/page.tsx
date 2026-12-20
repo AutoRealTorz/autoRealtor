@@ -26,6 +26,7 @@ export default async function ConsentCentrePage({
     where: { id: session.userId },
     include: { consents: { orderBy: { createdAt: "desc" } } },
   });
+  const wwrei = user.consents.find((consent) => consent.kind === "WWREI" && !consent.withdrawnAt);
   const status = consentStatusLabel(
     user.consents.map((consent) => ({
       kind: consent.kind,
@@ -54,6 +55,20 @@ export default async function ConsentCentrePage({
           <Flash message={queryValue(query.error)} />
         </div>
       ) : null}
+
+      <Panel className="mt-8">
+        <h2 className="font-serif text-2xl text-forest-950">Working With the Real Estate Industry</h2>
+        {wwrei ? (
+          <>
+            <p className="mt-2 text-sm text-forest-900">Acknowledged {formatHalifax(wwrei.createdAt)}</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{wwrei.textShown}</p>
+          </>
+        ) : (
+          <p className="mt-2 text-sm text-muted">
+            No WWREI acknowledgment is on file yet. Gondova requires this disclosure before a showing request or buyer registration.
+          </p>
+        )}
+      </Panel>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <Panel>

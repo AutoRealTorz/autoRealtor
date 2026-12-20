@@ -43,8 +43,8 @@ export function DemoModeBanner({ enabled }: { enabled: boolean }) {
     >
       <div className="mx-auto flex max-w-6xl items-start justify-between gap-3">
         <p className="text-xs leading-relaxed sm:text-sm">
-          Sample Nova Scotia listings are displayed while live MLS integration is prepared. These homes are for
-          demonstration and are not for sale.{" "}
+          Sample Nova Scotia listings are displayed while a future CREA DDF listing feed is prepared. These homes are for
+          demonstration, are not live inventory, and are not for sale.{" "}
           <Link className="font-semibold underline-offset-4 hover:underline" href="/faq">
             Why sample data?
           </Link>

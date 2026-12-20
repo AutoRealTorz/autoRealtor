@@ -39,6 +39,7 @@ export function MapPreviewCard({
             {formatCount(listing.beds)} bd · {formatCount(listing.baths)} ba · {listing.sqft.toLocaleString("en-CA")} sq ft
           </p>
           <p className="mt-1 text-xs font-medium text-forest-800">Est. cashback {formatCad(cashback)}</p>
+          <p className="mt-1 text-[11px] leading-snug text-muted">Estimate only · NSREC and lender rules apply</p>
         </div>
       </div>
       <div className="px-3 pb-3">

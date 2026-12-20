@@ -3,7 +3,11 @@ import Link from "next/link";
 import { Container, PageIntro, Panel, btnGhost } from "@/components/ui";
 import { BROKERAGE_ATTRIBUTION, CASHBACK_DISCLAIMER, CASHBACK_TERMS } from "@/lib/copy";
 
-export const metadata: Metadata = { title: "Cashback terms" };
+export const metadata: Metadata = {
+  title: "Cashback terms",
+  description:
+    "Buyer rebate terms: NSREC rules, lender approval, written buyer representation agreement, and brokerage payment of rebates over $500.",
+};
 
 export default function CashbackTermsPage() {
   return (

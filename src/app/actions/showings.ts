@@ -103,7 +103,6 @@ async function ensureBuyer(formData: FormData, returnTo: string) {
     return { user: existing, created: true, claimToken };
   }
 
-  const marketingConsent = formData.get("marketingConsent") === "on";
   try {
     const user = await prisma.user.create({
       data: {
@@ -112,44 +111,11 @@ async function ensureBuyer(formData: FormData, returnTo: string) {
         phone: normalizePhoneE164(parsed.contact.phone) ?? parsed.contact.phone,
         passwordHash: await hashPassword(randomBytes(24).toString("hex")),
         role: "BUYER",
-        marketingConsent,
+        marketingConsent: false,
         unsubscribeToken: newUnsubscribeToken(),
         emailVerifiedAt: null,
       },
     });
-    await prisma.consentRecord.create({
-      data: {
-        userId: user.id,
-        kind: "WWREI",
-        channel: "WEB",
-        consentType: "EXPRESS",
-        source: "SHOWING_INQUIRY",
-        purpose: "AGENCY",
-        textShown: WWREI_TEXT,
-      },
-    });
-    if (marketingConsent) {
-      await prisma.consentRecord.create({
-        data: {
-          userId: user.id,
-          kind: "MARKETING",
-          channel: "EMAIL_SMS",
-          consentType: "EXPRESS",
-          source: "SHOWING_INQUIRY",
-          purpose: "ALERTS",
-          textShown: EXPRESS_ALERT_CONSENT_TEXT,
-        },
-      });
-      await appendAudit({
-        actorId: user.id,
-        actorRole: "BUYER",
-        eventType: AUDIT_EVENT.CASL_CONSENT,
-        entityType: "User",
-        entityId: user.id,
-        summary: `${user.name} gave express consent for alerts and marketing.`,
-        payload: { consentType: "EXPRESS", purpose: "ALERTS" },
-      });
-    }
     const claimToken = await issueClaimToken(user.id);
     return { user, created: true, claimToken };
   } catch (error) {
@@ -233,6 +199,42 @@ export async function bookShowing(formData: FormData) {
   }
 
   const { user, created, claimToken } = await ensureBuyer(formData, returnTo);
+
+  await prisma.consentRecord.create({
+    data: {
+      userId: user.id,
+      kind: "WWREI",
+      channel: "WEB",
+      consentType: "EXPRESS",
+      source: "SHOWING_INQUIRY",
+      purpose: "AGENCY",
+      textShown: WWREI_TEXT,
+    },
+  });
+
+  if (formData.get("marketingConsent") === "on") {
+    await prisma.consentRecord.create({
+      data: {
+        userId: user.id,
+        kind: "MARKETING",
+        channel: "EMAIL_SMS",
+        consentType: "EXPRESS",
+        source: "SHOWING_INQUIRY",
+        purpose: "ALERTS",
+        textShown: EXPRESS_ALERT_CONSENT_TEXT,
+      },
+    });
+    await prisma.user.update({ where: { id: user.id }, data: { marketingConsent: true } });
+    await appendAudit({
+      actorId: user.id,
+      actorRole: "BUYER",
+      eventType: AUDIT_EVENT.CASL_CONSENT,
+      entityType: "User",
+      entityId: user.id,
+      summary: `${user.name} gave express consent for alerts and marketing.`,
+      payload: { consentType: "EXPRESS", purpose: "ALERTS" },
+    });
+  }
 
   const submittedPhone = String(formData.get("phone") ?? user.phone ?? "").trim();
   const normalizedPhone = submittedPhone ? normalizePhoneE164(submittedPhone) : null;

@@ -2,9 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CashbackCalculator } from "@/components/cashback-calculator";
 import { Container, PageIntro, Panel, btnGhost } from "@/components/ui";
-import { CASHBACK_TERMS } from "@/lib/copy";
+import { BROKERAGE_ATTRIBUTION, CASHBACK_TERMS } from "@/lib/copy";
+import { pageMetadata } from "@/lib/seo";
+import { CASHBACK_ELIGIBILITY_NOTE } from "@/lib/trust-content";
 
-export const metadata: Metadata = { title: "Cashback estimate" };
+export const metadata: Metadata = pageMetadata({
+  title: "Cashback estimate",
+  description:
+    "Estimate 50% buy-side cashback. Figures are estimates only and subject to NSREC rules, lender approval, and a written buyer representation agreement.",
+  path: "/cashback",
+});
 export const revalidate = 300;
 
 export default function CashbackPage() {
@@ -13,8 +20,10 @@ export default function CashbackPage() {
       <PageIntro
         eyebrow="Estimate only"
         title="Half the buy-side commission."
-        lede="The calculator multiplies the price by the buy-side rate, then by 50%. The rate starts at 2.5% and you can change it. Nothing here is an offer, a rebate approval, or legal advice."
+        lede="The calculator multiplies the price by the buy-side rate, then by 50%. The rate starts at 2.5% and you can change it. Figures are estimates only, not financial, tax, or legal advice, and not an offer."
       />
+      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-forest-900">{CASHBACK_ELIGIBILITY_NOTE}</p>
+      <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">{BROKERAGE_ATTRIBUTION}</p>
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         <Panel>
           <CashbackCalculator initialPrice={689000} />

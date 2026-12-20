@@ -84,7 +84,7 @@ export function mapDdfProperty(property: DdfProperty, options: MapPropertyOption
     lotSqft: lotSqft(property),
     propertyType,
     yearBuilt: integer(property.YearBuilt) ?? 0,
-    description: text(property.PublicRemarks) ?? `${address} listing from the CREA DDF feed.`,
+    description: text(property.PublicRemarks) ?? `${address} listing from a CREA DDF feed after brokerage approval.`,
     fakeMlsNumber: mls,
     featured: false,
     status: mapStatus(property.StandardStatus),

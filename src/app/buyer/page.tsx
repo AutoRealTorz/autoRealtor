@@ -27,7 +27,7 @@ export default async function BuyerPage({
   const verified = queryValue(query.verified) === "1";
   const page = parsePageParams(query);
 
-  const [showings, showingTotal, journeys, journeyTotal, favorites, unread] = await Promise.all([
+  const [showings, showingTotal, journeys, journeyTotal, favorites, unread, wwrei] = await Promise.all([
     prisma.showing.findMany({
       where: { buyerId: session.userId },
       orderBy: { startsAt: "desc" },
@@ -46,6 +46,10 @@ export default async function BuyerPage({
     prisma.purchaseJourney.count({ where: { buyerId: session.userId } }),
     prisma.favorite.count({ where: { userId: session.userId } }),
     prisma.message.count({ where: { userId: session.userId, channel: "IN_APP", readAt: null } }),
+    prisma.consentRecord.findFirst({
+      where: { userId: session.userId, kind: "WWREI", withdrawnAt: null },
+      orderBy: { createdAt: "desc" },
+    }),
   ]);
 
   const now = new Date();
@@ -62,6 +66,14 @@ export default async function BuyerPage({
           Your email is verified. You can request showings, save homes, and track your file from here.
         </p>
       ) : null}
+      <p className="mt-6 text-sm text-forest-800">
+        {wwrei
+          ? `Working With the Real Estate Industry acknowledged ${formatHalifax(wwrei.createdAt)}.`
+          : "Working With the Real Estate Industry has not been acknowledged yet. A showing request will ask for it."}{" "}
+        <Link className="underline-offset-4 hover:underline" href="/buyer/consent">
+          Consent history
+        </Link>
+      </p>
       {requested ? (
         <p className="mt-6 rounded-2xl border border-forest-600/30 bg-forest-100 px-4 py-3 text-sm text-forest-950">
           Your showing request is in. A confirmation is in your message log, and a licensed agent can accept it from the dispatch board.

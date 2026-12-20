@@ -1,4 +1,4 @@
-import { commercialFooter, senderIdentification } from "@/lib/casl";
+import { commercialFooter, senderIdentification, smsSenderIdentification, unsubscribeUrl } from "@/lib/casl";
 
 export type MessageVars = {
   buyerFirstName: string;
@@ -30,11 +30,22 @@ function transactionalFooter(): string {
   return `\n\n${senderIdentification()}\nThis is a transactional confirmation about a request you made.`;
 }
 
+function transactionalSms(body: string): string {
+  return `${body} ${smsSenderIdentification()}. Transactional message.`;
+}
+
 function commercialClose(vars: MessageVars): string {
   if (!vars.unsubscribeToken) {
-    return `\n\n${senderIdentification()}`;
+    return `\n\n${senderIdentification()}\nUnsubscribe from the Gondova consent centre.`;
   }
   return commercialFooter(vars.unsubscribeToken, vars.origin);
+}
+
+function commercialSms(body: string, vars: MessageVars): string {
+  const unsubscribe = vars.unsubscribeToken
+    ? `Unsubscribe: ${unsubscribeUrl(vars.unsubscribeToken, vars.origin)}.`
+    : "Unsubscribe from the Gondova consent centre.";
+  return `${body} ${smsSenderIdentification()}. ${unsubscribe}`;
 }
 
 export function renderShowingRequested(vars: MessageVars): RenderedMessage {
@@ -51,7 +62,9 @@ export function renderShowingRequested(vars: MessageVars): RenderedMessage {
       "A licensed agent with the brokerage will confirm a time. This message is a demo confirmation, not a booked appointment with the listing brokerage.",
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `Gondova: We got your showing request for ${vars.listingAddress}. A licensed agent will confirm shortly. ${vars.brokerage || BROKERAGE}.`,
+    smsBody: transactionalSms(
+      `Gondova: We got your showing request for ${vars.listingAddress}. A licensed agent will confirm shortly. ${vars.brokerage || BROKERAGE}.`,
+    ),
   };
 }
 
@@ -68,7 +81,7 @@ export function renderRealtorAccepted(vars: MessageVars): RenderedMessage {
       "The time still needs to be booked with the listing brokerage in ShowingTime. We will send another note when it is confirmed.",
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `Gondova: ${realtor} claimed your request for ${vars.listingAddress}. ShowingTime booking is next.`,
+    smsBody: transactionalSms(`Gondova: ${realtor} claimed your request for ${vars.listingAddress}. ShowingTime booking is next.`),
   };
 }
 
@@ -82,12 +95,12 @@ export function renderShowingConfirmed(vars: MessageVars): RenderedMessage {
       `Hi ${first},`,
       "",
       `Your showing at ${vars.listingAddress} is confirmed for ${when}.`,
-      vars.realtorName ? `${vars.realtorName} will meet you there.` : "Your agent will meet you there.",
+      vars.realtorName ? `${vars.realtorName} will meet you there.` : "Your licensed agent will meet you there.",
       "",
       "Please review the Working With the Real Estate Industry disclosure before the visit if you have not already.",
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `Gondova: Showing confirmed at ${vars.listingAddress} for ${when.replace(/\.$/, "")}.`,
+    smsBody: transactionalSms(`Gondova: Showing confirmed at ${vars.listingAddress} for ${when.replace(/\.$/, "")}.`),
   };
 }
 
@@ -106,7 +119,7 @@ export function renderAccountCreated(vars: MessageVars): RenderedMessage {
       "The link expires in 24 hours. If you did not request a showing, ignore this message.",
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `Gondova: Claim your buyer account and set a password: ${claim}`,
+    smsBody: transactionalSms(`Gondova: Claim your buyer account and set a password: ${claim}`),
   };
 }
 
@@ -124,7 +137,7 @@ export function renderEmailVerification(vars: MessageVars): RenderedMessage {
       "The link expires in 24 hours. If you did not create an account, ignore this message.",
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `Gondova: Verify your email: ${verify}`,
+    smsBody: transactionalSms(`Gondova: Verify your email: ${verify}`),
   };
 }
 
@@ -133,7 +146,7 @@ export function renderPhoneOtp(code: string): RenderedMessage {
     template: "phone_otp",
     subject: "Your Gondova verification code",
     emailBody: [`Your Gondova verification code is ${code}.`, "It expires in 10 minutes.", transactionalFooter()].join("\n"),
-    smsBody: `Gondova verification code: ${code}. It expires in 10 minutes.`,
+    smsBody: transactionalSms(`Gondova verification code: ${code}. It expires in 10 minutes.`),
   };
 }
 
@@ -151,7 +164,7 @@ export function renderPasswordReset(vars: MessageVars): RenderedMessage {
       "If you did not ask for a reset, ignore this message.",
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `Gondova: Reset your password: ${reset}`,
+    smsBody: transactionalSms(`Gondova: Reset your password: ${reset}`),
   };
 }
 
@@ -166,7 +179,7 @@ export function renderShowingCancelled(vars: MessageVars): RenderedMessage {
       `The buyer cancelled the showing at ${vars.listingAddress} (${vars.preferredTimes}).`,
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `Gondova: The buyer cancelled the showing at ${vars.listingAddress}.`,
+    smsBody: transactionalSms(`Gondova: The buyer cancelled the showing at ${vars.listingAddress}.`),
   };
 }
 
@@ -184,7 +197,10 @@ export function renderSavedSearchAlert(vars: MessageVars): RenderedMessage {
       "You asked for these alerts. This is a commercial message under CASL.",
       commercialClose(vars),
     ].join("\n"),
-    smsBody: `Gondova alert: ${vars.alertSummary || "A home matches your saved search."} Unsubscribe: ${vars.unsubscribeToken ? `/unsubscribe/${vars.unsubscribeToken}` : "buyer portal"}. ${vars.brokerage || BROKERAGE}.`,
+    smsBody: commercialSms(
+      `Gondova alert: ${vars.alertSummary || "A home matches your saved search."} ${vars.brokerage || BROKERAGE}.`,
+      vars,
+    ),
   };
 }
 
@@ -196,10 +212,10 @@ export function renderOfferEscalated(vars: MessageVars): RenderedMessage {
     emailBody: [
       `Hi ${first},`,
       "",
-      `The previous agent did not claim ${vars.listingAddress} in time. We offered it to the next available matched agent.`,
+      `The previous licensed agent did not claim ${vars.listingAddress} in time. We offered it to the next available matched licensed agent.`,
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `Gondova: Your showing request for ${vars.listingAddress} moved to the next agent.`,
+    smsBody: transactionalSms(`Gondova: Your showing request for ${vars.listingAddress} moved to the next licensed agent.`),
   };
 }
 
@@ -211,9 +227,9 @@ export function renderFallbackQueued(vars: MessageVars): RenderedMessage {
     emailBody: [
       `Hi ${first},`,
       "",
-      `No matched agent claimed the showing for ${vars.listingAddress}. The request is in the broker fallback queue.`,
+      `No matched licensed agent claimed the showing for ${vars.listingAddress}. The request is in the broker fallback queue.`,
       transactionalFooter(),
     ].join("\n"),
-    smsBody: `Gondova: No agent claimed ${vars.listingAddress}. The brokerage will follow up.`,
+    smsBody: transactionalSms(`Gondova: No licensed agent claimed ${vars.listingAddress}. The brokerage will follow up.`),
   };
 }

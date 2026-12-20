@@ -151,7 +151,7 @@ export function listingJsonLd(listing: ListingDetail, demoListings = isDemoListi
           "@type": "Offer",
           price: listing.price,
           priceCurrency: "CAD",
-          availability: offerAvailability(listing.status),
+          availability: demoListings ? "https://schema.org/Discontinued" : offerAvailability(listing.status),
           url,
         },
       },

@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { Field, inputClass } from "@/components/ui";
-import { estimateClosingCosts, estimateMortgage } from "@/lib/closing";
+import { CALCULATOR_DISCLAIMER } from "@/lib/copy";
+import { NS_DTT_SCHEDULE_NOTE, estimateClosingCosts, estimateMortgage } from "@/lib/closing";
 import { formatCad } from "@/lib/format";
+import { NS_MUNICIPALITIES, findNsMunicipality } from "@/lib/ns-dtt";
 
 export function PaymentEstimator({
   price,
@@ -21,6 +23,9 @@ export function PaymentEstimator({
   const [down, setDown] = useState("20");
   const [rate, setRate] = useState("4.89");
   const [years, setYears] = useState("25");
+  const [municipalityName, setMunicipalityName] = useState(
+    findNsMunicipality(municipality)?.name ?? "Halifax Regional Municipality",
+  );
 
   let mortgage = null;
   let closing = null;
@@ -34,7 +39,7 @@ export function PaymentEstimator({
       taxesAnnual,
       condoFees,
     });
-    closing = estimateClosingCosts({ price, assessmentValue, municipality });
+    closing = estimateClosingCosts({ price, assessmentValue, municipality: municipalityName });
   } catch (error) {
     problem = error instanceof Error ? error.message : "Check the payment inputs.";
   }
@@ -52,6 +57,15 @@ export function PaymentEstimator({
           <input className={inputClass} value={years} onChange={(event) => setYears(event.target.value)} />
         </Field>
       </div>
+      <Field label="Municipality for deed transfer tax" hint="Nova Scotia has 49 municipal rates.">
+        <select className={inputClass} value={municipalityName} onChange={(event) => setMunicipalityName(event.target.value)}>
+          {NS_MUNICIPALITIES.map((item) => (
+            <option key={item.name} value={item.name}>
+              {item.name} · {(item.rate * 100).toFixed(2)}%
+            </option>
+          ))}
+        </select>
+      </Field>
       {mortgage && closing ? (
         <div className="space-y-3 text-sm">
           <p className="font-serif text-3xl text-forest-950">{formatCad(mortgage.monthlyTotal)} / month</p>
@@ -66,7 +80,7 @@ export function PaymentEstimator({
             <p className="mt-1 font-serif text-3xl text-gold-200">{formatCad(closing.total)}</p>
             <ul className="mt-3 space-y-1 text-sm text-cream/85">
               <li>
-                Deed transfer tax ({(closing.deedTransferRate * 100).toFixed(1)}% of {formatCad(closing.taxableAmount)}){" "}
+                Deed transfer tax ({(closing.deedTransferRate * 100).toFixed(2)}% of {formatCad(closing.taxableAmount)}){" "}
                 {formatCad(closing.deedTransferTax)}
               </li>
               <li>Legal fees estimate {formatCad(closing.legalFees)}</li>
@@ -76,8 +90,9 @@ export function PaymentEstimator({
             </ul>
           </div>
           <p className="text-xs leading-relaxed text-muted">
-            Estimates only. HRM deed transfer tax in this demo is 1.5% of the greater of price or sample assessment. Confirm
-            rates, legal fees, and mortgage numbers with your lawyer and lender.
+            {CALCULATOR_DISCLAIMER} {NS_DTT_SCHEDULE_NOTE} Halifax Regional Municipality uses the greater of price or sample
+            assessment; other municipalities use the sale price in this estimate. Confirm rates, legal fees, and mortgage
+            numbers with your lawyer and lender.
           </p>
         </div>
       ) : (

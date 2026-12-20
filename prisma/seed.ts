@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { DEFAULT_BUY_SIDE_COMMISSION_PERCENT } from "../src/lib/cashback";
 import { IMPLIED_INQUIRY_CONSENT_TEXT, impliedInquiryExpiry } from "../src/lib/casl";
+import { WWREI_TEXT } from "../src/lib/copy";
 import { buildRebateSchedule, defaultConditionDueDates } from "../src/lib/compliance";
 import { JOURNEY_TASKS } from "../src/lib/journey";
 import { SAMPLE_LISTINGS } from "../src/lib/listings/sample-feed";
@@ -193,6 +194,19 @@ async function main() {
       },
     });
   }
+
+  await prisma.consentRecord.create({
+    data: {
+      userId: avery.id,
+      kind: "WWREI",
+      channel: "WEB",
+      consentType: "EXPRESS",
+      source: "SHOWING_INQUIRY",
+      purpose: "AGENCY",
+      textShown: WWREI_TEXT,
+      createdAt: new Date("2026-11-20T15:00:00.000Z"),
+    },
+  });
 
   await prisma.consentRecord.create({
     data: {

@@ -30,7 +30,7 @@ export function ListingMobileBooking({
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate font-serif text-lg text-forest-950">{formatCad(price)}</p>
-            <p className="truncate text-xs text-forest-800">Est. cashback {formatCad(cashback)}</p>
+            <p className="truncate text-xs text-forest-800">Est. cashback {formatCad(cashback)} · estimate only</p>
           </div>
           <button
             type="button"

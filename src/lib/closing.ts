@@ -1,5 +1,13 @@
+import {
+  NS_DTT_SCHEDULE_NOTE,
+  deedTransferRateForMunicipality,
+  usesGreaterOfPriceOrAssessment,
+} from "@/lib/ns-dtt";
+
 /** HRM deed transfer tax is 1.5% of the greater of price or assessed value. Sample only. */
 export const HRM_DEED_TRANSFER_RATE = 0.015;
+
+export { NS_DTT_SCHEDULE_NOTE };
 
 export type ClosingCostInput = {
   price: number;
@@ -19,6 +27,7 @@ export type ClosingCostEstimate = {
   inspection: number;
   total: number;
   municipality: string;
+  municipalityMatched: boolean;
 };
 
 export type MortgageInput = {
@@ -47,19 +56,18 @@ function roundCents(value: number): number {
 }
 
 export function deedTransferRateFor(municipality: string): number {
-  const key = municipality.trim().toLowerCase();
-  if (key.includes("halifax") || key.includes("hrm")) return HRM_DEED_TRANSFER_RATE;
-  return 0.01;
+  return deedTransferRateForMunicipality(municipality).rate;
 }
 
 export function estimateClosingCosts(input: ClosingCostInput): ClosingCostEstimate {
   if (!Number.isFinite(input.price) || input.price < 0) {
     throw new Error("Price must be a non-negative number.");
   }
-  const municipality = input.municipality?.trim() || "Halifax Regional Municipality";
+  const resolved = deedTransferRateForMunicipality(input.municipality?.trim() || "Halifax Regional Municipality");
+  const municipality = resolved.municipality;
   const assessment = input.assessmentValue && input.assessmentValue > 0 ? input.assessmentValue : input.price;
-  const taxableAmount = Math.max(input.price, assessment);
-  const deedTransferRate = deedTransferRateFor(municipality);
+  const taxableAmount = usesGreaterOfPriceOrAssessment(municipality) ? Math.max(input.price, assessment) : input.price;
+  const deedTransferRate = resolved.rate;
   const deedTransferTax = roundCents(taxableAmount * deedTransferRate);
   const legalFees = 1850;
   const titleInsurance = 325;
@@ -77,6 +85,7 @@ export function estimateClosingCosts(input: ClosingCostInput): ClosingCostEstima
     inspection,
     total,
     municipality,
+    municipalityMatched: resolved.matched,
   };
 }
 
