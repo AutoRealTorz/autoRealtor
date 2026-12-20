@@ -55,6 +55,9 @@ export const RATE_LIMITS = {
   bookShowing: { limit: 6, windowMs: 15 * 60_000 },
   alertRun: { limit: 8, windowMs: 15 * 60_000 },
   passwordReset: { limit: 5, windowMs: 15 * 60_000 },
+  emailVerifyResend: { limit: 5, windowMs: 15 * 60_000 },
+  phoneOtpSend: { limit: 5, windowMs: 15 * 60_000 },
+  phoneOtpCheck: { limit: 10, windowMs: 15 * 60_000 },
 } as const;
 
 export async function consumeRateLimit(
@@ -71,14 +74,44 @@ export function clientIdentity(headersList: Headers, fallback = "local"): string
   return forwarded || headersList.get("x-real-ip") || fallback;
 }
 
-/** Hidden field bots fill in. Empty is required. Ready to swap for Turnstile later. */
+/** Hidden field bots fill in. Empty is required. */
 export function honeypotTripped(formData: FormData): boolean {
   const trap = String(formData.get("companyWebsite") ?? "").trim();
   return trap.length > 0;
 }
 
-export async function verifyBotCheck(_formData: FormData): Promise<boolean> {
-  // Hook for Turnstile/CAPTCHA. The honeypot is the current bot check.
-  void _formData;
-  return true;
+const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
+async function requestClientIp(): Promise<string | undefined> {
+  try {
+    const { headers } = await import("next/headers");
+    return clientIdentity(await headers());
+  } catch {
+    return undefined;
+  }
+}
+
+export async function verifyBotCheck(formData: FormData, remoteIp?: string): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  if (!secret) return true;
+
+  const token = String(formData.get("cf-turnstile-response") ?? "").trim();
+  if (!token) return false;
+
+  const body = new URLSearchParams({ secret, response: token });
+  const ip = remoteIp ?? (await requestClientIp());
+  if (ip && ip !== "local") body.set("remoteip", ip);
+
+  try {
+    const response = await fetch(TURNSTILE_VERIFY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString(),
+    });
+    if (!response.ok) return false;
+    const payload = (await response.json().catch(() => null)) as { success?: boolean } | null;
+    return payload?.success === true;
+  } catch {
+    return false;
+  }
 }

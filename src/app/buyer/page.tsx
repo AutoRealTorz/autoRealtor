@@ -24,6 +24,7 @@ export default async function BuyerPage({
   if (session.role !== ROLES.BUYER) redirect(homeForRole(session.role));
   const query = await searchParams;
   const requested = queryValue(query.requested) === "1";
+  const verified = queryValue(query.verified) === "1";
   const page = parsePageParams(query);
 
   const [showings, showingTotal, journeys, journeyTotal, favorites, unread] = await Promise.all([
@@ -56,6 +57,11 @@ export default async function BuyerPage({
         title={`Hello, ${session.name.split(" ")[0]}.`}
         lede="Showings you have requested, saved homes, messages, and the purchase files that open once an agent accepts."
       />
+      {verified ? (
+        <p className="mt-6 rounded-2xl border border-forest-600/30 bg-forest-100 px-4 py-3 text-sm text-forest-950">
+          Your email is verified. You can request showings, save homes, and track your file from here.
+        </p>
+      ) : null}
       {requested ? (
         <p className="mt-6 rounded-2xl border border-forest-600/30 bg-forest-100 px-4 py-3 text-sm text-forest-950">
           Your showing request is in. A confirmation is in your message log, and a licensed agent can accept it from the dispatch board.

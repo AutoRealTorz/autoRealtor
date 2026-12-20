@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { register } from "@/app/actions/auth";
 import { Flash } from "@/components/flash";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Container, Field, PageIntro, Panel, btnPrimary, inputClass } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { homeForRole, queryValue } from "@/lib/domain";
@@ -23,7 +24,7 @@ export default async function RegisterPage({
       <PageIntro
         eyebrow="Buyers"
         title="Create a buyer account."
-        lede="Registration is for buyers. The agent and admin accounts are seeded so the dispatch demo has known people in it."
+        lede="Registration is for buyers. After you create an account, verify the email we send before signing in. The agent and admin accounts are seeded so the dispatch demo has known people in it."
       />
       <Panel className="mt-8 max-w-lg">
         <Flash message={error} />
@@ -38,6 +39,7 @@ export default async function RegisterPage({
           <Field label="Password" hint="At least 8 characters.">
             <input className={inputClass} type="password" name="password" required minLength={8} autoComplete="new-password" />
           </Field>
+          <TurnstileWidget />
           <button className={btnPrimary} type="submit">
             Create account
           </button>

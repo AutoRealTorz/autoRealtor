@@ -1,5 +1,6 @@
 import { commercialSendDecision, type ConsentSnapshot } from "@/lib/casl";
 import { prisma } from "@/lib/db";
+import { isResendConfigured, sendResendEmail } from "./resend";
 import type { RenderedMessage } from "./templates";
 
 export type OutboundNotice = {
@@ -94,6 +95,35 @@ export class DemoMessagingAdapter implements MessagingAdapter {
   }
 }
 
+/**
+ * Live email adapter. Messages are still recorded in the demo log, then sent
+ * through Resend. SMS stays on the message log unless a Twilio OTP send runs separately.
+ */
+export class ResendMessagingAdapter extends DemoMessagingAdapter {
+  id = "resend";
+
+  async sendTransactional(notice: OutboundNotice): Promise<void> {
+    await super.sendTransactional(notice);
+    await sendResendEmail({
+      to: notice.email,
+      subject: notice.rendered.subject,
+      text: notice.rendered.emailBody,
+    });
+  }
+
+  async sendCommercial(notice: OutboundNotice): Promise<{ sent: boolean; reason?: string }> {
+    const result = await super.sendCommercial(notice);
+    if (result.sent) {
+      await sendResendEmail({
+        to: notice.email,
+        subject: notice.rendered.subject,
+        text: notice.rendered.emailBody,
+      });
+    }
+    return result;
+  }
+}
+
 export function getMessagingAdapter(): MessagingAdapter {
-  return new DemoMessagingAdapter();
+  return isResendConfigured() ? new ResendMessagingAdapter() : new DemoMessagingAdapter();
 }

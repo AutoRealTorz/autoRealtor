@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { login } from "@/app/actions/auth";
 import { DemoSignIn } from "@/components/demo-sign-in";
 import { Flash } from "@/components/flash";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Container, Field, PageIntro, Panel, btnPrimary, inputClass } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { isDemoModeEnabled } from "@/lib/demo-mode";
@@ -39,6 +40,13 @@ export default async function LoginPage({
           <h2 className="font-serif text-2xl text-forest-950">Email and password</h2>
           <Flash message={queryValue(params.error)} />
           {queryValue(params.reset) === "1" ? <Flash message="Password updated. Sign in with the new password." tone="ok" /> : null}
+          {queryValue(params.unverified) === "1" ? (
+            <p className="mt-3 text-sm">
+              <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href="/verify-email">
+                Resend the verification email
+              </Link>
+            </p>
+          ) : null}
           <form action={login} className="mt-4 space-y-4">
             {next ? <input type="hidden" name="next" value={next} /> : null}
             <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
@@ -48,6 +56,7 @@ export default async function LoginPage({
             <Field label="Password">
               <input className={inputClass} type="password" name="password" required autoComplete="current-password" />
             </Field>
+            <TurnstileWidget />
             <button className={btnPrimary} type="submit">
               Sign in
             </button>
@@ -60,6 +69,10 @@ export default async function LoginPage({
             {" · "}
             <Link className="inline-flex min-h-11 items-center font-semibold text-forest-800 underline-offset-4 hover:underline" href="/reset-password">
               Forgot password
+            </Link>
+            {" · "}
+            <Link className="inline-flex min-h-11 items-center font-semibold text-forest-800 underline-offset-4 hover:underline" href="/verify-email">
+              Verify email
             </Link>
           </p>
         </Panel>

@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { verifyEmail } from "@/app/actions/auth";
+import { Flash } from "@/components/flash";
+import { Container, PageIntro, Panel, btnPrimary } from "@/components/ui";
+import { queryValue } from "@/lib/domain";
+import { findUserByEmailVerifyToken } from "@/lib/email-verification";
+
+export const metadata: Metadata = { title: "Confirm your email" };
+
+export default async function VerifyEmailTokenPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ token: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { token } = await params;
+  const user = await findUserByEmailVerifyToken(token);
+  const error = queryValue((await searchParams).error);
+
+  return (
+    <Container className="py-12">
+      <PageIntro
+        eyebrow="Account"
+        title="Confirm your email."
+        lede="This link expires after 24 hours. Confirming signs you in to the buyer portal."
+      />
+      <Panel className="mt-8 max-w-lg">
+        <Flash message={error} />
+        {!user ? (
+          <div className="space-y-4">
+            <p className="text-sm text-forest-900">That verification link is not valid or has expired.</p>
+            <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href="/verify-email">
+              Request a new verification email
+            </Link>
+          </div>
+        ) : (
+          <form action={verifyEmail} className="mt-4 space-y-4">
+            <input type="hidden" name="token" value={token} />
+            <button className={btnPrimary} type="submit">
+              Verify email and continue
+            </button>
+          </form>
+        )}
+      </Panel>
+    </Container>
+  );
+}
