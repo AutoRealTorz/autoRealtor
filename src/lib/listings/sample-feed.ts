@@ -153,14 +153,30 @@ function taxHistory(taxesAnnual: number): HistoryPoint[] {
   }));
 }
 
-function priceHistory(price: number, listedAt: string, status: string): PriceEvent[] {
+function addDays(isoDate: string, days: number): string {
+  const next = new Date(`${isoDate}T00:00:00.000Z`);
+  next.setUTCDate(next.getUTCDate() + days);
+  return next.toISOString().slice(0, 10);
+}
+
+function priceHistory(price: number, listedAt: string, status: string, daysOnMarket: number, featured: boolean): PriceEvent[] {
   const listed = listedAt.slice(0, 10);
-  const events: PriceEvent[] = [{ date: listed, event: "Listed", price: Math.round(price * 1.03) }];
-  if (price > 500_000) {
-    events.push({ date: listed, event: "Price adjusted", price });
+  const dropped = featured || price % 50_000 === 0 || daysOnMarket >= 21;
+  const original = dropped ? Math.round(price * 1.04) : price;
+  const events: PriceEvent[] = [{ date: listed, event: "Listed", price: original }];
+  if (dropped) {
+    events.push({
+      date: addDays(listed, Math.max(3, Math.floor(daysOnMarket / 2))),
+      event: "Price adjusted",
+      price,
+    });
   }
   if (status === "PENDING" || status === "CONDITIONAL" || status === "SOLD") {
-    events.push({ date: listed, event: status === "SOLD" ? "Sold (sample)" : "Status change", price });
+    events.push({
+      date: addDays(listed, Math.max(daysOnMarket - 1, 1)),
+      event: status === "SOLD" ? "Sold (sample)" : "Status change",
+      price,
+    });
   }
   return events;
 }
@@ -215,7 +231,7 @@ function toRecord(item: Compact, index: number): SampleListingRecord {
     features: featuresFor(item),
     assessmentHistory: assessmentHistory(item.price),
     taxHistory: taxHistory(item.taxesAnnual),
-    priceHistory: priceHistory(item.price, listedAt, item.status),
+    priceHistory: priceHistory(item.price, listedAt, item.status, item.daysOnMarket, item.featured),
     source: "sample-idx",
   };
 }

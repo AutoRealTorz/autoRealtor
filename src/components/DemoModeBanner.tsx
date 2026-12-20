@@ -38,6 +38,7 @@ export function DemoModeBanner({ enabled }: { enabled: boolean }) {
 
   return (
     <div
+      data-demo-listings-banner=""
       className="border-b border-forest-900/10 bg-[#152C22] px-4 py-2.5 text-[#EFC794] sm:px-5"
       role="status"
     >

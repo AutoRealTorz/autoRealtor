@@ -30,7 +30,7 @@ test.describe("public browse", () => {
 
     await page.getByLabel("Neighbourhood").locator("visible=true").selectOption("");
     await page.getByLabel("Sort").locator("visible=true").selectOption("price-asc");
-    const firstPrice = page.locator("article").first().getByText(/^\$/);
+    const firstPrice = page.locator("article").first().getByText(/^\$[\d,]+$/);
     await expect(firstPrice).toBeVisible();
 
     await page.locator('input[placeholder="Address, sample ID, neighbourhood"]').locator("visible=true").fill("zzzz-no-such-home");
