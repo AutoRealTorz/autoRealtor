@@ -32,8 +32,8 @@ export function resolveStoragePath(key: string, root: string = vaultRoot()): str
   if (!key || key.includes("\0") || isAbsolute(key)) {
     throw new Error("Invalid storage key.");
   }
-  const resolvedRoot = resolve(root);
-  const resolved = resolve(resolvedRoot, key);
+  const resolvedRoot = resolve(/* turbopackIgnore: true */ root);
+  const resolved = resolve(/* turbopackIgnore: true */ resolvedRoot, key);
   const rel = relative(resolvedRoot, resolved);
   if (!rel || rel.startsWith("..") || isAbsolute(rel)) {
     throw new Error("Storage key is outside the vault.");
@@ -59,8 +59,8 @@ export class LocalDemoStorageAdapter implements DocumentStorageAdapter {
     for (const root of roots) {
       try {
         const path = resolveStoragePath(key, root);
-        await mkdir(dirname(path), { recursive: true });
-        await writeFile(path, bytes);
+        await mkdir(/* turbopackIgnore: true */ dirname(path), { recursive: true });
+        await writeFile(/* turbopackIgnore: true */ path, bytes);
         return;
       } catch (error) {
         lastError = error;
@@ -73,7 +73,7 @@ export class LocalDemoStorageAdapter implements DocumentStorageAdapter {
   async get(key: string): Promise<StoredObject | null> {
     for (const root of candidateRoots()) {
       try {
-        const bytes = await readFile(resolveStoragePath(key, root));
+        const bytes = await readFile(/* turbopackIgnore: true */ resolveStoragePath(key, root));
         return { key, bytes, mimeType: "application/octet-stream" };
       } catch {
         // Try the next vault root. Missing files are reported as metadata-only.

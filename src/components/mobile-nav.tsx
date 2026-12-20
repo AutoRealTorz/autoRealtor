@@ -98,11 +98,11 @@ export function MobileNav({ variant = "bar" }: { variant?: "header" | "bar" }) {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-forest-900/10 bg-paper/95 backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 h-[calc(var(--bottom-nav)+env(safe-area-inset-bottom))] border-t border-forest-900/10 bg-paper/95 backdrop-blur lg:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       aria-label="Primary"
     >
-      <ul className="grid grid-cols-4">
+      <ul className="grid h-full grid-cols-4">
         {TABS.map((tab) => {
           const href = tab.label === "Saved" ? savedHref : tab.label === "Showings" ? showingsHref : tab.label === "Account" ? accountHref : tab.href;
           const active = tab.match(pathname);

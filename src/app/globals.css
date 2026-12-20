@@ -53,6 +53,16 @@ main {
   }
 }
 
+body:has(.listing-mobile-cta) footer {
+  padding-bottom: calc(var(--bottom-nav) + 5.5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  body:has(.listing-mobile-cta) footer {
+    padding-bottom: 0;
+  }
+}
+
 img,
 svg,
 video,
