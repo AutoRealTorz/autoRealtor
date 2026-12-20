@@ -81,7 +81,7 @@ export default async function ShowingPage({
         <p className="mt-4 max-w-3xl rounded-2xl bg-gold-200/80 px-4 py-3 text-sm text-forest-950">{SAMPLE_LISTING_BANNER}</p>
       ) : (
         <p className="mt-4 max-w-3xl rounded-2xl bg-gold-200/80 px-4 py-3 text-sm text-forest-950">
-          Pasted by the buyer for this demo. Not an MLS listing.
+          Pasted by the buyer for this demo. Not a live listing-board record.
         </p>
       )}
       {showing.pastedNotes ? <p className="mt-3 max-w-3xl text-sm text-forest-900">{showing.pastedNotes}</p> : null}

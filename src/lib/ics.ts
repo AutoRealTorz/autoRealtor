@@ -82,7 +82,7 @@ export function showingCalendarDescription(input: {
   realtorName?: string | null;
 }): string {
   return [
-    input.mlsNumber ? `MLS#: ${input.mlsNumber}` : "MLS#: pasted / not on file",
+    input.mlsNumber ? `Sample ID: ${input.mlsNumber}` : "Sample ID: pasted / not on file",
     `Address: ${input.address}`,
     `Buyer window: ${input.buyerWindow}`,
     `Brokerage: ${input.brokerage}`,

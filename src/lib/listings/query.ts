@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { databaseProvider, prisma } from "@/lib/db";
 import { PIN_HARD_CAP, SEARCH_PAGE_HARD_CAP, SEARCH_PAGE_SIZE, clampTake } from "@/lib/pagination";
 import { toSummary } from "./parse";
 import type { ListingSearchQuery, ListingSummary, SortOption } from "./types";
@@ -52,6 +52,13 @@ export type ListingSearchPage = {
   truncated: boolean;
 };
 
+export function listingTextContains(value: string): Prisma.StringFilter {
+  if (databaseProvider() === "postgresql") {
+    return { contains: value, mode: "insensitive" } as Prisma.StringFilter;
+  }
+  return { contains: value };
+}
+
 export function listingWhere(query: ListingSearchQuery): Prisma.ListingWhereInput {
   const where: Prisma.ListingWhereInput = {};
   if (query.city) where.city = query.city;
@@ -87,14 +94,15 @@ export function listingWhere(query: ListingSearchQuery): Prisma.ListingWhereInpu
   }
   const needle = query.q?.trim();
   if (needle) {
+    const contains = listingTextContains(needle);
     where.OR = [
-      { address: { contains: needle } },
-      { neighbourhood: { contains: needle } },
-      { city: { contains: needle } },
-      { postalCode: { contains: needle } },
-      { fakeMlsNumber: { contains: needle } },
-      { propertyType: { contains: needle } },
-      { sellerBrokerage: { contains: needle } },
+      { address: contains },
+      { neighbourhood: contains },
+      { city: contains },
+      { postalCode: contains },
+      { fakeMlsNumber: contains },
+      { propertyType: contains },
+      { sellerBrokerage: contains },
     ];
   }
   return where;

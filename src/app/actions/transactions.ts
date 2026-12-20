@@ -19,7 +19,7 @@ import { ROLES } from "@/lib/domain";
 import { getESignAdapter } from "@/lib/esign/adapter";
 import { getFintracAdapter } from "@/lib/fintrac/adapter";
 import { validateUploadedDocument } from "@/lib/documents";
-import { getDocumentStorage } from "@/lib/storage/adapter";
+import { DocumentStorageError, getDocumentStorage } from "@/lib/storage/adapter";
 
 async function loadOwnedFile(fileId: string) {
   const session = await getSession();
@@ -226,7 +226,15 @@ export async function uploadTransactionDocument(formData: FormData) {
     redirect(`${filePath(session.role, fileId)}?error=${encodeURIComponent(validated.error)}`);
   }
   const storageKey = `${fileId}/${Date.now()}-${validated.filename}`;
-  await getDocumentStorage().put(storageKey, bytes, validated.mimeType);
+  try {
+    await getDocumentStorage().put(storageKey, bytes, validated.mimeType);
+  } catch (error) {
+    const message =
+      error instanceof DocumentStorageError
+        ? error.message
+        : "The document vault could not store that file. Try again later, or email hello@gondova.ca.";
+    redirect(`${filePath(session.role, fileId)}?error=${encodeURIComponent(message)}`);
+  }
   const document = await prisma.transactionDocument.create({
     data: {
       fileId,

@@ -238,7 +238,10 @@ export function TransactionWorkspace({
 
       <Panel>
         <h2 className="font-serif text-3xl text-forest-950">Document vault</h2>
-        <p className="mt-2 text-sm text-muted">Local demo storage. Uploads and views write an audit entry.</p>
+        <p className="mt-2 text-sm text-muted">
+          Demo vault. Uploads and views write an audit entry. On the live serverless host, files are stored temporarily and
+          may not persist between requests.
+        </p>
         <form action={uploadTransactionDocument} className="mt-4 flex flex-wrap items-end gap-3">
           <input type="hidden" name="fileId" value={file.id} />
           <Field label="Kind">

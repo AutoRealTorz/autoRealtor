@@ -30,7 +30,7 @@ export default async function LoginPage({
         title={demoMode ? "Sign in as a buyer, an agent, or the admin." : "Sign in to Gondova."}
         lede={
           demoMode
-            ? `Every seeded account uses the password ${DEMO_PASSWORD}. New buyers can register. Agent profiles in this demo are the four sample licensees.`
+            ? `Every seeded account uses the password ${DEMO_PASSWORD}. These are sample demo accounts, not live brokerage logins. New buyers can register.`
             : "Use the email and password for your buyer, agent, or admin account."
         }
       />
@@ -54,11 +54,11 @@ export default async function LoginPage({
           </form>
           <p className="mt-4 text-sm text-muted">
             New buyer?{" "}
-            <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href="/register">
+            <Link className="inline-flex min-h-11 items-center font-semibold text-forest-800 underline-offset-4 hover:underline" href="/register">
               Create an account
             </Link>
             {" · "}
-            <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href="/reset-password">
+            <Link className="inline-flex min-h-11 items-center font-semibold text-forest-800 underline-offset-4 hover:underline" href="/reset-password">
               Forgot password
             </Link>
           </p>

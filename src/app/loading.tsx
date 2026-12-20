@@ -1,15 +1,13 @@
-import { ListingGridSkeleton, MapSkeleton } from "@/components/skeletons";
-
 export default function Loading() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-5">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-5" role="status" aria-label="Loading">
       <div className="h-8 w-48 animate-pulse rounded-full bg-forest-900/10" />
-      <div className="mt-6 h-64 overflow-hidden rounded-3xl">
-        <MapSkeleton />
+      <div className="mt-6 h-40 animate-pulse rounded-3xl bg-forest-900/10" />
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <div className="h-32 animate-pulse rounded-3xl bg-white" />
+        <div className="h-32 animate-pulse rounded-3xl bg-white" />
       </div>
-      <div className="mt-6">
-        <ListingGridSkeleton />
-      </div>
+      <span className="sr-only">Loading</span>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { detectAlertHits, parseSavedSearchCriteria } from "@/lib/alerts";
 import { alertDedupeKey, alertRunDue, parseLastPrices, snapshotPrices } from "@/lib/alerts-schedule";
 import { canSendCommercial } from "@/lib/casl";
 import { prisma } from "@/lib/db";
-import { criteriaToListingQuery, LISTING_SUMMARY_SELECT } from "@/lib/listings/query";
+import { criteriaToListingQuery, LISTING_SUMMARY_SELECT, listingTextContains } from "@/lib/listings/query";
 import { toSummary } from "@/lib/listings/parse";
 import { enqueueCommercial } from "@/lib/outbox";
 import { renderSavedSearchAlert } from "@/lib/messaging/templates";
@@ -220,10 +220,10 @@ function listingWhereFromCriteria(criteria: ReturnType<typeof parseSavedSearchCr
     ...(query.q
       ? {
           OR: [
-            { address: { contains: query.q } },
-            { neighbourhood: { contains: query.q } },
-            { city: { contains: query.q } },
-            { fakeMlsNumber: { contains: query.q } },
+            { address: listingTextContains(query.q) },
+            { neighbourhood: listingTextContains(query.q) },
+            { city: listingTextContains(query.q) },
+            { fakeMlsNumber: listingTextContains(query.q) },
           ],
         }
       : {}),

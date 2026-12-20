@@ -102,7 +102,7 @@ export default async function HomePage() {
             </div>
           ) : (
             <p className="mt-6 max-w-xl text-sm leading-relaxed text-muted">
-              The sample database is not ready. From the project folder, run <code>bash scripts/setup.sh</code>.
+              Sample homes are temporarily unavailable. Refresh in a moment, or email hello@gondova.ca if this continues.
             </p>
           )}
         </Container>

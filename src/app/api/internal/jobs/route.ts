@@ -31,6 +31,10 @@ export async function POST(request: Request) {
     jobs = undefined;
   }
 
-  const result = await runBackgroundJobs({ jobs, alertBatchSize, outboxLimit });
-  return NextResponse.json({ ok: true, result });
+  try {
+    const result = await runBackgroundJobs({ jobs, alertBatchSize, outboxLimit });
+    return NextResponse.json({ ok: true, result });
+  } catch {
+    return NextResponse.json({ error: "Background jobs failed." }, { status: 500 });
+  }
 }

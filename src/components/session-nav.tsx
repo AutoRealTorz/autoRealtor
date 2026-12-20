@@ -1,29 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { logout } from "@/app/actions/auth";
-import { ROLE_LABEL, type Role } from "@/lib/domain";
-
-type SessionView = { name: string; role: Role } | null;
+import { ROLE_LABEL } from "@/lib/domain";
+import { useSessionView } from "@/lib/use-session-view";
 
 export function SessionNav() {
-  const [session, setSession] = useState<SessionView>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/session", { cache: "no-store" })
-      .then((response) => response.json())
-      .then((body: { session: SessionView }) => {
-        if (!cancelled) setSession(body.session);
-      })
-      .catch(() => {
-        if (!cancelled) setSession(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const session = useSessionView();
 
   return (
     <>
@@ -88,7 +71,7 @@ export function SessionNav() {
               <span className="text-gold-300"> · {ROLE_LABEL[session.role]}</span>
             </p>
             <form action={logout}>
-              <button className="text-gold-200 underline-offset-4 hover:underline" type="submit">
+              <button className="inline-flex min-h-11 items-center text-gold-200 underline-offset-4 hover:underline" type="submit">
                 Sign out
               </button>
             </form>

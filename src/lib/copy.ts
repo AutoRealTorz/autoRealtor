@@ -14,10 +14,10 @@ export const ADVICE_DISCLAIMER =
   "These notes are general education in a demo. They are not legal, tax, lending, or insurance advice. Rely on your agent, lawyer, and lender for your own purchase.";
 
 export const SAMPLE_LISTING_BANNER =
-  "Sample listing. Invented for this demo. Not for sale, and not from the MLS, NSAR IDX, CREA, ViewPoint, or Property Online.";
+  "Sample listing. Invented for this demo. Not for sale, and not from a live NSAR, CREA, ViewPoint, or Property Online feed.";
 
 export const IDX_DISCLAIMER =
-  "Listings on this demo are fictional sample records behind an IDX-style adapter. Gondova does not scrape ViewPoint.ca, Property Online, or the NSAR MLS. A live NSAR IDX feed would replace this adapter after brokerage approval. Sample data is not a claim of full MLS access.";
+  "Listings on this demo are fictional sample records behind an IDX-style adapter. Gondova does not scrape ViewPoint.ca, Property Online, or a live NSAR listing feed. A live NSAR IDX feed would replace this adapter after brokerage approval. Sample data is not a claim of live listing-board access.";
 
 export const BROKERAGE_ATTRIBUTION =
   "Gondova showing service · Keller Williams Select Realty, Halifax, Nova Scotia. Portfolio demo, not an official Keller Williams product.";

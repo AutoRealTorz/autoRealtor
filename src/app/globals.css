@@ -23,7 +23,7 @@
 
 :root {
   --app-header: 6.75rem;
-  --bottom-nav: 4.25rem;
+  --bottom-nav: 3.5rem;
 }
 
 html {
@@ -49,6 +49,16 @@ main {
 
 @media (min-width: 1024px) {
   main {
+    padding-bottom: 0;
+  }
+}
+
+body:has(.listing-mobile-cta) footer {
+  padding-bottom: calc(var(--bottom-nav) + 5.5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  body:has(.listing-mobile-cta) footer {
     padding-bottom: 0;
   }
 }

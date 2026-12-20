@@ -3,7 +3,7 @@ import { appendAudit, AUDIT_EVENT } from "@/lib/audit";
 import { prisma } from "@/lib/db";
 import { documentDownloadHeaders } from "@/lib/documents";
 import { ROLES } from "@/lib/domain";
-import { getDocumentStorage } from "@/lib/storage/adapter";
+import { getDocumentStorage, type StoredObject } from "@/lib/storage/adapter";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const session = await getSession();
@@ -23,7 +23,12 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   }
   if (!allowed) return new Response("Not found", { status: 404 });
 
-  const stored = await getDocumentStorage().get(document.storageKey);
+  let stored: StoredObject | null = null;
+  try {
+    stored = await getDocumentStorage().get(document.storageKey);
+  } catch {
+    stored = null;
+  }
   await prisma.documentAudit.create({
     data: { documentId: document.id, actorId: session.userId, action: "VIEW" },
   });
@@ -38,13 +43,16 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   });
 
   if (!stored) {
-    return new Response(`Demo vault metadata only.\n\n${document.name}\n${document.kind}\n${document.sizeBytes} bytes`, {
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "X-Content-Type-Options": "nosniff",
-        "Content-Disposition": `attachment; filename="document.txt"`,
+    return new Response(
+      `This demo vault could not retrieve the stored file. Metadata only.\n\n${document.name}\n${document.kind}\n${document.sizeBytes} bytes\n\nUploads on the live demo may be temporary. Email hello@gondova.ca if you need help.`,
+      {
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Disposition": `attachment; filename="document.txt"`,
+        },
       },
-    });
+    );
   }
 
   return new Response(new Uint8Array(stored.bytes), {
