@@ -75,7 +75,7 @@ export default async function ConsentCentrePage({
       <Panel className="mt-6">
         <h2 className="font-serif text-2xl text-forest-950">Sender identification</h2>
         <p className="mt-3 whitespace-pre-wrap text-sm text-forest-900">{senderIdentification()}</p>
-        <p className="mt-3 text-sm">
+        <p className="mt-3 break-all text-sm">
           One-click unsubscribe:{" "}
           <Link className="font-semibold underline-offset-4 hover:underline" href={`/unsubscribe/${user.unsubscribeToken}`}>
             /unsubscribe/{user.unsubscribeToken}
@@ -110,7 +110,10 @@ export default async function ConsentCentrePage({
           {user.consents.map((consent) => (
             <li key={consent.id} className="rounded-2xl border border-forest-900/10 bg-white px-4 py-3 text-sm">
               <p className="font-semibold text-forest-950">
-                {consent.kind} · {consent.consentType} · {consent.purpose}
+                {[consent.kind, consent.consentType, consent.purpose]
+                  .map(humanizeToken)
+                  .filter((label, index, labels) => labels.indexOf(label) === index)
+                  .join(" · ")}
               </p>
               <p className="mt-1 text-muted">
                 {formatHalifax(consent.createdAt)}
@@ -124,4 +127,12 @@ export default async function ConsentCentrePage({
       </section>
     </Container>
   );
+}
+
+function humanizeToken(value: string) {
+  return value
+    .toLowerCase()
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
 }

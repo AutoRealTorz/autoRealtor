@@ -6,7 +6,7 @@ import { markCashbackPaid, updateJourneyMilestone } from "@/app/actions/journey"
 import { openTransactionFile } from "@/app/actions/transactions";
 import { Flash } from "@/components/flash";
 import { StatusPill } from "@/components/status-pill";
-import { Container, PageIntro, Panel, btnGhost, btnPrimary } from "@/components/ui";
+import { Container, EmptyState, PageIntro, Panel, btnGhost, btnPrimary } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { JOURNEY_MILESTONES, MILESTONE_LABEL, ROLES, SHOWING_LABEL, SHOWING_STATUS, homeForRole, queryValue } from "@/lib/domain";
@@ -126,13 +126,14 @@ export default async function RealtorPage({
           </span>
         ))}
       </div>
-      <p className="mt-3 text-sm text-muted">
-        {profile.windows.length === 0
-          ? "No weekly hours set."
-          : profile.windows
-              .map((window) => `${weekdayLabel(window.dayOfWeek)} ${formatClock(window.startMinutes)}–${formatClock(window.endMinutes)}`)
-              .join(" · ")}
-      </p>
+      <ul className="mt-3 flex flex-wrap gap-2 text-sm text-muted">
+        {profile.windows.length === 0 ? <li>No weekly hours set.</li> : null}
+        {profile.windows.map((window) => (
+          <li key={window.id} className="rounded-full bg-white px-3 py-1 ring-1 ring-forest-900/10">
+            {weekdayLabel(window.dayOfWeek)} {formatClock(window.startMinutes)}–{formatClock(window.endMinutes)}
+          </li>
+        ))}
+      </ul>
       <Link className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/agent/profile">
         Edit areas and hours
       </Link>
@@ -140,7 +141,7 @@ export default async function RealtorPage({
       <section className="mt-10">
         <h2 className="font-serif text-3xl text-forest-950">Offered to you</h2>
         <div className="mt-4 grid gap-4">
-          {waiting.length === 0 ? <p className="text-sm text-muted">No requests are waiting.</p> : null}
+          {waiting.length === 0 ? <EmptyState title="No requests waiting" body="New offers in your areas will land here." /> : null}
           {waiting.map((showing) => (
             <ShowingRow key={showing.id} showing={showing} />
           ))}
@@ -150,7 +151,7 @@ export default async function RealtorPage({
       <section className="mt-10">
         <h2 className="font-serif text-3xl text-forest-950">Unmatched and fallback in your areas</h2>
         <div className="mt-4 grid gap-4">
-          {unmatched.length === 0 ? <p className="text-sm text-muted">No unmatched requests in your neighbourhoods.</p> : null}
+          {unmatched.length === 0 ? <EmptyState title="No unmatched requests" body="Fallback visits in your neighbourhoods will appear here." /> : null}
           {unmatchedTotal > unmatched.length ? (
             <p className="text-sm text-muted">Showing {unmatched.length} of {unmatchedTotal} unmatched requests.</p>
           ) : null}
@@ -176,7 +177,7 @@ export default async function RealtorPage({
       <section className="mt-10">
         <h2 className="font-serif text-3xl text-forest-950">Accepted and confirmed</h2>
         <div className="mt-4 grid gap-4">
-          {accepted.length === 0 ? <p className="text-sm text-muted">No accepted visits yet.</p> : null}
+          {accepted.length === 0 ? <EmptyState title="No accepted visits yet" body="Claimed and confirmed showings will show in this list." /> : null}
           {accepted.map((showing) => (
             <ShowingRow key={showing.id} showing={showing} />
           ))}
@@ -186,7 +187,7 @@ export default async function RealtorPage({
       <section className="mt-10">
         <h2 className="font-serif text-3xl text-forest-950">Buyer journeys</h2>
         <div className="mt-4 grid gap-4">
-          {journeys.length === 0 ? <p className="text-sm text-muted">A file opens when you accept a showing.</p> : null}
+          {journeys.length === 0 ? <EmptyState title="No buyer files yet" body="A file opens when you accept a showing." /> : null}
           {journeys.map((journey) => (
             <Panel key={journey.id}>
               <p className="font-semibold text-forest-950">{journey.addressLabel}</p>
@@ -202,14 +203,14 @@ export default async function RealtorPage({
                     </option>
                   ))}
                 </select>
-                <button className={btnGhost} type="submit">
+                <button className={`${btnGhost} w-full sm:w-auto`} type="submit">
                   Update milestone
                 </button>
               </form>
               <form action={openTransactionFile} className="mt-3">
                 <input type="hidden" name="journeyId" value={journey.id} />
-                <button className={btnGhost} type="submit">
-                  {journey.transaction ? "Open transaction file" : "Open transaction file"}
+                <button className={`${btnGhost} w-full sm:w-auto`} type="submit">
+                  Open transaction file
                 </button>
               </form>
               {journey.cashbackStatus === "APPROVED" ? (

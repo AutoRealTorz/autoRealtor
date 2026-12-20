@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { deleteSavedSearch, runSavedSearchAlerts, updateSavedSearch } from "@/app/actions/searches";
 import { Flash } from "@/components/flash";
-import { Container, PageIntro, Panel, btnGhost, btnPrimary, inputClass } from "@/components/ui";
+import { Container, EmptyState, PageIntro, Panel, btnDanger, btnGhost, btnPrimary, inputClass } from "@/components/ui";
 import { describeCriteria, parseSavedSearchCriteria } from "@/lib/alerts";
 import { getSession } from "@/lib/auth";
 import { PaginationLinks } from "@/components/pagination-links";
@@ -97,7 +97,17 @@ export default async function SavedSearchesPage({
       </Panel>
 
       <div className="mt-8 grid gap-4">
-        {searches.length === 0 ? <p className="text-sm text-muted">No saved searches yet. Save one from the map.</p> : null}
+        {searches.length === 0 ? (
+          <EmptyState
+            title="No saved searches yet"
+            body="Save a map and filter combination from search, then choose how often alerts should run."
+            action={
+              <Link className={btnPrimary} href="/listings">
+                Open search
+              </Link>
+            }
+          />
+        ) : null}
         {searches.map((search) => {
           const criteria = parseSavedSearchCriteria(JSON.parse(search.criteriaJson) as unknown);
           return (
@@ -108,9 +118,9 @@ export default async function SavedSearchesPage({
                 {search.alertFrequency.toLowerCase()} · {search.active ? "alerts on" : "paused"}
                 {search.lastRunAt ? ` · last run ${formatHalifax(search.lastRunAt)}` : ""}
               </p>
-              <form action={updateSavedSearch} className="mt-4 flex flex-wrap items-end gap-2">
+              <form action={updateSavedSearch} className="mt-4 grid gap-3 sm:flex sm:flex-wrap sm:items-end">
                 <input type="hidden" name="searchId" value={search.id} />
-                <label>
+                <label className="min-w-0 sm:w-44">
                   <span className="mb-1 block text-xs font-medium">Frequency</span>
                   <select className={inputClass} name="alertFrequency" defaultValue={search.alertFrequency}>
                     <option value="INSTANT">Instant</option>
@@ -118,17 +128,17 @@ export default async function SavedSearchesPage({
                     <option value="WEEKLY">Weekly</option>
                   </select>
                 </label>
-                <label className="flex min-h-11 items-center gap-2 pb-2 text-sm">
-                  <input className="h-5 w-5" type="checkbox" name="active" defaultChecked={search.active} />
+                <label className="flex min-h-11 items-center gap-2 text-sm">
+                  <input className="h-5 w-5 accent-forest-700" type="checkbox" name="active" defaultChecked={search.active} />
                   Active
                 </label>
                 <button className={btnGhost} type="submit">
                   Update
                 </button>
               </form>
-              <form action={deleteSavedSearch} className="mt-2">
+              <form action={deleteSavedSearch} className="mt-3">
                 <input type="hidden" name="searchId" value={search.id} />
-                <button className="text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" type="submit">
+                <button className={btnDanger} type="submit">
                   Delete search
                 </button>
               </form>

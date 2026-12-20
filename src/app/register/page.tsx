@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { register } from "@/app/actions/auth";
 import { Flash } from "@/components/flash";
-import { Logo } from "@/components/marks";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Container, Field, PageIntro, Panel, btnPrimary, inputClass } from "@/components/ui";
 import { getSession } from "@/lib/auth";
@@ -21,40 +20,39 @@ export default async function RegisterPage({
   const error = queryValue((await searchParams).error);
 
   return (
-    <Container className="py-12">
-      <div className="mb-6">
-        <Logo tone="light" />
+    <Container className="py-8 lg:py-12">
+      <div className="mx-auto max-w-lg">
+        <PageIntro
+          eyebrow="Buyers"
+          title="Create a buyer account."
+          lede="Registration is for buyers. After you create an account, verify the email we send before signing in. The agent and admin accounts are seeded so the dispatch demo has known people in it."
+        />
+        <Panel className="mt-8">
+          <Flash message={error} />
+          <form action={register} className="mt-4 space-y-4">
+            <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
+            <Field label="Name">
+              <input className={inputClass} name="name" required autoComplete="name" />
+            </Field>
+            <Field label="Email">
+              <input className={inputClass} type="email" name="email" required autoComplete="email" />
+            </Field>
+            <Field label="Password" hint="At least 8 characters.">
+              <input className={inputClass} type="password" name="password" required minLength={8} autoComplete="new-password" />
+            </Field>
+            <TurnstileWidget />
+            <button className={`${btnPrimary} w-full sm:w-auto`} type="submit">
+              Create account
+            </button>
+          </form>
+          <p className="mt-4 text-sm text-muted">
+            Already have an account?{" "}
+            <Link className="inline-flex min-h-11 items-center font-semibold text-forest-800 underline-offset-4 hover:underline" href="/login">
+              Sign in
+            </Link>
+          </p>
+        </Panel>
       </div>
-      <PageIntro
-        eyebrow="Buyers"
-        title="Create a buyer account."
-        lede="Registration is for buyers. After you create an account, verify the email we send before signing in. The agent and admin accounts are seeded so the dispatch demo has known people in it."
-      />
-      <Panel className="mt-8 max-w-lg">
-        <Flash message={error} />
-        <form action={register} className="mt-4 space-y-4">
-          <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
-          <Field label="Name">
-            <input className={inputClass} name="name" required autoComplete="name" />
-          </Field>
-          <Field label="Email">
-            <input className={inputClass} type="email" name="email" required autoComplete="email" />
-          </Field>
-          <Field label="Password" hint="At least 8 characters.">
-            <input className={inputClass} type="password" name="password" required minLength={8} autoComplete="new-password" />
-          </Field>
-          <TurnstileWidget />
-          <button className={btnPrimary} type="submit">
-            Create account
-          </button>
-        </form>
-        <p className="mt-4 text-sm text-muted">
-          Already have an account?{" "}
-          <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href="/login">
-            Sign in
-          </Link>
-        </p>
-      </Panel>
     </Container>
   );
 }

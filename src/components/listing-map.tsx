@@ -11,8 +11,8 @@ import { formatCad } from "@/lib/format";
 export type MapBounds = ClusterBounds;
 
 function priceIcon(pin: MapPin, active: boolean) {
-  const background = active ? "#C6A664" : pin.status === "ACTIVE" ? "#1B4332" : "#8c6a2f";
-  const color = active ? "#071510" : "#F6F1E7";
+  const background = active ? "#EFC794" : pin.status === "ACTIVE" ? "#1F4A38" : "#8c6a2f";
+  const color = active ? "#152C22" : "#F7F4EE";
   return L.divIcon({
     className: "ar-pin",
     html: `<div style="background:${background};color:${color};border-radius:999px;padding:10px 12px;font:600 12px/1.2 Outfit,sans-serif;box-shadow:0 6px 16px rgba(7,21,16,.28);white-space:nowrap;min-height:44px;display:flex;align-items:center">${formatCad(pin.price)}</div>`,
@@ -24,7 +24,7 @@ function priceIcon(pin: MapPin, active: boolean) {
 function clusterIcon(count: number) {
   return L.divIcon({
     className: "ar-cluster",
-    html: `<div style="background:#1B4332;color:#F6F1E7;border-radius:999px;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;font:700 13px/1 Outfit,sans-serif;box-shadow:0 6px 16px rgba(7,21,16,.28);padding:0 8px">${count}</div>`,
+    html: `<div style="background:#1F4A38;color:#F7F4EE;border-radius:999px;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;font:700 13px/1 Outfit,sans-serif;box-shadow:0 6px 16px rgba(21,44,34,.28);padding:0 8px">${count}</div>`,
     iconSize: [44, 44],
     iconAnchor: [22, 22],
   });
