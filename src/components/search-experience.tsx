@@ -8,7 +8,7 @@ import { DesktopSearchFilters, SearchFilterFields, type SearchFilterValues } fro
 import { SearchMap } from "@/components/search-map";
 import { ListingGridSkeleton } from "@/components/skeletons";
 import { readLocalFavorites } from "@/components/favorite-button";
-import { inputClass } from "@/components/ui";
+import { EmptyState, btnGhost, btnPrimary, inputClass } from "@/components/ui";
 import { IDX_DISCLAIMER } from "@/lib/copy";
 import { countActiveFilters, pinPreviewBounds } from "@/lib/mobile-ux";
 import type { ListingSummary, SortOption } from "@/lib/listings/types";
@@ -201,8 +201,8 @@ export function SearchExperience() {
   }
 
   return (
-    <div className="mb-[calc(-1*(var(--bottom-nav)+env(safe-area-inset-bottom)))] flex h-[calc(100dvh-7.15rem-var(--bottom-nav)-env(safe-area-inset-bottom)-env(safe-area-inset-top))] flex-col overflow-hidden lg:mb-0 lg:h-[calc(100dvh-8.5rem)]">
-      <div className="sticky top-0 z-20 border-b border-forest-900/10 bg-paper px-3 py-2 lg:px-4 lg:py-3">
+    <div className="search-shell flex h-[calc(100dvh-var(--app-header)-var(--demo-notice)-var(--bottom-nav)-env(safe-area-inset-bottom)-env(safe-area-inset-top))] flex-col overflow-hidden lg:h-[calc(100dvh-var(--app-header)-var(--demo-notice))]">
+      <div className="sticky top-0 z-20 border-b border-forest-900/10 bg-paper px-3 py-2 lg:px-5 lg:py-3">
         <DesktopSearchFilters values={filters} onChange={patchFilters} signedIn={signedIn} />
         <div className="lg:hidden">
           <div className="flex items-center gap-2">
@@ -210,18 +210,19 @@ export function SearchExperience() {
               className={inputClass}
               value={filters.q}
               onChange={(event) => patchFilters({ q: event.target.value })}
-              placeholder="Address, sample ID, neighbourhood"
+              placeholder="Search homes"
               aria-label="Search homes"
             />
             <button
               type="button"
-              className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-forest-700 px-4 text-sm font-semibold text-cream"
+              className="inline-flex min-h-11 min-w-[6.75rem] shrink-0 items-center justify-center rounded-full bg-forest-700 px-4 text-sm font-semibold text-cream"
               onClick={() => setFiltersOpen(true)}
             >
               Filters{activeFilterCount ? ` · ${activeFilterCount}` : ""}
             </button>
           </div>
-          <div className="mt-2 flex gap-2 overflow-x-auto overscroll-x-contain pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="relative mt-2">
+          <div className="flex gap-2 overflow-x-auto overscroll-x-contain pb-1 pr-6 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <QuickPill active={filters.minBeds === "2"} onClick={() => patchFilters({ minBeds: filters.minBeds === "2" ? "" : "2" })}>
               2+ beds
             </QuickPill>
@@ -263,6 +264,8 @@ export function SearchExperience() {
               </select>
             </label>
           </div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-paper to-transparent" aria-hidden />
+          </div>
         </div>
       </div>
       <div className="relative grid min-h-0 flex-1 lg:grid-cols-[1.05fr_0.95fr]">
@@ -281,17 +284,20 @@ export function SearchExperience() {
             layoutKey={mobilePane}
           />
         </div>
-        <div id="listing-results" className={`min-h-0 overflow-y-auto bg-cream px-4 py-4 ${mobilePane === "map" ? "max-lg:hidden" : ""}`}>
-          <p className="text-sm text-forest-800">
-            {total} sample {total === 1 ? "home" : "homes"}
-            {truncated ? " · more results on the next page" : ""}
-          </p>
+        <div id="listing-results" className={`min-h-0 overflow-y-auto bg-paper px-4 py-4 ${mobilePane === "map" ? "max-lg:hidden" : ""}`}>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-sm font-medium text-forest-800">
+              {total} sample {total === 1 ? "home" : "homes"}
+              {truncated ? " · more results on the next page" : ""}
+            </p>
+            {filters.followMap ? <p className="text-xs text-muted">Filtered to the map area</p> : null}
+          </div>
           {loading && listings.length === 0 ? (
             <div className="mt-4">
               <ListingGridSkeleton />
             </div>
           ) : (
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
               {listings.map((listing) => (
                 <div key={listing.id} id={`listing-${listing.id}`}>
                   <ListingCard
@@ -305,17 +311,21 @@ export function SearchExperience() {
               ))}
             </div>
           )}
-          {listings.length === 0 && !loading ? <p className="mt-8 text-sm text-muted">No sample homes match those filters.</p> : null}
+          {listings.length === 0 && !loading ? (
+            <div className="mt-6">
+              <EmptyState title="No sample homes match" body="Clear a filter or widen the map area to see more of the demo board." />
+            </div>
+          ) : null}
           {total > listings.length || page > 1 ? (
-            <div className="mt-4 flex gap-3 text-sm">
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
               {page > 1 ? (
-                <button className="min-h-11 font-semibold text-forest-800 underline-offset-4 hover:underline" type="button" onClick={() => setPage(page - 1)}>
+                <button className={btnGhost} type="button" onClick={() => setPage(page - 1)}>
                   Previous
                 </button>
               ) : null}
-              <span className="inline-flex min-h-11 items-center">Page {page}</span>
+              <span className="inline-flex min-h-11 items-center text-forest-800">Page {page}</span>
               {truncated ? (
-                <button className="min-h-11 font-semibold text-forest-800 underline-offset-4 hover:underline" type="button" onClick={() => setPage(page + 1)}>
+                <button className={btnGhost} type="button" onClick={() => setPage(page + 1)}>
                   Next
                 </button>
               ) : null}
@@ -324,24 +334,24 @@ export function SearchExperience() {
           <p className="mt-6 text-xs leading-relaxed text-muted">{IDX_DISCLAIMER}</p>
         </div>
       </div>
-      <div className="flex justify-center border-t border-forest-900/10 bg-paper px-3 py-2 lg:hidden">
-        <div className="inline-flex rounded-full bg-forest-950 p-1 shadow-lg">
+      <div className="border-t border-forest-900/10 bg-paper px-3 py-2 lg:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-2 rounded-full bg-forest-950 p-1 shadow-lg">
           <button
             type="button"
-            className={`min-h-11 min-w-20 rounded-full px-4 text-sm font-semibold ${mobilePane === "map" ? "bg-gold-400 text-forest-950" : "text-cream"}`}
+            className={`min-h-11 rounded-full px-4 text-sm font-semibold ${mobilePane === "map" ? "bg-gold-400 text-forest-950" : "text-cream"}`}
             onClick={() => setMobilePane("map")}
           >
             Map
           </button>
           <button
             type="button"
-            className={`min-h-11 min-w-20 rounded-full px-4 text-sm font-semibold ${mobilePane === "list" ? "bg-gold-400 text-forest-950" : "text-cream"}`}
+            className={`min-h-11 rounded-full px-4 text-sm font-semibold ${mobilePane === "list" ? "bg-gold-400 text-forest-950" : "text-cream"}`}
             onClick={() => {
               setPreviewId(null);
               setMobilePane("list");
             }}
           >
-            List
+            List · {total}
           </button>
         </div>
       </div>
@@ -350,29 +360,30 @@ export function SearchExperience() {
           <div className="flex gap-2">
             <button
               type="button"
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-forest-900/15 bg-white text-sm font-semibold text-forest-800"
+              className={`${btnGhost} flex-1`}
               onClick={() => setFilters({ ...EMPTY_FILTERS, followMap: filters.followMap, sort: filters.sort })}
             >
               Clear all
             </button>
             <button
               type="button"
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-forest-700 text-sm font-semibold text-cream"
+              className={`${btnPrimary} flex-1`}
               onClick={() => setFiltersOpen(false)}
             >
-              Apply{activeFilterCount ? ` · ${activeFilterCount}` : ""}
+              Show homes{activeFilterCount ? ` · ${activeFilterCount}` : ""}
             </button>
           </div>
         }
       >
         <p className="mb-3 text-sm text-muted">
-          {activeFilterCount === 0 ? "No extra filters" : `${activeFilterCount} active ${activeFilterCount === 1 ? "filter" : "filters"}`}
-          . Results update as you change them.
+          {activeFilterCount === 0
+            ? "Results update as you change filters."
+            : `${activeFilterCount} active ${activeFilterCount === 1 ? "filter" : "filters"}. Results update as you change them.`}
         </p>
         <SearchFilterFields values={filters} onChange={patchFilters} signedIn={signedIn} />
       </BottomSheet>
       {previewId ? (
-        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav)+env(safe-area-inset-bottom)+3.75rem)] z-40 px-3 lg:bottom-6 lg:left-auto lg:right-6 lg:w-[24rem]">
+        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav)+env(safe-area-inset-bottom)+4.25rem)] z-40 px-3 lg:bottom-6 lg:left-auto lg:right-6 lg:w-[24rem]">
           <div className="relative mx-auto max-w-md overflow-hidden rounded-3xl bg-white shadow-xl">
             <button
               type="button"

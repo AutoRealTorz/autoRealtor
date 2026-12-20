@@ -18,9 +18,9 @@ import { formatCompactCad } from "@/lib/format";
 export type MapBounds = ClusterBounds;
 
 function priceIcon(pin: MapPin, active: boolean) {
-  const background = active ? "#EFC794" : pin.status === "ACTIVE" ? "#152C22" : "#8c6a2f";
-  const color = active ? "#152C22" : "#F6F1E7";
-  const ring = active ? "0 0 0 3px #EFC794, 0 10px 22px rgba(7,21,16,.35)" : "0 6px 16px rgba(7,21,16,.28)";
+  const background = active ? "#EFC794" : pin.status === "ACTIVE" ? "#1F4A38" : "#8c6a2f";
+  const color = active ? "#152C22" : "#F7F4EE";
+  const ring = active ? "0 0 0 3px #EFC794, 0 10px 22px rgba(21,44,34,.35)" : "0 6px 16px rgba(21,44,34,.28)";
   return L.divIcon({
     className: `ar-pin${active ? " is-active" : ""}`,
     html: `<div style="background:${background};color:${color};border-radius:999px;padding:10px 12px;font:700 12px/1.2 Outfit,sans-serif;box-shadow:${ring};white-space:nowrap;min-height:44px;display:flex;align-items:center;transform:${active ? "scale(1.08)" : "scale(1)"};transition:transform 160ms ease, box-shadow 160ms ease, background 160ms ease">${formatCompactCad(pin.price)}</div>`,
@@ -30,11 +30,11 @@ function priceIcon(pin: MapPin, active: boolean) {
 }
 
 function clusterIcon(count: number, active: boolean) {
-  const background = active ? "#EFC794" : "#152C22";
-  const color = active ? "#152C22" : "#F6F1E7";
+  const background = active ? "#EFC794" : "#1F4A38";
+  const color = active ? "#152C22" : "#F7F4EE";
   return L.divIcon({
     className: `ar-cluster${active ? " is-active" : ""}`,
-    html: `<div style="background:${background};color:${color};border-radius:999px;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;font:700 13px/1 Outfit,sans-serif;box-shadow:0 6px 16px rgba(7,21,16,.28);padding:0 8px;transform:${active ? "scale(1.08)" : "scale(1)"};transition:transform 160ms ease, background 160ms ease">${count}</div>`,
+    html: `<div style="background:${background};color:${color};border-radius:999px;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;font:700 13px/1 Outfit,sans-serif;box-shadow:0 6px 16px rgba(21,44,34,.28);padding:0 8px;transform:${active ? "scale(1.08)" : "scale(1)"};transition:transform 160ms ease, background 160ms ease">${count}</div>`,
     iconSize: [44, 44],
     iconAnchor: [22, 22],
   });

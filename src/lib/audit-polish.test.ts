@@ -36,7 +36,8 @@ describe("audit polish helpers", () => {
   });
 
   it("ships robots and sitemap route modules", () => {
-    expect(readFileSync(resolve("src/app/robots.ts"), "utf8")).toContain("https://gondova.ca/sitemap.xml");
-    expect(readFileSync(resolve("src/app/sitemap.ts"), "utf8")).toContain("https://gondova.ca");
+    expect(readFileSync(resolve("src/app/robots.ts"), "utf8")).toContain("sitemap.xml");
+    expect(readFileSync(resolve("src/app/sitemap.ts"), "utf8")).toContain("PUBLIC_SITEMAP_PATHS");
+    expect(readFileSync(resolve("src/lib/seo.ts"), "utf8")).toContain("/how-it-works");
   });
 });

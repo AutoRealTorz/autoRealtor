@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Container, PageIntro, Panel } from "@/components/ui";
+import { Container, EmptyState, PageIntro, Panel } from "@/components/ui";
 import { PaginationLinks } from "@/components/pagination-links";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -43,11 +43,13 @@ export default async function BuyerMessagesPage({
         lede="Confirmations are stored here and also recorded as demo email and SMS deliveries. No live provider keys are required."
       />
       <div className="mt-8 grid gap-4">
-        {messages.length === 0 ? <p className="text-sm text-muted">No messages yet.</p> : null}
+        {messages.length === 0 ? (
+          <EmptyState title="No messages yet" body="Showing confirmations and demo email or SMS deliveries will land here." />
+        ) : null}
         {messages.map((message) => (
           <Panel key={message.id}>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">
-              {message.channel} · {message.status}
+              {humanizeToken(message.channel)} · {humanizeToken(message.status)}
             </p>
             <h2 className="mt-2 font-serif text-2xl text-forest-950">{message.subject}</h2>
             <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-forest-900">{message.body}</p>
@@ -62,4 +64,12 @@ export default async function BuyerMessagesPage({
       <PaginationLinks page={page.page} pageSize={page.pageSize} total={total} path="/buyer/messages" />
     </Container>
   );
+}
+
+function humanizeToken(value: string) {
+  return value
+    .toLowerCase()
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
 }

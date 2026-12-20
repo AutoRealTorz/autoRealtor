@@ -28,7 +28,7 @@ export function PaginationLinks({
   return (
     <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-forest-800">
       {page > 1 ? (
-        <Link className="font-semibold underline-offset-4 hover:underline" href={href(prev)}>
+        <Link className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline" href={href(prev)}>
           Previous
         </Link>
       ) : null}
@@ -36,7 +36,7 @@ export function PaginationLinks({
         Page {page} of {pages}
       </span>
       {page < pages ? (
-        <Link className="font-semibold underline-offset-4 hover:underline" href={href(next)}>
+        <Link className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline" href={href(next)}>
           Next
         </Link>
       ) : null}

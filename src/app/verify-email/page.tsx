@@ -21,48 +21,50 @@ export default async function VerifyEmailPage({
   const demoMode = isDemoModeEnabled() && !isResendConfigured();
 
   return (
-    <Container className="py-12">
-      <PageIntro
-        eyebrow="Account"
-        title={sent ? "Check your email to verify your account." : "Verify your email."}
-        lede="Open the verification link we sent. If it expired, request another one with the email on the account."
-      />
-      <Panel className="mt-8 max-w-lg">
-        <Flash message={queryValue(params.error)} />
-        {sent ? (
-          <Flash message="If that email can receive mail, a verification link is on its way." tone="ok" />
-        ) : null}
-        {demoMode ? (
-          <p className="mt-4 text-sm leading-relaxed text-forest-900">
-            Email delivery is in demo mode because Resend is not connected. The verification message is written to the
-            message log.
-          </p>
-        ) : null}
-        {demoMode && demoToken ? (
-          <p className="mt-4 text-sm">
-            Demo verification link:{" "}
-            <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href={`/verify-email/${demoToken}`}>
-              Verify this account
+    <Container className="py-8 lg:py-12">
+      <div className="mx-auto max-w-lg">
+        <PageIntro
+          eyebrow="Account"
+          title={sent ? "Check your email to verify your account." : "Verify your email."}
+          lede="Open the verification link we sent. If it expired, request another one with the email on the account."
+        />
+        <Panel className="mt-8">
+          <div className="space-y-3">
+            <Flash message={queryValue(params.error)} />
+            {sent ? <Flash message="If that email can receive mail, a verification link is on its way." tone="ok" /> : null}
+          </div>
+          {demoMode ? (
+            <p className="mt-4 text-sm leading-relaxed text-forest-900">
+              Email delivery is in demo mode because Resend is not connected. The verification message is written to the
+              message log.
+            </p>
+          ) : null}
+          {demoMode && demoToken ? (
+            <p className="mt-4 text-sm">
+              Demo verification link:{" "}
+              <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href={`/verify-email/${demoToken}`}>
+                Verify this account
+              </Link>
+            </p>
+          ) : null}
+          <form action={resendEmailVerification} className="mt-6 space-y-4">
+            <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
+            <Field label="Email">
+              <input className={inputClass} type="email" name="email" required autoComplete="email" />
+            </Field>
+            <TurnstileWidget />
+            <button className={`${btnPrimary} w-full sm:w-auto`} type="submit">
+              Resend verification email
+            </button>
+          </form>
+          <p className="mt-4 text-sm text-muted">
+            Already verified?{" "}
+            <Link className="inline-flex min-h-11 items-center font-semibold text-forest-800 underline-offset-4 hover:underline" href="/login">
+              Sign in
             </Link>
           </p>
-        ) : null}
-        <form action={resendEmailVerification} className="mt-6 space-y-4">
-          <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
-          <Field label="Email">
-            <input className={inputClass} type="email" name="email" required autoComplete="email" />
-          </Field>
-          <TurnstileWidget />
-          <button className={btnPrimary} type="submit">
-            Resend verification email
-          </button>
-        </form>
-        <p className="mt-4 text-sm text-muted">
-          Already verified?{" "}
-          <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href="/login">
-            Sign in
-          </Link>
-        </p>
-      </Panel>
+        </Panel>
+      </div>
     </Container>
   );
 }

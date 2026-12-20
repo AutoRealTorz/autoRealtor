@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Container, PageIntro, Panel } from "@/components/ui";
+import { Container, EmptyState, PageIntro, Panel, btnGhost, btnPrimary } from "@/components/ui";
 import { StatusPill } from "@/components/status-pill";
 import { PaginationLinks } from "@/components/pagination-links";
 import { getSession } from "@/lib/auth";
@@ -67,23 +67,23 @@ export default async function BuyerPage({
           Your showing request is in. A confirmation is in your message log, and a licensed agent can accept it from the dispatch board.
         </p>
       ) : null}
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Link className="inline-flex min-h-11 items-center rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-cream" href="/listings">
+      <div className="mt-8 flex flex-wrap gap-2">
+        <Link className={btnPrimary} href="/listings">
           Search homes
         </Link>
-        <Link className="inline-flex min-h-11 items-center rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/saved">
+        <Link className={btnGhost} href="/buyer/saved">
           Saved homes ({favorites})
         </Link>
-        <Link className="inline-flex min-h-11 items-center rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/searches">
+        <Link className={btnGhost} href="/buyer/searches">
           Saved searches
         </Link>
-        <Link className="inline-flex min-h-11 items-center rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/consent">
+        <Link className={btnGhost} href="/buyer/consent">
           Consent centre
         </Link>
-        <Link className="inline-flex min-h-11 items-center rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/buyer/messages">
+        <Link className={btnGhost} href="/buyer/messages">
           Messages{unread ? ` (${unread})` : ""}
         </Link>
-        <Link className="inline-flex min-h-11 items-center rounded-full border border-forest-900/15 bg-white px-5 py-2.5 text-sm font-semibold text-forest-800" href="/listings/paste">
+        <Link className={btnGhost} href="/listings/paste">
           Paste an address
         </Link>
       </div>
@@ -104,7 +104,17 @@ export default async function BuyerPage({
       <section className="mt-10">
         <h2 className="font-serif text-3xl text-forest-950">Showings</h2>
         <div className="mt-4 grid gap-4">
-          {showings.length === 0 ? <p className="text-sm text-muted">No showings yet.</p> : null}
+          {showings.length === 0 ? (
+            <EmptyState
+              title="No showings yet"
+              body="Search a sample home and request a one-hour visit. The matched agent can accept from dispatch."
+              action={
+                <Link className={btnPrimary} href="/listings">
+                  Search homes
+                </Link>
+              }
+            />
+          ) : null}
           {showings.map((showing) => (
             <Panel key={showing.id} className="flex flex-wrap items-start justify-between gap-4">
               <div>
@@ -129,9 +139,9 @@ export default async function BuyerPage({
 
       <section className="mt-10">
         <h2 className="font-serif text-3xl text-forest-950">Purchase files</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {journeys.length === 0 ? (
-            <p className="text-sm text-muted">A checklist appears after an agent accepts a showing.</p>
+            <EmptyState title="No purchase file yet" body="A checklist appears after an agent accepts a showing." />
           ) : null}
           {journeys.map((journey) => {
             const done = journey.tasks.filter((task) => task.status === "DONE").length;

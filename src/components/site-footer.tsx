@@ -5,8 +5,8 @@ import { BROKERAGE_ATTRIBUTION, IDX_DISCLAIMER, PORTFOLIO_NOTE } from "@/lib/cop
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-forest-900/10 bg-forest-950 pb-[calc(var(--bottom-nav)+env(safe-area-inset-bottom))] text-cream lg:pb-0">
-      <Container className="grid gap-8 py-10 md:grid-cols-[1.4fr_0.8fr]">
+    <footer className="border-t border-forest-900/10 bg-forest-950 pb-[calc(var(--bottom-nav)+env(safe-area-inset-bottom))] text-cream lg:pb-0">
+      <Container className="grid gap-8 py-10 md:grid-cols-[1.4fr_0.8fr] md:gap-12">
         <div>
           <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 text-cream">
             <Image
@@ -24,7 +24,7 @@ export function SiteFooter() {
         </div>
         <div className="text-sm text-gold-200">
           <p className="font-semibold text-cream">In this demo</p>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 grid gap-1 sm:grid-cols-2 md:grid-cols-1">
             <li>
               <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/listings">
                 Map and list search
@@ -38,6 +38,26 @@ export function SiteFooter() {
             <li>
               <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/cashback/terms">
                 Rebate terms
+              </Link>
+            </li>
+            <li>
+              <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/how-it-works">
+                How it works
+              </Link>
+            </li>
+            <li>
+              <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/faq">
+                FAQ
+              </Link>
+            </li>
+            <li>
+              <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/privacy">
+                Privacy
+              </Link>
+            </li>
+            <li>
+              <Link className="inline-flex min-h-11 items-center hover:text-cream" href="/terms">
+                Terms
               </Link>
             </li>
             <li>
