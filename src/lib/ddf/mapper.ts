@@ -1,5 +1,6 @@
 import { photosFor } from "@/lib/listings/photos";
 import type { ListingPhoto } from "@/lib/listings/types";
+import { parsePublicHttpUrl, sanitizePublicHttpUrl } from "@/lib/url-safety";
 import { DDF_SOURCE, type DdfMedia, type DdfProperty, type MapResult, type MappedListingWrite } from "./types";
 
 const PHOTO_TONES = ["#1b4332", "#143528", "#2d6a4f", "#0e2419", "#3d5a4c", "#245c45"];
@@ -113,7 +114,7 @@ export function mapDdfProperty(property: DdfProperty, options: MapPropertyOption
     lastSyncedAt: now,
     listingBrokerage: brokerage,
     externalModifiedAt: modifiedAt,
-    listingUrl: stripUtm(text(property.ListingURL)),
+    listingUrl: stripUtm(sanitizePublicHttpUrl(text(property.ListingURL))),
   };
 
   return { ok: true, listing };
@@ -168,7 +169,7 @@ function listingAddress(property: DdfProperty): string | null {
 
 function mapPhotos(media: DdfMedia[] | null | undefined, slug: string, propertyType: string): Array<ListingPhoto & { url?: string }> {
   const photos = (media ?? [])
-    .filter((item) => Boolean(text(item.MediaURL)))
+    .filter((item) => Boolean(sanitizePublicHttpUrl(text(item.MediaURL))))
     .sort((a, b) => {
       const preferred = Number(Boolean(b.PreferredPhotoYN)) - Number(Boolean(a.PreferredPhotoYN));
       if (preferred !== 0) return preferred;
@@ -178,7 +179,7 @@ function mapPhotos(media: DdfMedia[] | null | undefined, slug: string, propertyT
       id: text(item.MediaKey) ?? `${slug}-${index}`,
       label: text(item.LongDescription) ?? text(item.MediaCategory) ?? `Photo ${index + 1}`,
       tone: PHOTO_TONES[index % PHOTO_TONES.length],
-      url: text(item.MediaURL) ?? undefined,
+      url: sanitizePublicHttpUrl(text(item.MediaURL)) ?? undefined,
     }));
   return photos.length > 0 ? photos : photosFor(slug, propertyType);
 }
@@ -255,16 +256,12 @@ function normalizeProvince(value: string | null | undefined): string | null {
 }
 
 function stripUtm(url: string | null): string | null {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    for (const key of [...parsed.searchParams.keys()]) {
-      if (key.toLowerCase().startsWith("utm_")) parsed.searchParams.delete(key);
-    }
-    return parsed.toString();
-  } catch {
-    return url;
+  const parsed = parsePublicHttpUrl(url);
+  if (!parsed) return null;
+  for (const key of [...parsed.searchParams.keys()]) {
+    if (key.toLowerCase().startsWith("utm_")) parsed.searchParams.delete(key);
   }
+  return parsed.toString();
 }
 
 function daysBetween(from: Date, to: Date): number {

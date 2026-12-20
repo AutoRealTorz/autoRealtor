@@ -90,8 +90,9 @@ export function listingWhere(query: ListingSearchQuery): Prisma.ListingWhereInpu
     where.lat = { gte: query.south, lte: query.north };
     where.lng = { gte: query.west, lte: query.east };
   }
-  if (query.favoritesOnly && query.favoriteIds) {
-    where.id = { in: query.favoriteIds.length > 0 ? query.favoriteIds : ["__none__"] };
+  if (query.favoritesOnly) {
+    const favoriteIds = query.favoriteIds ?? [];
+    where.id = { in: favoriteIds.length > 0 ? favoriteIds : ["__none__"] };
   }
   const needle = query.q?.trim();
   if (needle) {

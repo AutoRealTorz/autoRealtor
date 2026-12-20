@@ -2,6 +2,7 @@ import { getSession } from "@/lib/auth";
 import { appendAudit, AUDIT_EVENT } from "@/lib/audit";
 import { prisma } from "@/lib/db";
 import { documentDownloadHeaders } from "@/lib/documents";
+import { canAccessTransactionFile } from "@/lib/access-control";
 import { ROLES } from "@/lib/domain";
 import { getDocumentStorage, type StoredObject } from "@/lib/storage/adapter";
 
@@ -16,11 +17,12 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   });
   if (!document) return new Response("Not found", { status: 404 });
 
-  let allowed = session.role === ROLES.ADMIN || document.file.buyerId === session.userId;
-  if (!allowed && session.role === ROLES.REALTOR) {
-    const profile = await prisma.realtorProfile.findUnique({ where: { userId: session.userId } });
-    allowed = Boolean(profile && document.file.realtorId === profile.id);
-  }
+  const profile =
+    session.role === ROLES.REALTOR ? await prisma.realtorProfile.findUnique({ where: { userId: session.userId } }) : null;
+  const allowed = canAccessTransactionFile(
+    { userId: session.userId, role: session.role, realtorProfileId: profile?.id ?? null },
+    document.file,
+  );
   if (!allowed) return new Response("Not found", { status: 404 });
 
   let stored: StoredObject | null = null;

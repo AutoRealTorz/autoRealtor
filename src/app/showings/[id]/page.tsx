@@ -39,7 +39,7 @@ export default async function ShowingPage({
 }) {
   const session = await getSession();
   const { id } = await params;
-  if (!session) redirect(`/login?next=/showings/${id}`);
+  if (!session) redirect(`/login?next=${encodeURIComponent(`/showings/${id}`)}`);
 
   const showing = await prisma.showing.findUnique({
     where: { id },

@@ -25,6 +25,7 @@ import {
   timeoutAndEscalate,
 } from "@/lib/dispatch";
 import { containsControlChars } from "@/lib/input-safety";
+import { pastedListingAddressError } from "@/lib/url-safety";
 import { enqueueTransactional } from "@/lib/outbox";
 import {
   renderAccountCreated,
@@ -75,6 +76,18 @@ function parsePreferred(formData: FormData): { startsAt: Date; windows: { date: 
 
 function isUniqueConflict(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+}
+
+async function redirectSafeShowingReplay(buyerId: string, formData: FormData, returnTo: string): Promise<never> {
+  const session = await getSession();
+  if (session?.userId === buyerId) redirect("/buyer?requested=1");
+  if (session) fail(returnTo, "The showing request could not be sent.");
+  const submittedEmail = String(formData.get("email") ?? "").trim().toLowerCase();
+  const buyer = await prisma.user.findUnique({ where: { id: buyerId } });
+  if (!buyer || buyer.email !== submittedEmail) {
+    fail(returnTo, "The showing request could not be sent.");
+  }
+  redirect("/claim/sent?replay=1");
 }
 
 async function ensureBuyer(formData: FormData, returnTo: string) {
@@ -218,6 +231,8 @@ export async function bookShowing(formData: FormData) {
       fail(returnTo, "Address and notes cannot contain control characters.");
     }
     if (address.length < 5 || address.length > 120) fail(returnTo, "Enter the street address.");
+    const pastedUrlError = pastedListingAddressError(address);
+    if (pastedUrlError) fail(returnTo, pastedUrlError);
     if (!isNeighbourhood(neighbourhood)) fail(returnTo, "Choose a Halifax-area neighbourhood.");
     if (!/^\d+$/.test(priceRaw)) fail(returnTo, "Enter the asking price in whole dollars.");
     price = Number(priceRaw);
@@ -230,14 +245,7 @@ export async function bookShowing(formData: FormData) {
   if (idempotencyKey) {
     const replay = await prisma.showing.findUnique({ where: { idempotencyKey } });
     if (replay) {
-      const session = await getSession();
-      if (session) redirect(`/buyer?requested=1`);
-      const buyer = await prisma.user.findUnique({ where: { id: replay.buyerId } });
-      if (buyer && !buyer.emailVerifiedAt && isDemoModeEnabled()) {
-        const claimToken = await issueClaimToken(buyer.id);
-        redirect(`/claim/sent?replay=1&claim=${encodeURIComponent(claimToken)}`);
-      }
-      redirect(`/claim/sent?replay=1`);
+      await redirectSafeShowingReplay(replay.buyerId, formData, returnTo);
     }
   }
 
@@ -319,10 +327,8 @@ export async function bookShowing(formData: FormData) {
   } catch (error) {
     if (isUniqueConflict(error) && idempotencyKey) {
       const replay = await prisma.showing.findUnique({ where: { idempotencyKey } });
-      const buyer = replay ? await prisma.user.findUnique({ where: { id: replay.buyerId } }) : null;
-      if (buyer && !buyer.emailVerifiedAt && isDemoModeEnabled()) {
-        const claimToken = await issueClaimToken(buyer.id);
-        redirect(`/claim/sent?replay=1&claim=${encodeURIComponent(claimToken)}`);
+      if (replay) {
+        await redirectSafeShowingReplay(replay.buyerId, formData, returnTo);
       }
       redirect("/claim/sent?replay=1");
     }
