@@ -18,8 +18,13 @@ export const metadata: Metadata = { title: "Sample home" };
 export const revalidate = 60;
 
 export async function generateStaticParams() {
-  const listings = await prisma.listing.findMany({ select: { slug: true }, take: 500 });
-  return listings.map((listing) => ({ slug: listing.slug }));
+  try {
+    const listings = await prisma.listing.findMany({ select: { slug: true }, take: 500 });
+    return listings.map((listing) => ({ slug: listing.slug }));
+  } catch (error) {
+    console.error("Skipping listing static params because the database is not ready.", error);
+    return [];
+  }
 }
 
 export default async function ListingDetailPage({
