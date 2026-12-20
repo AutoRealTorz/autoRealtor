@@ -1,14 +1,14 @@
 import { expect, test } from "./fixtures";
-import { DEMO_ACCOUNTS, attachRuntimeGuards, login, uniqueEmail } from "./helpers";
+import { DEMO_ACCOUNTS, attachRuntimeGuards, login, logout, submitLogin, uniqueEmail } from "./helpers";
 
 test.describe("auth and security guards", () => {
   test("register, verify email in demo mode, and sign in", async ({ page }) => {
     const guards = attachRuntimeGuards(page);
     const email = uniqueEmail("buyer");
     await page.goto("/register");
-    await page.getByLabel("Name").fill("Riley Demo");
-    await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password").fill("correct-horse");
+    await page.getByRole("textbox", { name: "Name" }).fill("Riley Demo");
+    await page.getByRole("textbox", { name: "Email" }).fill(email);
+    await page.getByRole("textbox", { name: "Password" }).fill("correct-horse");
     await page.getByRole("button", { name: "Create account" }).click();
 
     await expect(page.getByRole("heading", { name: "Check your email to verify your account." })).toBeVisible();
@@ -23,19 +23,19 @@ test.describe("auth and security guards", () => {
   test("unverified accounts cannot sign in and invalid credentials stay generic", async ({ page }) => {
     const email = uniqueEmail("unverified");
     await page.goto("/register");
-    await page.getByLabel("Name").fill("Unverified Buyer");
-    await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password").fill("correct-horse");
+    await page.getByRole("textbox", { name: "Name" }).fill("Unverified Buyer");
+    await page.getByRole("textbox", { name: "Email" }).fill(email);
+    await page.getByRole("textbox", { name: "Password" }).fill("correct-horse");
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByRole("heading", { name: "Check your email to verify your account." })).toBeVisible();
 
-    await login(page, email, "correct-horse");
+    await submitLogin(page, email, "correct-horse");
     await expect(page.getByText("Verify your email before signing in.")).toBeVisible();
 
-    await login(page, "nobody@demo.gondova.ca", "wrong-password");
+    await submitLogin(page, "nobody@demo.gondova.ca", "wrong-password");
     await expect(page.getByText("Those credentials do not match an account.")).toBeVisible();
 
-    await login(page, DEMO_ACCOUNTS.buyer, "wrong-password");
+    await submitLogin(page, DEMO_ACCOUNTS.buyer, "wrong-password");
     await expect(page.getByText("Those credentials do not match an account.")).toBeVisible();
   });
 
@@ -57,7 +57,7 @@ test.describe("auth and security guards", () => {
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/buyer/);
 
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await logout(page);
     await login(page, DEMO_ACCOUNTS.agent);
     await expect(page).toHaveURL(/\/agent/);
     await page.goto("/buyer");
@@ -65,7 +65,7 @@ test.describe("auth and security guards", () => {
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/agent/);
 
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await logout(page);
     await login(page, DEMO_ACCOUNTS.admin);
     await expect(page).toHaveURL(/\/admin/);
     await expect(page.getByRole("heading", { name: "Every showing and service booking." })).toBeVisible();

@@ -188,6 +188,7 @@ export async function bookShowing(formData: FormData) {
   }
 
   const listingId = String(formData.get("listingId") ?? "");
+  const listingSlug = String(formData.get("listingSlug") ?? "");
   let addressLabel = "";
   let neighbourhood = "";
   let city = "Halifax";
@@ -195,8 +196,10 @@ export async function bookShowing(formData: FormData) {
   let linkedListingId: string | null = null;
   let pastedNotes: string | null = null;
 
-  if (listingId) {
-    const listing = await prisma.listing.findUnique({ where: { id: listingId } });
+  if (listingId || listingSlug) {
+    const listing =
+      (listingId ? await prisma.listing.findUnique({ where: { id: listingId } }) : null) ??
+      (listingSlug ? await prisma.listing.findUnique({ where: { slug: listingSlug } }) : null);
     if (!listing) fail(returnTo, "That sample listing is not in the database.");
     if (listing.status !== "ACTIVE") {
       fail(returnTo, "This listing is not available for showings.");
@@ -228,7 +231,13 @@ export async function bookShowing(formData: FormData) {
     const replay = await prisma.showing.findUnique({ where: { idempotencyKey } });
     if (replay) {
       const session = await getSession();
-      redirect(session ? `/buyer?requested=1` : `/claim/sent?replay=1`);
+      if (session) redirect(`/buyer?requested=1`);
+      const buyer = await prisma.user.findUnique({ where: { id: replay.buyerId } });
+      if (buyer && !buyer.emailVerifiedAt && isDemoModeEnabled()) {
+        const claimToken = await issueClaimToken(buyer.id);
+        redirect(`/claim/sent?replay=1&claim=${encodeURIComponent(claimToken)}`);
+      }
+      redirect(`/claim/sent?replay=1`);
     }
   }
 
@@ -309,6 +318,12 @@ export async function bookShowing(formData: FormData) {
     });
   } catch (error) {
     if (isUniqueConflict(error) && idempotencyKey) {
+      const replay = await prisma.showing.findUnique({ where: { idempotencyKey } });
+      const buyer = replay ? await prisma.user.findUnique({ where: { id: replay.buyerId } }) : null;
+      if (buyer && !buyer.emailVerifiedAt && isDemoModeEnabled()) {
+        const claimToken = await issueClaimToken(buyer.id);
+        redirect(`/claim/sent?replay=1&claim=${encodeURIComponent(claimToken)}`);
+      }
       redirect("/claim/sent?replay=1");
     }
     throw error;

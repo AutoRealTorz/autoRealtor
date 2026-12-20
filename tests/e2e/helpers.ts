@@ -40,14 +40,21 @@ export function attachRuntimeGuards(page: Page) {
   };
 }
 
-export async function login(page: Page, email: string, password = DEMO_PASSWORD) {
+export async function submitLogin(page: Page, email: string, password = DEMO_PASSWORD) {
   await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await expect(page.getByRole("heading", { name: "Email and password" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await page.getByRole("textbox", { name: "Password" }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
+export async function login(page: Page, email: string, password = DEMO_PASSWORD) {
+  await submitLogin(page, email, password);
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+}
+
 export async function logout(page: Page) {
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 }
@@ -75,10 +82,10 @@ export async function fillGuestShowingForm(
   const slot = showingSlot(input.time ?? "11:00");
   await page.locator('input[name="date1"]').fill(input.date ?? slot.date);
   await page.locator('select[name="time1"]').selectOption(input.time ?? slot.time);
-  await page.getByLabel("First name").fill(input.firstName);
-  await page.getByLabel("Last name").fill(input.lastName);
-  await page.getByLabel("Email").fill(input.email);
-  await page.getByLabel("Mobile").fill(input.phone ?? "902-555-0199");
+  await page.getByRole("textbox", { name: "First name" }).fill(input.firstName);
+  await page.getByRole("textbox", { name: "Last name" }).fill(input.lastName);
+  await page.getByRole("textbox", { name: "Email" }).fill(input.email);
+  await page.getByRole("textbox", { name: "Mobile" }).fill(input.phone ?? "902-555-0199");
   await page.locator('input[name="wwrei"]').check();
 }
 

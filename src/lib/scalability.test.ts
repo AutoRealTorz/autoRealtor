@@ -255,7 +255,7 @@ describe("P1 scalability", () => {
   });
 
   it("keeps public listing pages free of getSession", () => {
-    const listings = readFileSync(resolve("src/app/listings/page.tsx"), "utf8");
+    const listings = readFileSync(resolve("src/app/listings/(browse)/page.tsx"), "utf8");
     const header = readFileSync(resolve("src/components/site-header.tsx"), "utf8");
     const detail = readFileSync(resolve("src/app/listings/[slug]/page.tsx"), "utf8");
     expect(listings).not.toContain("getSession");

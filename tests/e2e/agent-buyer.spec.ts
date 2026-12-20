@@ -4,6 +4,7 @@ import {
   attachRuntimeGuards,
   fillGuestShowingForm,
   login,
+  logout,
   uniqueEmail,
 } from "./helpers";
 
@@ -20,8 +21,9 @@ async function claimGuestShowing(
   });
   await page.getByRole("button", { name: "Request a showing" }).click();
   await page.getByRole("link", { name: "Set a password and claim the account" }).click();
-  await page.getByLabel("New password").fill("claim-pass-1");
+  await page.getByRole("textbox", { name: "New password" }).fill("claim-pass-1");
   await page.getByRole("button", { name: "Claim account" }).click();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   await expect(page.getByText(input.heading)).toBeVisible();
 }
 
@@ -36,7 +38,7 @@ test.describe("agent dispatch and buyer file", () => {
       time: "13:00",
     });
 
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await logout(page);
     await login(page, DEMO_ACCOUNTS.agent);
     await expect(page.getByRole("heading", { name: /dispatch/i })).toBeVisible();
     await expect(page.getByText("88 Fictional Harbourview").first()).toBeVisible();
@@ -44,7 +46,7 @@ test.describe("agent dispatch and buyer file", () => {
     await page.getByRole("button", { name: "Claim showing" }).click();
     await expect(page.getByText("Claimed").first()).toBeVisible();
 
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await logout(page);
     await login(page, email, "claim-pass-1");
     await expect(page.getByText("Claimed").first()).toBeVisible();
     await page.getByRole("link", { name: "Open showing" }).click();
@@ -71,17 +73,18 @@ test.describe("agent dispatch and buyer file", () => {
       email,
       time: "15:00",
     });
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await logout(page);
     await login(page, DEMO_ACCOUNTS.agent);
     await page.getByRole("link", { name: "Open showing" }).first().click();
     await page.getByRole("button", { name: "Decline and pass it on" }).click();
     await expect(page).toHaveURL(/\/agent/);
 
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await logout(page);
     await login(page, DEMO_ACCOUNTS.camille);
     await expect(page.getByText("88 Fictional Harbourview").first()).toBeVisible();
     await page.getByRole("link", { name: "Open showing" }).first().click();
-    await expect(page.getByText("Camille Boudreau")).toBeVisible();
+    await expect(page.getByText("Camille Boudreau").first()).toBeVisible();
+    await expect(page.getByText("Offered to agent").or(page.getByText("Claimed")).first()).toBeVisible();
   });
 
   test("timeout simulation escalates an open offer", async ({ page }) => {
@@ -101,8 +104,8 @@ test.describe("agent dispatch and buyer file", () => {
   test("seeded buyer portal shows showing status, saved searches, and cashback tracker", async ({ page }) => {
     await login(page, DEMO_ACCOUNTS.buyer);
     await expect(page.getByRole("heading", { name: "Hello, Avery." })).toBeVisible();
-    await expect(page.getByText("88 Fictional Harbourview, South End")).toBeVisible();
-    await expect(page.getByText(/cashback estimate/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "88 Fictional Harbourview, South End" })).toBeVisible();
+    await expect(page.getByText(/Latest cashback estimate/i)).toBeVisible();
     await page.getByRole("link", { name: "Saved searches" }).click();
     await expect(page.getByRole("heading", { name: "South End detached under $1.5M" })).toBeVisible();
     await page.goto("/buyer");

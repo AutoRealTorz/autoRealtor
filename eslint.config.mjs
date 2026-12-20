@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".next-e2e/**",
+    ".next-e2e-proxytest/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
@@ -16,6 +18,12 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "blob-report/**",
   ]),
+  {
+    files: ["tests/e2e/**"],
+    rules: {
+      "react-hooks/rules-of-hooks": "off",
+    },
+  },
 ]);
 
 export default eslintConfig;

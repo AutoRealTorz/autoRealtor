@@ -8,6 +8,7 @@ import { formatCad } from "@/lib/format";
 
 export function ListingMobileBooking({
   listingId,
+  listingSlug,
   returnTo,
   price,
   status,
@@ -16,6 +17,7 @@ export function ListingMobileBooking({
   minDate,
 }: {
   listingId: string;
+  listingSlug?: string;
   returnTo: string;
   price: number;
   status: string;
@@ -53,6 +55,7 @@ export function ListingMobileBooking({
           <Suspense fallback={<p className="text-sm text-muted">Loading showing form…</p>}>
             <ShowingRequestForm
               listingId={listingId}
+              listingSlug={listingSlug}
               returnTo={returnTo}
               defaultDate={defaultDate}
               defaultTime={defaultTime}

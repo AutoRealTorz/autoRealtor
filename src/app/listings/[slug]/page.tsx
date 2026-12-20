@@ -193,6 +193,7 @@ export default async function ListingDetailPage({
               <Suspense fallback={<p className="mt-4 text-sm text-muted">Loading showing form…</p>}>
                 <ShowingRequestForm
                   listingId={listing.id}
+                  listingSlug={listing.slug}
                   returnTo={returnTo}
                   defaultDate={slot.date}
                   defaultTime={slot.time}
@@ -230,6 +231,7 @@ export default async function ListingDetailPage({
       </div>
       <ListingMobileBooking
         listingId={listing.id}
+        listingSlug={listing.slug}
         returnTo={returnTo}
         price={listing.price}
         status={listing.status}

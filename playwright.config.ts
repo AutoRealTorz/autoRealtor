@@ -40,11 +40,14 @@ export default defineConfig({
   ],
   webServer: {
     command: process.env.CI
-      ? `node scripts/e2e-setup.mjs && npx next start --hostname 127.0.0.1 --port ${port}`
-      : `node scripts/e2e-setup.mjs && npx next dev --hostname 127.0.0.1 --port ${port}`,
+      ? `npx next start --hostname 127.0.0.1 --port ${port}`
+      : `node scripts/e2e-setup.mjs && npx next build && npx next start --hostname 127.0.0.1 --port ${port}`,
     url: `${baseURL}/api/health`,
     reuseExistingServer: false,
-    timeout: 180_000,
-    env: serverEnv,
+    timeout: 300_000,
+    env: {
+      ...serverEnv,
+      NEXT_DIST_DIR: process.env.CI ? ".next" : ".next-e2e",
+    },
   },
 });
