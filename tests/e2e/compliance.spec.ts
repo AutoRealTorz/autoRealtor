@@ -36,7 +36,7 @@ test.describe("public compliance surfaces", () => {
 
   test("sample listing pages cannot be mistaken for live inventory", async ({ page }) => {
     await page.goto("/listings/south-end-harbourview");
-    await expect(page.getByText(/Sample listing/i).first()).toBeVisible();
+    await expect(page.getByText(/Sample listing/i).filter({ visible: true }).first()).toBeVisible();
     await expect(page.getByText(/not for sale/i).first()).toBeVisible();
     await expect(page.getByText(/Estimates only/i).filter({ visible: true }).first()).toBeVisible();
     await expect(page.getByLabel("Municipality").filter({ visible: true }).first()).toContainText("Halifax Regional Municipality");
