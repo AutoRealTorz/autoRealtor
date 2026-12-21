@@ -33,6 +33,7 @@ export const LISTING_SUMMARY_SELECT = {
   sellerBrokerage: true,
   condoFees: true,
   photosJson: true,
+  priceHistoryJson: true,
 } satisfies Prisma.ListingSelect;
 
 export const LISTING_PIN_SELECT = {

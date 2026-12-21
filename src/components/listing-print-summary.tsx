@@ -1,20 +1,27 @@
 import { estimateCashback } from "@/lib/cashback";
-import { estimateClosingCosts, estimateMortgage } from "@/lib/closing";
+import { estimateDeedTransferClosing } from "@/lib/deed-transfer";
 import { formatCad, formatCount } from "@/lib/format";
 import type { ListingDetail } from "@/lib/listings/types";
+import {
+  DEFAULT_AMORTIZATION_YEARS,
+  DEFAULT_DOWN_PAYMENT_PERCENT,
+  DEFAULT_MORTGAGE_RATE_PERCENT,
+  estimateBuyerMortgage,
+} from "@/lib/mortgage";
 
 export function ListingPrintSummary({ listing }: { listing: ListingDetail }) {
   const cashback = estimateCashback(listing.price);
-  const closing = estimateClosingCosts({
+  const closing = estimateDeedTransferClosing({
     price: listing.price,
-    assessmentValue: listing.assessmentValue,
     municipality: listing.municipality,
+    city: listing.city,
+    assessmentValue: listing.assessmentValue,
   });
-  const mortgage = estimateMortgage({
+  const mortgage = estimateBuyerMortgage({
     price: listing.price,
-    downPaymentPercent: 20,
-    annualRatePercent: 4.89,
-    amortizationYears: 25,
+    downPaymentPercent: DEFAULT_DOWN_PAYMENT_PERCENT,
+    annualRatePercent: DEFAULT_MORTGAGE_RATE_PERCENT,
+    amortizationYears: DEFAULT_AMORTIZATION_YEARS,
     taxesAnnual: listing.taxesAnnual,
     condoFees: listing.condoFees,
   });
@@ -50,7 +57,7 @@ export function ListingPrintSummary({ listing }: { listing: ListingDetail }) {
         </div>
         <div>
           <dt className="text-xs uppercase tracking-wider text-muted">Closing costs estimate</dt>
-          <dd className="font-semibold">{formatCad(closing.total)}</dd>
+          <dd className="font-semibold">{formatCad(closing.closingCosts)}</dd>
         </div>
         <div>
           <dt className="text-xs uppercase tracking-wider text-muted">Monthly payment estimate</dt>

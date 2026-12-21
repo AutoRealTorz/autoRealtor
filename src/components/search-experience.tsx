@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { ListingCard } from "@/components/listing-card";
@@ -42,7 +41,6 @@ const EMPTY_FILTERS: SearchFilterValues = {
 };
 
 export function SearchExperience() {
-  const router = useRouter();
   const [filters, setFilters] = useState<SearchFilterValues>(EMPTY_FILTERS);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -191,12 +189,15 @@ export function SearchExperience() {
       return;
     }
     const card = document.getElementById(`listing-${id}`);
-    if (card) {
-      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const pane = document.getElementById("listing-results");
+    if (card && pane) {
+      const paneRect = pane.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      const offset = cardRect.top - paneRect.top - pane.clientHeight / 2 + cardRect.height / 2;
+      pane.scrollBy({ top: offset, behavior: "smooth" });
       return;
     }
-    const pin = pins.find((item) => item.id === id);
-    if (pin) router.push(`/listings/${pin.slug}`);
+    setPreviewId(id);
   }
 
   return (
@@ -286,7 +287,7 @@ export function SearchExperience() {
             layoutKey={mobilePane}
           />
         </div>
-        <div className={`min-h-0 overflow-y-auto bg-paper px-4 py-4 ${mobilePane === "map" ? "max-lg:hidden" : ""}`}>
+        <div id="listing-results" className={`min-h-0 overflow-y-auto bg-paper px-4 py-4 ${mobilePane === "map" ? "max-lg:hidden" : ""}`}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-sm font-medium text-forest-800" aria-live="polite">
               {loading ? "Updating sample homes" : `${total} sample ${total === 1 ? "home" : "homes"}`}
@@ -400,8 +401,8 @@ export function SearchExperience() {
         <SearchFilterFields values={filters} onChange={patchFilters} signedIn={signedIn} />
       </BottomSheet>
       {previewId ? (
-        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav)+env(safe-area-inset-bottom)+4.25rem)] z-40 px-3 lg:hidden">
-          <div className="relative mx-auto max-h-[min(42dvh,16.5rem)] max-w-md overflow-y-auto overscroll-contain rounded-3xl">
+        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav)+env(safe-area-inset-bottom)+4.25rem)] z-40 px-3 lg:bottom-6 lg:left-auto lg:right-6 lg:w-[24rem]">
+          <div className="relative mx-auto max-w-md overflow-hidden rounded-3xl bg-white shadow-xl">
             <button
               type="button"
               className="absolute right-3 top-3 z-10 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-cream text-sm font-semibold text-forest-950"

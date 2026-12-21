@@ -4,27 +4,37 @@ import { useEffect, useRef, useState } from "react";
 import { MapContainer, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { clusterPins, type ClusterBounds, type MapPin } from "@/lib/map-cluster";
+import {
+  clusterFromIndex,
+  createPinIndex,
+  padClusterBounds,
+  type ClusterBounds,
+  type MapPin,
+  type PinClusterIndex,
+} from "@/lib/map-cluster";
 import { mapTileAttribution, mapTileUrl } from "@/lib/map-tiles";
-import { formatCad } from "@/lib/format";
+import { formatCompactCad } from "@/lib/format";
 
 export type MapBounds = ClusterBounds;
 
 function priceIcon(pin: MapPin, active: boolean) {
   const background = active ? "#EFC794" : pin.status === "ACTIVE" ? "#1F4A38" : "#7A5A24";
   const color = active ? "#152C22" : "#F7F4EE";
+  const ring = active ? "0 0 0 3px #EFC794, 0 10px 22px rgba(21,44,34,.35)" : "0 6px 16px rgba(21,44,34,.28)";
   return L.divIcon({
-    className: "ar-pin",
-    html: `<div style="background:${background};color:${color};border-radius:999px;padding:10px 12px;font:600 12px/1.2 Outfit,sans-serif;box-shadow:0 6px 16px rgba(7,21,16,.28);white-space:nowrap;min-height:44px;display:flex;align-items:center">${formatCad(pin.price)}</div>`,
-    iconSize: [88, 44],
-    iconAnchor: [44, 22],
+    className: `ar-pin${active ? " is-active" : ""}`,
+    html: `<div style="background:${background};color:${color};border-radius:999px;padding:10px 12px;font:700 12px/1.2 Outfit,sans-serif;box-shadow:${ring};white-space:nowrap;min-height:44px;display:flex;align-items:center;transform:${active ? "scale(1.08)" : "scale(1)"};transition:transform 160ms ease, box-shadow 160ms ease, background 160ms ease">${formatCompactCad(pin.price)}</div>`,
+    iconSize: [76, 44],
+    iconAnchor: [38, 22],
   });
 }
 
-function clusterIcon(count: number) {
+function clusterIcon(count: number, active: boolean) {
+  const background = active ? "#EFC794" : "#1F4A38";
+  const color = active ? "#152C22" : "#F7F4EE";
   return L.divIcon({
-    className: "ar-cluster",
-    html: `<div style="background:#1F4A38;color:#F7F4EE;border-radius:999px;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;font:700 13px/1 Outfit,sans-serif;box-shadow:0 6px 16px rgba(21,44,34,.28);padding:0 8px">${count}</div>`,
+    className: `ar-cluster${active ? " is-active" : ""}`,
+    html: `<div style="background:${background};color:${color};border-radius:999px;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;font:700 13px/1 Outfit,sans-serif;box-shadow:0 6px 16px rgba(21,44,34,.28);padding:0 8px;transform:${active ? "scale(1.08)" : "scale(1)"};transition:transform 160ms ease, background 160ms ease">${count}</div>`,
     iconSize: [44, 44],
     iconAnchor: [22, 22],
   });
@@ -57,10 +67,32 @@ function emit(map: L.Map, onBounds: (bounds: MapBounds) => void) {
 
 function FlyTo({ pin }: { pin: MapPin | null }) {
   const map = useMap();
+  const lastFlownId = useRef<string | null>(null);
+  const pinId = pin?.id ?? null;
+  const pinLat = pin?.lat;
+  const pinLng = pin?.lng;
   useEffect(() => {
-    if (!pin) return;
-    map.panTo([pin.lat, pin.lng], { animate: true });
-  }, [pin, map]);
+    if (!pinId || pinLat === undefined || pinLng === undefined) {
+      lastFlownId.current = null;
+      return;
+    }
+    if (lastFlownId.current === pinId) return;
+    lastFlownId.current = pinId;
+    map.panTo([pinLat, pinLng], { animate: true, duration: 0.45 });
+    if (!window.matchMedia("(max-width: 1023px)").matches) return;
+    let lifted = false;
+    const liftPinAbovePreview = () => {
+      if (lifted) return;
+      lifted = true;
+      map.panBy([0, Math.round(map.getSize().y * 0.28)], { animate: true, duration: 0.35 });
+    };
+    map.once("moveend", liftPinAbovePreview);
+    const fallback = window.setTimeout(liftPinAbovePreview, 480);
+    return () => {
+      map.off("moveend", liftPinAbovePreview);
+      window.clearTimeout(fallback);
+    };
+  }, [pinId, pinLat, pinLng, map]);
   return null;
 }
 
@@ -93,41 +125,47 @@ function ClusterLayer({
   const map = useMap();
   const groupRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
+  const indexRef = useRef<PinClusterIndex | null>(null);
   const pinsRef = useRef(pins);
-  const hoveredRef = useRef(hoveredId);
-  const selectedRef = useRef(selectedId);
   const hoverRef = useRef(onHover);
   const selectRef = useRef(onSelect);
   const [view, setView] = useState<{ bounds: MapBounds; zoom: number } | null>(null);
 
   useEffect(() => {
     pinsRef.current = pins;
-    hoveredRef.current = hoveredId;
-    selectedRef.current = selectedId;
     hoverRef.current = onHover;
     selectRef.current = onSelect;
-  }, [pins, hoveredId, selectedId, onHover, onSelect]);
+  }, [pins, onHover, onSelect]);
+
+  useEffect(() => {
+    indexRef.current = createPinIndex(pins);
+  }, [pins]);
 
   useEffect(() => {
     const group = L.layerGroup().addTo(map);
     const markers = markersRef.current;
     groupRef.current = group;
+    let frame = 0;
     const syncView = () => {
-      const bounds = map.getBounds();
-      setView({
-        bounds: {
-          north: bounds.getNorth(),
-          south: bounds.getSouth(),
-          east: bounds.getEast(),
-          west: bounds.getWest(),
-        },
-        zoom: map.getZoom(),
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const bounds = map.getBounds();
+        setView({
+          bounds: padClusterBounds({
+            north: bounds.getNorth(),
+            south: bounds.getSouth(),
+            east: bounds.getEast(),
+            west: bounds.getWest(),
+          }),
+          zoom: map.getZoom(),
+        });
       });
     };
     map.on("moveend", syncView);
     map.on("zoomend", syncView);
     syncView();
     return () => {
+      window.cancelAnimationFrame(frame);
       map.off("moveend", syncView);
       map.off("zoomend", syncView);
       group.remove();
@@ -138,36 +176,65 @@ function ClusterLayer({
 
   useEffect(() => {
     const group = groupRef.current;
-    if (!group || !view) return;
-    group.clearLayers();
-    markersRef.current.clear();
-    const features = clusterPins(pins, view.bounds, view.zoom);
+    const index = indexRef.current;
+    if (!group || !view || !index) return;
+
+    const features = clusterFromIndex(index, view.bounds, view.zoom);
+    const nextKeys = new Set<string>();
+    const activeId = hoveredId ?? selectedId;
+
     for (const feature of features) {
       if (feature.type === "cluster") {
-        const marker = L.marker([feature.lat, feature.lng], { icon: clusterIcon(feature.count) });
-        marker.on("click", () => {
-          map.flyTo([feature.lat, feature.lng], feature.expansionZoom, { duration: 0.45 });
-        });
-        group.addLayer(marker);
+        const key = `cluster-${feature.id}`;
+        nextKeys.add(key);
+        const active = Boolean(activeId && feature.listingIds.includes(activeId));
+        const existing = markersRef.current.get(key);
+        if (existing) {
+          existing.setLatLng([feature.lat, feature.lng]);
+          existing.setIcon(clusterIcon(feature.count, active));
+          existing.setZIndexOffset(active ? 900 : 700);
+        } else {
+          const marker = L.marker([feature.lat, feature.lng], {
+            icon: clusterIcon(feature.count, active),
+            zIndexOffset: active ? 900 : 700,
+          });
+          marker.on("click", () => {
+            map.flyTo([feature.lat, feature.lng], feature.expansionZoom, { duration: 0.55 });
+          });
+          markersRef.current.set(key, marker);
+          group.addLayer(marker);
+        }
         continue;
       }
-      const active = feature.id === hoveredRef.current || feature.id === selectedRef.current;
-      const marker = L.marker([feature.lat, feature.lng], { icon: priceIcon(feature, active) });
-      marker.on("mouseover", () => hoverRef.current(feature.id));
-      marker.on("mouseout", () => hoverRef.current(null));
-      marker.on("click", () => selectRef.current(feature.id));
-      markersRef.current.set(feature.id, marker);
-      group.addLayer(marker);
-    }
-  }, [pins, view, map]);
 
-  useEffect(() => {
-    for (const [id, marker] of markersRef.current) {
-      const pin = pinsRef.current.find((item) => item.id === id);
-      if (!pin) continue;
-      marker.setIcon(priceIcon(pin, id === hoveredId || id === selectedId));
+      const key = `pin-${feature.id}`;
+      nextKeys.add(key);
+      const active = feature.id === hoveredId || feature.id === selectedId;
+      const existing = markersRef.current.get(key);
+      if (existing) {
+        existing.setLatLng([feature.lat, feature.lng]);
+        existing.setIcon(priceIcon(feature, active));
+        existing.setZIndexOffset(active ? 1000 : 400);
+      } else {
+        const marker = L.marker([feature.lat, feature.lng], {
+          icon: priceIcon(feature, active),
+          zIndexOffset: active ? 1000 : 400,
+        });
+        marker.on("mouseover", () => hoverRef.current(feature.id));
+        marker.on("mouseout", () => hoverRef.current(null));
+        marker.on("click", () => selectRef.current(feature.id));
+        markersRef.current.set(key, marker);
+        group.addLayer(marker);
+      }
     }
-  }, [hoveredId, selectedId]);
+
+    for (const [key, marker] of markersRef.current) {
+      if (!nextKeys.has(key)) {
+        group.removeLayer(marker);
+        markersRef.current.delete(key);
+      }
+    }
+  }, [pins, view, map, hoveredId, selectedId]);
 
   return null;
 }
@@ -205,13 +272,7 @@ export function ListingMap({
       <FitPins pins={pins} />
       <ResizeOnLayout layoutKey={layoutKey} />
       <FlyTo pin={pins.find((pin) => pin.id === selectedId) ?? null} />
-      <ClusterLayer
-        pins={pins}
-        hoveredId={hoveredId}
-        selectedId={selectedId}
-        onHover={onHover}
-        onSelect={onSelect}
-      />
+      <ClusterLayer pins={pins} hoveredId={hoveredId} selectedId={selectedId} onHover={onHover} onSelect={onSelect} />
     </MapContainer>
   );
 }

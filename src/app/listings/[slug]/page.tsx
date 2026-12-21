@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CashbackCalculator } from "@/components/cashback-calculator";
 import { JsonLd } from "@/components/json-ld";
+import { ListingBuyerTools } from "@/components/listing-buyer-tools";
 import { ListingFavorite } from "@/components/listing-favorite";
 import { ListingGallery } from "@/components/listing-gallery";
 import { ListingMobileBooking } from "@/components/listing-mobile-booking";
 import { ListingPrintSummary } from "@/components/listing-print-summary";
-import { PaymentEstimator } from "@/components/payment-estimator";
+import { PriceHistoryTimeline } from "@/components/price-history-timeline";
+import { PropertyInsightBadges } from "@/components/property-insight-badges";
 import { ShowingRequestForm } from "@/components/showing-request-form";
 import { Container, Panel } from "@/components/ui";
 import { ASSESSMENT_NOTE, BROKERAGE_ATTRIBUTION, IDX_DISCLAIMER, SAMPLE_LISTING_BANNER } from "@/lib/copy";
@@ -16,6 +17,7 @@ import { formatCad, formatCount } from "@/lib/format";
 import { prisma } from "@/lib/db";
 import { getCachedComparables, getCachedListingBySlug } from "@/lib/public-cache";
 import { listingJsonLd, listingPageMetadata } from "@/lib/seo";
+import { halifaxDateInputValue, nextSharedShowingSlot } from "@/lib/time";
 
 export const revalidate = 60;
 
@@ -53,6 +55,8 @@ export default async function ListingDetailPage({
   if (!listing) notFound();
   const comparables = await getCachedComparables(listing.id);
   const returnTo = `/listings/${listing.slug}`;
+  const slot = nextSharedShowingSlot();
+  const minDate = halifaxDateInputValue(new Date());
 
   return (
     <Container className="listing-detail overflow-x-hidden py-6 pb-36 lg:py-10 lg:pb-10">
@@ -73,6 +77,13 @@ export default async function ListingDetailPage({
               <p className="mt-2 text-sm text-muted">
                 {formatCount(listing.beds)} bd · {formatCount(listing.baths)} ba · {listing.sqft.toLocaleString("en-CA")} sq ft · {listing.propertyType}
               </p>
+              <PropertyInsightBadges
+                price={listing.price}
+                sqft={listing.sqft}
+                daysOnMarket={listing.daysOnMarket}
+                status={listing.status}
+                priceHistory={listing.priceHistory}
+              />
             </div>
             <ListingFavorite listingId={listing.id} />
           </div>
@@ -117,41 +128,18 @@ export default async function ListingDetailPage({
           </Panel>
           <Panel>
             <h2 className="font-serif text-2xl text-forest-950">Price and listing history</h2>
-            <ul className="mt-4 space-y-2 text-sm">
-              {listing.priceHistory.map((event) => (
-                <li key={`${event.date}-${event.event}`} className="flex justify-between gap-3 border-b border-forest-900/5 py-2">
-                  <span className="min-w-0 break-words">
-                    {event.date} · {event.event}
-                  </span>
-                  <span className="shrink-0 font-semibold">{formatCad(event.price)}</span>
-                </li>
-              ))}
-            </ul>
+            <p className="mt-2 text-sm text-muted">Sample timeline derived from this listing’s recorded asking-price events.</p>
+            <PriceHistoryTimeline history={listing.priceHistory} currentPrice={listing.price} />
           </Panel>
-          <div className="space-y-5 lg:hidden">
-            <Panel>
-              <h2 className="font-serif text-2xl text-forest-950">Monthly payment and closing costs</h2>
-              <div className="mt-4">
-                <PaymentEstimator
-                  price={listing.price}
-                  taxesAnnual={listing.taxesAnnual}
-                  condoFees={listing.condoFees}
-                  assessmentValue={listing.assessmentValue}
-                  municipality={listing.municipality}
-                />
-              </div>
-            </Panel>
-            <Panel>
-              <h2 className="font-serif text-2xl text-forest-950">Buyer cashback estimate</h2>
-              <div className="mt-4">
-                <CashbackCalculator initialPrice={listing.price} />
-              </div>
-              <p className="mt-3 text-sm">
-                <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href="/cashback/terms">
-                  Read the rebate terms
-                </Link>
-              </p>
-            </Panel>
+          <div className="lg:hidden">
+            <ListingBuyerTools
+              price={listing.price}
+              taxesAnnual={listing.taxesAnnual}
+              condoFees={listing.condoFees}
+              municipality={listing.municipality}
+              city={listing.city}
+              assessmentValue={listing.assessmentValue}
+            />
           </div>
           <Panel>
             <h2 className="font-serif text-2xl text-forest-950">Nearby sample comparables</h2>
@@ -179,38 +167,39 @@ export default async function ListingDetailPage({
             </p>
             {listing.status === "ACTIVE" ? (
               <Suspense fallback={<p className="mt-4 text-sm text-muted">Loading showing form…</p>}>
-                <ShowingRequestForm listingId={listing.id} returnTo={returnTo} />
+                <ShowingRequestForm
+                  listingId={listing.id}
+                  listingSlug={listing.slug}
+                  returnTo={returnTo}
+                  defaultDate={slot.date}
+                  defaultTime={slot.time}
+                  minDate={minDate}
+                />
               </Suspense>
             ) : (
               <p className="mt-4 text-sm text-forest-900">This sample listing is {listing.status.toLowerCase()} and is not open for showings.</p>
             )}
           </Panel>
-          <Panel>
-            <h2 className="font-serif text-2xl text-forest-950">Monthly payment and closing costs</h2>
-            <div className="mt-4">
-              <PaymentEstimator
-                price={listing.price}
-                taxesAnnual={listing.taxesAnnual}
-                condoFees={listing.condoFees}
-                assessmentValue={listing.assessmentValue}
-                municipality={listing.municipality}
-              />
-            </div>
-          </Panel>
-          <Panel>
-            <h2 className="font-serif text-2xl text-forest-950">Buyer cashback estimate</h2>
-            <div className="mt-4">
-              <CashbackCalculator initialPrice={listing.price} />
-            </div>
-            <p className="mt-3 text-sm">
-              <Link className="font-semibold text-forest-800 underline-offset-4 hover:underline" href="/cashback/terms">
-                Read the rebate terms
-              </Link>
-            </p>
-          </Panel>
+          <ListingBuyerTools
+            price={listing.price}
+            taxesAnnual={listing.taxesAnnual}
+            condoFees={listing.condoFees}
+            municipality={listing.municipality}
+            city={listing.city}
+            assessmentValue={listing.assessmentValue}
+          />
         </div>
       </div>
-      <ListingMobileBooking listingId={listing.id} returnTo={returnTo} price={listing.price} status={listing.status} />
+      <ListingMobileBooking
+        listingId={listing.id}
+        listingSlug={listing.slug}
+        returnTo={returnTo}
+        price={listing.price}
+        status={listing.status}
+        defaultDate={slot.date}
+        defaultTime={slot.time}
+        minDate={minDate}
+      />
     </Container>
   );
 }

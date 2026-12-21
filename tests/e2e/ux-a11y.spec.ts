@@ -1,17 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
-
-function collectPageErrors(page: Page, ignore: RegExp[] = []) {
-  const errors: string[] = [];
-  const push = (text: string) => {
-    if (ignore.some((pattern) => pattern.test(text))) return;
-    errors.push(text);
-  };
-  page.on("pageerror", (error) => push(error.message));
-  page.on("console", (message) => {
-    if (message.type() === "error") push(message.text());
-  });
-  return errors;
-}
+import { expect, test } from "./fixtures";
+import { attachRuntimeGuards } from "./helpers";
+import type { Page } from "@playwright/test";
 
 async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => {
@@ -28,7 +17,7 @@ async function expectNoHorizontalOverflow(page: Page) {
 
 test.describe("Gondova UX and accessibility", () => {
   test("skip link is visible on focus and jumps to main content", async ({ page }) => {
-    const errors = collectPageErrors(page);
+    const guards = attachRuntimeGuards(page);
     await page.goto("/");
     await page.keyboard.press("Tab");
     const skip = page.getByRole("link", { name: "Skip to main content" });
@@ -36,39 +25,40 @@ test.describe("Gondova UX and accessibility", () => {
     await expect(skip).toBeVisible();
     await skip.press("Enter");
     await expect(page.locator("main#content")).toBeFocused();
-    expect(errors, errors.join("\n")).toEqual([]);
+    await guards.assertClean();
   });
 
   test("branded 404 page links back to listings", async ({ page }) => {
-    const errors = collectPageErrors(page, [/status of 404/]);
+    const guards = attachRuntimeGuards(page);
     const response = await page.goto("/this-page-does-not-exist-gondova");
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1, name: "That page is not here." })).toBeVisible();
     await expect(page.getByRole("link", { name: "Browse listings" })).toHaveAttribute("href", "/listings");
     await expect(page.locator("main")).toBeVisible();
     await expect(page.locator("footer")).toBeVisible();
-    expect(errors, errors.join("\n")).toEqual([]);
+    await guards.assertClean();
   });
 
   test("listing lightbox supports keyboard open, next photo, and Escape", async ({ page }) => {
-    const errors = collectPageErrors(page);
+    const guards = attachRuntimeGuards(page);
     await page.goto("/listings/south-end-harbourview");
     await expect(page.getByRole("heading", { level: 1, name: "88 Fictional Harbourview" })).toBeVisible();
-    await page.getByRole("button", { name: "Open Front" }).click();
-    const dialog = page.getByRole("dialog", { name: "Full screen listing photos" });
+    await page.getByLabel("Listing gallery").getByRole("button", { name: "Open Front" }).click();
+    const dialog = page.getByRole("dialog", { name: "Listing photo gallery" });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press("ArrowRight");
+    await expect(dialog.locator('[aria-live="polite"]')).toHaveText(/2 \//);
     await dialog.getByRole("button", { name: "Next photo" }).click();
-    await expect(dialog.locator('[aria-live="polite"]')).toHaveText(/Photo 2 of/);
+    await expect(dialog.locator('[aria-live="polite"]')).toHaveText(/3 \//);
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
-    expect(errors, errors.join("\n")).toEqual([]);
+    await guards.assertClean();
   });
 
   test("mobile 375px browse, listing, and showing form have no horizontal overflow", async ({ page }) => {
     test.setTimeout(60_000);
-    const errors = collectPageErrors(page);
+    const guards = attachRuntimeGuards(page);
     await page.setViewportSize({ width: 375, height: 812 });
 
     await page.goto("/");
@@ -103,17 +93,17 @@ test.describe("Gondova UX and accessibility", () => {
     expect(dateBox?.height ?? 0).toBeGreaterThanOrEqual(44);
     await expectNoHorizontalOverflow(page);
 
-    expect(errors, errors.join("\n")).toEqual([]);
+    await guards.assertClean();
   });
 
   test("public routes render landmarks without console errors", async ({ page }) => {
-    const errors = collectPageErrors(page);
+    const guards = attachRuntimeGuards(page);
     for (const path of ["/", "/listings", "/cashback", "/login", "/how-it-works"]) {
       await page.goto(path);
       await expect(page.locator("main#content")).toBeVisible();
       await expect(page.getByRole("banner")).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     }
-    expect(errors, errors.join("\n")).toEqual([]);
+    await guards.assertClean();
   });
 });

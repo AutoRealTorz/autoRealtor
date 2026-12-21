@@ -26,7 +26,8 @@
   --demo-banner: 3.15rem;
   --header-bar: 4.25rem;
   --sample-banner: 0px;
-  --app-header: calc(var(--demo-banner) + var(--header-bar) + var(--sample-banner));
+  --demo-notice: 0px;
+  --app-header: calc(var(--demo-banner) + var(--header-bar) + var(--demo-notice));
   --bottom-nav: 3.75rem;
 }
 
@@ -41,6 +42,16 @@ body:has([data-sample-banner]) {
 
   body:has([data-sample-banner]) {
     --sample-banner: 4.75rem;
+  }
+}
+
+html:has([data-demo-listings-banner]) {
+  --demo-notice: 4.75rem;
+}
+
+@media (min-width: 640px) {
+  html:has([data-demo-listings-banner]) {
+    --demo-notice: 3.85rem;
   }
 }
 
@@ -182,6 +193,16 @@ footer :focus-visible,
 .ar-cluster {
   background: transparent;
   border: 0;
+}
+
+.ar-pin.is-active,
+.ar-cluster.is-active {
+  z-index: 1000 !important;
+}
+
+.ar-pin div,
+.ar-cluster div {
+  will-change: transform;
 }
 
 .overscroll-contain {

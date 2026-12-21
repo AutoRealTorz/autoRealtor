@@ -91,6 +91,7 @@ async function main() {
   for (const listing of SAMPLE_LISTINGS) {
     await prisma.listing.create({
       data: {
+        id: `seed-listing-${listing.slug}`,
         slug: listing.slug,
         address: listing.address,
         neighbourhood: listing.neighbourhood,
