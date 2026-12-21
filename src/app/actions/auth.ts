@@ -6,6 +6,7 @@ import { Prisma } from "@prisma/client";
 import { createSession, hashPassword, invalidateSession, verifyPasswordOrDummy } from "@/lib/auth";
 import { findUserByClaimToken, findUserByResetToken, issueResetToken, resetUrl } from "@/lib/account-claim";
 import { emailVerifyUrl, resolveAppUrl } from "@/lib/app-url";
+import { WWREI_TEXT } from "@/lib/copy";
 import { prisma } from "@/lib/db";
 import { isDemoModeEnabled } from "@/lib/demo-mode";
 import { homeForRole, isRole, safeNext } from "@/lib/domain";
@@ -118,6 +119,12 @@ export async function register(formData: FormData) {
   if (passwordError) {
     redirect("/register?error=" + encodeURIComponent(passwordError));
   }
+  if (formData.get("wwrei") !== "on") {
+    redirect(
+      "/register?error=" +
+        encodeURIComponent("Acknowledge the Working With the Real Estate Industry disclosure to create a buyer account."),
+    );
+  }
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
@@ -134,6 +141,17 @@ export async function register(formData: FormData) {
         role: "BUYER",
         unsubscribeToken: newUnsubscribeToken(),
         emailVerifiedAt: null,
+      },
+    });
+    await prisma.consentRecord.create({
+      data: {
+        userId: user.id,
+        kind: "WWREI",
+        channel: "WEB",
+        consentType: "EXPRESS",
+        source: "REGISTRATION",
+        purpose: "AGENCY",
+        textShown: WWREI_TEXT,
       },
     });
     const token = await issueEmailVerifyToken(user.id);

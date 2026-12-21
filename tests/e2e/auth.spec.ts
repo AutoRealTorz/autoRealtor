@@ -9,6 +9,7 @@ test.describe("auth and security guards", () => {
     await page.getByRole("textbox", { name: "Name" }).fill("Riley Demo");
     await page.getByRole("textbox", { name: "Email" }).fill(email);
     await page.getByRole("textbox", { name: "Password" }).fill("correct-horse");
+    await page.locator('input[name="wwrei"]').check();
     await page.getByRole("button", { name: "Create account" }).click();
 
     await expect(page.getByRole("heading", { name: "Check your email to verify your account." })).toBeVisible();
@@ -26,6 +27,7 @@ test.describe("auth and security guards", () => {
     await page.getByRole("textbox", { name: "Name" }).fill("Unverified Buyer");
     await page.getByRole("textbox", { name: "Email" }).fill(email);
     await page.getByRole("textbox", { name: "Password" }).fill("correct-horse");
+    await page.locator('input[name="wwrei"]').check();
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByRole("heading", { name: "Check your email to verify your account." })).toBeVisible();
 

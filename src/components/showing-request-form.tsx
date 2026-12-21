@@ -8,7 +8,7 @@ import { PhoneOtpFields } from "@/components/phone-otp-fields";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Field, btnPrimary, inputClass } from "@/components/ui";
 import { EXPRESS_ALERT_CONSENT_TEXT } from "@/lib/casl";
-import { WWREI_TEXT } from "@/lib/copy";
+import { BROKERAGE_ATTRIBUTION, WWREI_TEXT } from "@/lib/copy";
 import { halifaxDateInputValue, nextSharedShowingSlot, showingTimeOptions } from "@/lib/time";
 
 type SessionPayload = {
@@ -167,6 +167,7 @@ export function ShowingRequestForm({
         <input className="mt-1 h-5 w-5 shrink-0" type="checkbox" name="wwrei" required />
         <span>{WWREI_TEXT}</span>
       </label>
+      <p className="text-xs leading-relaxed text-muted">{BROKERAGE_ATTRIBUTION}</p>
       {!signedIn ? (
         <label className="flex min-h-11 items-start gap-3 text-sm leading-relaxed text-forest-900">
           <input className="mt-1 h-5 w-5 shrink-0" type="checkbox" name="marketingConsent" />

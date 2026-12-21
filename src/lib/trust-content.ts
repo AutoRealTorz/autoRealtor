@@ -27,7 +27,7 @@ export const HOW_IT_WORKS_STEPS = [
   {
     step: "5",
     title: "50% buy-side cashback",
-    body: "Eligible buyers may receive an estimated half of the buy-side commission after closing. Cashback is subject to the brokerage agreement, lender approval, and applicable Nova Scotia Real Estate Commission rules.",
+    body: "Eligible buyers may receive an estimated half of the buy-side commission after closing. Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval, and a written buyer representation agreement. Calculator figures are estimates only, not financial, tax, or legal advice.",
   },
 ] as const;
 
@@ -54,12 +54,12 @@ export const BUYER_FAQS: FaqItem[] = [
   {
     question: "How does the 50% buy-side cashback work?",
     answer:
-      "Gondova estimates half of the buy-side commission. The calculator uses price × buy-side rate × 50%. The rate starts at 2.5% and can be edited. The figure is an estimate. The actual amount depends on the cooperating commission, the Buyer Brokerage Agreement, and the written rebate schedule.",
+      "Gondova estimates half of the buy-side commission. The calculator uses price × buy-side rate × 50%. The rate starts at 2.5% and can be edited. The figure is an estimate only, not financial, tax, or legal advice. Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval, and a written buyer representation agreement. The actual amount depends on the cooperating commission, the Buyer Brokerage Agreement, and the written rebate schedule.",
   },
   {
     question: "Is the cashback guaranteed?",
     answer:
-      "No. Cashback or rebates are subject to the brokerage agreement, lender approval, and applicable Nova Scotia rules. A rebate is available only to a party to the transaction, and only after closing and receipt of commission by the brokerage. If the deal does not close, no rebate is paid. Terms must be in writing, and the broker or managing associate broker must approve the rebate, before any agreement is signed.",
+      "No. Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval, and a written buyer representation agreement. A rebate is available only to a party to the transaction, and only after closing and receipt of commission by the brokerage. If the deal does not close, no rebate is paid. Terms must be in writing, and the broker or managing associate broker must approve the rebate, before any agreement is signed.",
   },
   {
     question: "Do I need to tell my lender about a rebate?",
@@ -82,9 +82,9 @@ export const BUYER_FAQS: FaqItem[] = [
       "An agent showing a home may represent the seller, the buyer, or neither. Gondova asks you to acknowledge the Working With the Real Estate Industry disclosure so agency is addressed before or at the first showing. Representation is confirmed in writing if you become a buyer client of the brokerage.",
   },
   {
-    question: "Are the listings on Gondova live MLS or board data?",
+    question: "Are the listings on Gondova live board or CREA DDF data?",
     answer:
-      "Not while the demo listing banner is showing. Sample Nova Scotia listings are displayed while live MLS integration is prepared. Those records are invented for product demonstration. They are not for sale, and they are not pulled from ViewPoint, Property Online, or a live listing-board feed.",
+      "Not while the demo listing banner is showing. Sample Nova Scotia listings are displayed while a future CREA DDF listing feed is prepared. Those records are invented for product demonstration. They are not for sale, and they are not pulled from ViewPoint, Property Online, a live listing-board feed, or a current CREA DDF sync.",
   },
   {
     question: "How do saved-search alerts and email or SMS consent work?",
@@ -130,7 +130,7 @@ export const PRIVACY_SECTIONS = [
   },
   {
     title: "What we collect",
-    body: "We collect information you give us and information created when you use the service: name, email, mobile number, password hash, showing times and listing addresses, saved homes and searches, consent and unsubscribe records, messages about a visit or purchase file, and technical logs needed to keep the service secure. We do not ask for government ID images on this site. FINTRAC tracking, when used on a purchase file, stores verification status and a vendor reference only.",
+    body: "We collect information you give us and information created when you use the service: name, email, mobile number, password hash, showing times and listing addresses, saved homes and searches, Working With the Real Estate Industry acknowledgments, consent and unsubscribe records, messages about a visit or purchase file, phone-verification codes when SMS checks are enabled, and technical logs needed to keep the service secure. We do not ask for government ID images on this site. FINTRAC tracking, when used on a purchase file, stores verification status and a vendor reference only.",
   },
   {
     title: "Why we use it",
@@ -146,19 +146,19 @@ export const PRIVACY_SECTIONS = [
   },
   {
     title: "Sharing",
-    body: "We share showing and file details with the licensed agent assigned to the visit, the supervising brokerage, and service providers that host the app or deliver email and SMS. We share your details with a mortgage, inspection, legal, or insurance partner only if you ask for that referral and consent to the share. We may disclose information if required by law.",
+    body: "We share showing and file details with the licensed agent assigned to the visit and the supervising brokerage. Service providers that process data for Gondova include the hosting platform (Vercel or an equivalent host), the database host, Resend when live email is configured, and Twilio when live SMS is configured. In demo mode, email and SMS stay in the on-site message log. We share your details with a mortgage, inspection, legal, or insurance partner only if you ask for that referral and consent to the share. We may disclose information if required by law.",
   },
   {
     title: "Retention and security",
-    body: "We keep account, showing, consent, and purchase-file records for as long as needed to provide the service, resolve disputes, and meet brokerage and legal retention duties. Session cookies are httpOnly. Access to buyer, agent, and admin records is role-checked on the server.",
+    body: "We keep account, showing, WWREI acknowledgment, consent, message, and purchase-file records for as long as needed to provide the service, resolve disputes, and meet brokerage and legal retention duties. Claim, verification, and password-reset tokens expire on the schedule shown in those messages. Session cookies are httpOnly. Access to buyer, agent, and admin records is role-checked on the server. Demo seed data can be reset by the operator; personal information you submit is still handled under this policy until it is deleted or the retention duty ends.",
   },
   {
     title: "Your rights",
-    body: "You may ask to access or correct your personal information, withdraw CASL consent, or request deletion of your account, subject to records the brokerage must keep. Email hello@gondova.ca. You may also contact the Office of the Privacy Commissioner of Canada if you have a privacy concern.",
+    body: "Under PIPEDA you may ask to access your personal information, correct inaccurate records, withdraw CASL consent, or request deletion of your account, subject to records the brokerage must keep for a transaction or legal duty. Use the Consent centre to review consent history and WWREI acknowledgments, or email hello@gondova.ca. We will respond within a reasonable time. You may also contact the Office of the Privacy Commissioner of Canada if you have a privacy concern.",
   },
   {
     title: "Demo and sample data",
-    body: "While live listing integration is prepared, Gondova may display sample Nova Scotia listings. Those listing records are invented. Account, showing, and consent data you submit are still treated as personal information under this policy.",
+    body: "While a future CREA DDF listing feed is prepared, Gondova displays sample Nova Scotia listings. Those listing records are invented and are not live inventory. Account, showing, and consent data you submit are still treated as personal information under this policy.",
   },
   {
     title: "Changes",
@@ -177,11 +177,11 @@ export const TERMS_SECTIONS = [
   },
   {
     title: "Listings and demo data",
-    body: "Listing details can change and may contain errors. Confirm price, status, and inclusions with a licensed agent before you rely on them. When the demo listing banner is shown, the homes on Gondova are sample Nova Scotia listings displayed while live MLS integration is prepared. Sample listings are not for sale.",
+    body: "Listing details can change and may contain errors. Confirm price, status, and inclusions with a licensed agent before you rely on them. When the demo listing banner is shown, the homes on Gondova are sample Nova Scotia listings displayed while a future CREA DDF listing feed is prepared. Sample listings are not for sale and are not live board inventory.",
   },
   {
     title: "Cashback eligibility",
-    body: "The advertised 50% buy-side cashback is an estimate of half of the buy-side commission. Cashback or rebates are subject to the brokerage agreement, lender approval, and applicable Nova Scotia rules, including Nova Scotia Real Estate Commission requirements. A rebate must be disclosed in writing and approved by the brokerage before an agreement is signed. Any rebate over $500 is paid by the brokerage, not the individual agent. The rebate is paid only to a party to the transaction, after closing and receipt of commission. If the purchase does not close, no rebate is paid. Tell your lender about any expected cashback.",
+    body: "The advertised 50% buy-side cashback is an estimate of half of the buy-side commission. Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval, and a written buyer representation agreement. A rebate must be disclosed in writing and approved by the brokerage before an agreement is signed. Any rebate over $500 is paid by the brokerage, not the individual licensed agent. The rebate is paid only to a party to the transaction, after closing and receipt of commission. If the purchase does not close, no rebate is paid. Tell your lender about any expected cashback. Calculator figures are estimates only, not financial, tax, or legal advice.",
   },
   {
     title: "Accounts and acceptable use",
@@ -206,4 +206,4 @@ export const TERMS_SECTIONS = [
 ] as const;
 
 export const CASHBACK_ELIGIBILITY_NOTE =
-  "Cashback and rebates are subject to the brokerage agreement, lender approval, and applicable Nova Scotia rules, including NSREC requirements. Estimates are not an offer.";
+  "Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval, and a written buyer representation agreement. Estimates are not an offer, and they are not financial, tax, or legal advice.";

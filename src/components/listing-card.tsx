@@ -5,6 +5,7 @@ import { FavoriteButton } from "@/components/favorite-button";
 import { PhotoCarousel } from "@/components/photo-carousel";
 import { PropertyInsightBadges } from "@/components/property-insight-badges";
 import { estimateCashback } from "@/lib/cashback";
+import { CASHBACK_CARD_NOTE } from "@/lib/copy";
 import { formatCad, formatCount, listingPlaceLabel } from "@/lib/format";
 import type { ListingSummary } from "@/lib/listings/types";
 
@@ -93,6 +94,7 @@ export function ListingCard({
             terms
           </Link>
         </p>
+        <p className="text-xs text-muted">{CASHBACK_CARD_NOTE}</p>
         <p className="mt-3 text-sm text-forest-900">{listing.sellerBrokerage}</p>
         <p className="mt-auto break-all pt-4 font-mono text-xs text-muted">Sample ID {listing.fakeMlsNumber}</p>
       </div>

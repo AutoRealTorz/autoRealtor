@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, PageIntro, Panel, btnGold, btnGhost } from "@/components/ui";
-import { CASHBACK_DISCLAIMER } from "@/lib/copy";
+import { BROKERAGE_ATTRIBUTION, CASHBACK_DISCLAIMER } from "@/lib/copy";
 import { pageMetadata } from "@/lib/seo";
 import { CASHBACK_ELIGIBILITY_NOTE, HOW_IT_WORKS_ADVANTAGES, HOW_IT_WORKS_STEPS } from "@/lib/trust-content";
 
@@ -50,6 +50,7 @@ export default function HowItWorksPage() {
         <h2 className="font-serif text-2xl text-forest-950">Cashback disclosure</h2>
         <p className="mt-3 text-sm leading-relaxed text-forest-900">{CASHBACK_ELIGIBILITY_NOTE}</p>
         <p className="mt-3 text-sm leading-relaxed text-muted">{CASHBACK_DISCLAIMER}</p>
+        <p className="mt-3 text-sm leading-relaxed text-muted">{BROKERAGE_ATTRIBUTION}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link className={btnGold} href="/listings">
             Browse homes

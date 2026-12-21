@@ -8,7 +8,9 @@ import {
   estimateDeedTransferClosing,
   NS_MUNICIPALITIES,
 } from "@/lib/deed-transfer";
+import { CALCULATOR_DISCLAIMER } from "@/lib/copy";
 import { formatCad } from "@/lib/format";
+import { CASHBACK_ELIGIBILITY_NOTE } from "@/lib/trust-content";
 
 export function DeedTransferEstimator({
   price,
@@ -97,8 +99,8 @@ export function DeedTransferEstimator({
             <p className="text-xs text-muted">Using the municipality you selected instead of {estimate.detectedMunicipality.name}.</p>
           ) : null}
           <p className="text-xs leading-relaxed text-muted">
-            Estimates only. {DTT_SCHEDULE_LABEL}. Confirm the rate, exemptions, and legal fees with your lawyer. Cashback is an
-            estimate, not an offer.
+            {CALCULATOR_DISCLAIMER} {DTT_SCHEDULE_LABEL}. Confirm the rate, exemptions, and legal fees with your lawyer.{" "}
+            {CASHBACK_ELIGIBILITY_NOTE}
           </p>
         </div>
       ) : (

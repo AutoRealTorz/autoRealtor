@@ -116,7 +116,8 @@ export default async function HomePage() {
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-cream/80">
               On a {formatCad(example.price)} home at the default {example.buySideRatePercent}% rate, the buy-side
               commission is {formatCad(example.commission)} and the estimated buyer share is {formatCad(example.cashback)}.
-              The rate is editable. The figure depends on the brokerage agreement and on regulator rules.
+              The rate is editable. Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval,
+              and a written buyer representation agreement.
             </p>
             <Link className={`${btnGold} mt-6`} href="/cashback">
               Open the calculator
@@ -126,8 +127,8 @@ export default async function HomePage() {
             <p className="font-mono text-sm text-gold-200">price × 2.5% × 50%</p>
             <p className="mt-4 font-serif text-4xl text-gold-200 sm:text-5xl">{formatCad(example.cashback)}</p>
             <p className="mt-3 text-sm text-cream/75">
-              Rebates must be disclosed and approved by the brokerage and must comply with the NSREC. This is not legal
-              advice.
+              Estimate only, not financial, tax, or legal advice. Rebates must be disclosed and approved by the brokerage
+              and must comply with NSREC rules.
             </p>
           </div>
         </Container>

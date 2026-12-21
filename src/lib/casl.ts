@@ -109,6 +109,10 @@ export function senderIdentification(): string {
   ].join("\n");
 }
 
+export function smsSenderIdentification(): string {
+  return `${SENDER.name} · ${SENDER.brokerage} · ${SENDER.mailingAddress} · ${SENDER.contactEmail} · ${SENDER.contactPhone}`;
+}
+
 export function unsubscribeUrl(token: string, origin = ""): string {
   const path = `/unsubscribe/${token}`;
   return origin ? `${origin.replace(/\/$/, "")}${path}` : path;

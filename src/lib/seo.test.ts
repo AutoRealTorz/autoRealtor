@@ -106,6 +106,9 @@ describe("seo helpers", () => {
     const types = jsonLd["@graph"].map((node) => node["@type"]);
     expect(types).toContain("RealEstateListing");
     expect(types).toContain("SingleFamilyResidence");
+    expect(jsonLd["@graph"][0]).toMatchObject({
+      offers: { availability: "https://schema.org/Discontinued" },
+    });
     expect(serializeJsonLd({ html: "<script>" })).toContain("\\u003cscript>");
   });
 
@@ -127,6 +130,7 @@ describe("seo helpers", () => {
     expect(blob).not.toMatch(/REALTOR/i);
     expect(blob).toMatch(/licensed agent/i);
     expect(blob).toMatch(/lender approval/i);
+    expect(blob).toMatch(/written buyer representation agreement/i);
   });
 
   it("lists the new public routes in sitemap and robots helpers", () => {

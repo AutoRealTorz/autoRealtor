@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { CashbackDisclaimer } from "@/components/cashback-disclaimer";
 import { Field, inputClass } from "@/components/ui";
+import { CALCULATOR_DISCLAIMER } from "@/lib/copy";
 import { formatCad } from "@/lib/format";
 import {
   DEFAULT_AMORTIZATION_YEARS,
@@ -171,6 +172,7 @@ export function MortgageCashbackCalculator({
               {formatCad(offset ?? 0)} of closing costs.
             </p>
           </div>
+          <p className="text-xs leading-relaxed text-muted">{CALCULATOR_DISCLAIMER}</p>
           <CashbackDisclaimer />
         </div>
       ) : (

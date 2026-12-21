@@ -23,6 +23,7 @@ describe("audit polish helpers", () => {
       expect(text).not.toMatch(/autoRealtor/i);
     }
     expect(SAMPLE_LISTING_BANNER).toMatch(/sample/i);
+    expect(IDX_DISCLAIMER).toMatch(/CREA DDF|Data Distribution Facility/);
   });
 
   it("uses a writable /tmp vault on serverless hosts", () => {
