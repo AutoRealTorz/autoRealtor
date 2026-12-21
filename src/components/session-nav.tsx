@@ -29,7 +29,7 @@ export function SessionNav() {
 
   return (
     <>
-      <nav className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gold-200">
+      <nav className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gold-200" aria-label="Primary">
         <NavLink href="/listings">Search</NavLink>
         <NavLink href="/listings/paste">Paste a listing</NavLink>
         <NavLink href="/cashback">Cashback</NavLink>

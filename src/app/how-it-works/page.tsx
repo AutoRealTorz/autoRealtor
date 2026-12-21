@@ -23,7 +23,7 @@ export default function HowItWorksPage() {
       <ol className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         {HOW_IT_WORKS_STEPS.map((item) => (
           <li key={item.step} className="rounded-3xl border border-forest-900/10 bg-white p-5">
-            <p className="font-serif text-4xl text-gold-500">{item.step}</p>
+            <p className="font-serif text-4xl text-gold-700">{item.step}</p>
             <h2 className="mt-2 font-serif text-2xl text-forest-950">{item.title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
           </li>

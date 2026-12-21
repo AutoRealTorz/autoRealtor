@@ -32,13 +32,18 @@ export function ListingCard({
   signedIn = false,
   active = false,
   onHover,
+  headingLevel = 2,
+  priority = false,
 }: {
   listing: ListingCardData;
   saved?: boolean;
   signedIn?: boolean;
   active?: boolean;
   onHover?: (id: string | null) => void;
+  headingLevel?: 2 | 3;
+  priority?: boolean;
 }) {
+  const Heading = headingLevel === 3 ? "h3" : "h2";
   const cashback = estimateCashback(listing.price).cashback;
   return (
     <article
@@ -55,6 +60,8 @@ export function ListingCard({
           href={`/listings/${listing.slug}`}
           label={`${listing.address} photos`}
           aspectClass="aspect-[16/9] sm:aspect-[16/10]"
+          priority={priority}
+          lazy={!priority}
         />
         <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-gold-400 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-forest-950">
           {listing.status === "ACTIVE" ? "Sample" : listing.status}
@@ -68,7 +75,7 @@ export function ListingCard({
           <FavoriteButton listingId={listing.id} initialSaved={saved} signedIn={signedIn} />
         </div>
         <Link href={`/listings/${listing.slug}`}>
-          <h2 className="mt-2 font-serif text-2xl leading-tight tracking-tight text-forest-950 group-hover:text-forest-700">{listing.address}</h2>
+          <Heading className="mt-2 font-serif text-2xl leading-tight tracking-tight text-forest-950 group-hover:text-forest-700">{listing.address}</Heading>
         </Link>
         <p className="mt-3 font-serif text-3xl text-forest-800">{formatCad(listing.price)}</p>
         <p className="mt-2 text-sm text-muted">

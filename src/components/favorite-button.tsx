@@ -43,6 +43,8 @@ export function FavoriteButton({
     <button
       type="button"
       className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-xs font-semibold ${saved ? "bg-gold-400 text-forest-950" : "bg-white text-forest-800 ring-1 ring-forest-900/15"}`}
+      aria-pressed={saved}
+      aria-label={saved ? "Remove from saved homes" : "Save this home"}
       onClick={async (event) => {
         event.preventDefault();
         event.stopPropagation();

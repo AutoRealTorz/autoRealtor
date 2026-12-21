@@ -11,8 +11,10 @@ export function Logo({ tone = "dark" }: { tone?: "dark" | "light" }) {
         alt=""
         width={36}
         height={36}
+        sizes="36px"
         className={tone === "light" ? "h-9 w-9 rounded-lg" : "h-9 w-9"}
         preload
+        fetchPriority="high"
       />
       <span className="font-serif text-xl tracking-tight">Gondova</span>
     </Link>

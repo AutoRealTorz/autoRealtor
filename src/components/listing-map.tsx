@@ -11,7 +11,7 @@ import { formatCad } from "@/lib/format";
 export type MapBounds = ClusterBounds;
 
 function priceIcon(pin: MapPin, active: boolean) {
-  const background = active ? "#EFC794" : pin.status === "ACTIVE" ? "#1F4A38" : "#8c6a2f";
+  const background = active ? "#EFC794" : pin.status === "ACTIVE" ? "#1F4A38" : "#7A5A24";
   const color = active ? "#152C22" : "#F7F4EE";
   return L.divIcon({
     className: "ar-pin",

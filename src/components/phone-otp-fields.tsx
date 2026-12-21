@@ -119,8 +119,16 @@ export function PhoneOtpFields({
         Verify code
       </button>
       {demoCode ? <p className="text-xs text-forest-800">Demo code: {demoCode}</p> : null}
-      {status ? <p className="text-xs leading-relaxed text-forest-900">{status}</p> : null}
-      {proof ? <p className="text-xs font-semibold text-forest-800">This mobile number is verified for this request.</p> : null}
+      {status ? (
+        <p className="text-xs leading-relaxed text-forest-900" role="status" aria-live="polite">
+          {status}
+        </p>
+      ) : null}
+      {proof ? (
+        <p className="text-xs font-semibold text-forest-800" role="status" aria-live="polite">
+          This mobile number is verified for this request.
+        </p>
+      ) : null}
     </div>
   );
 }

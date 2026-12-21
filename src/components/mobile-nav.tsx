@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { logout } from "@/app/actions/auth";
 import { ROLE_LABEL } from "@/lib/domain";
+import { useDialogFocus } from "@/lib/use-dialog";
 import { useSessionView } from "@/lib/use-session-view";
 
 type Tab = {
@@ -19,20 +20,13 @@ export function MobileNav({ variant = "bar" }: { variant?: "header" | "bar" }) {
   const session = useSessionView();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
-
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpenPath(null);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const closeDrawer = useCallback(() => setOpenPath(null), []);
+  useDialogFocus({
+    open: variant === "header" && open,
+    containerRef: drawerRef,
+    onClose: closeDrawer,
+  });
 
   const tabs = tabsForRole(session?.role);
 
@@ -44,26 +38,36 @@ export function MobileNav({ variant = "bar" }: { variant?: "header" | "bar" }) {
           className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-gold-400 px-3 text-sm font-semibold text-forest-950"
           aria-expanded={open}
           aria-controls="mobile-drawer"
+          aria-haspopup="dialog"
           onClick={() => setOpenPath((value) => (value === pathname ? null : pathname))}
         >
           {open ? "Close" : "Menu"}
         </button>
         {open ? (
-          <div className="fixed inset-0 z-[80]" id="mobile-drawer">
-            <button className="absolute inset-0 bg-forest-950/70" type="button" aria-label="Close menu" onClick={() => setOpenPath(null)} />
+          <div
+            ref={drawerRef}
+            className="fixed inset-0 z-[80]"
+            id="mobile-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mobile-drawer-title"
+            tabIndex={-1}
+          >
+            <button className="absolute inset-0 bg-forest-950/70" type="button" aria-label="Close menu" onClick={closeDrawer} />
             <nav
               className="absolute inset-y-0 right-0 flex w-[min(20rem,88vw)] flex-col overflow-y-auto overscroll-contain bg-forest-950 px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))] text-gold-200 shadow-[-24px_0_50px_-28px_rgba(0,0,0,0.55)]"
               style={{ touchAction: "pan-y" }}
               aria-label="Site"
             >
               <div className="mb-5 flex items-center justify-between gap-3">
-                <p className="min-w-0 truncate text-xs font-semibold uppercase tracking-[0.16em] text-gold-300">
+                <p id="mobile-drawer-title" className="min-w-0 truncate text-xs font-semibold uppercase tracking-[0.16em] text-gold-300">
                   {session ? `${session.name} · ${ROLE_LABEL[session.role]}` : "Browse the demo"}
                 </p>
                 <button
                   type="button"
                   className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-gold-400 px-3 text-sm font-semibold text-forest-950"
-                  onClick={() => setOpenPath(null)}
+                  onClick={closeDrawer}
+                  data-dialog-initial-focus
                 >
                   Close
                 </button>
@@ -142,9 +146,10 @@ export function MobileNav({ variant = "bar" }: { variant?: "header" | "bar" }) {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 h-[calc(var(--bottom-nav)+env(safe-area-inset-bottom))] border-t border-forest-900/10 bg-paper/95 backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 h-[calc(var(--bottom-nav)+env(safe-area-inset-bottom))] border-t border-forest-900/10 bg-paper/95 backdrop-blur print:hidden lg:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       aria-label="Primary"
+      data-print-hide
     >
       <ul className="grid h-full grid-cols-4">
         {tabs.map((tab) => {
