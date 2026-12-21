@@ -31,8 +31,7 @@ export async function POST(request: Request) {
       status: result.ok ? 200 : 500,
       headers: { "Cache-Control": "no-store" },
     });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "DDF sync failed.";
-    return NextResponse.json({ error: message }, { status: 500, headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "DDF sync failed." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

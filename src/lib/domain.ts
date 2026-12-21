@@ -150,12 +150,7 @@ export function homeForRole(role: Role): string {
   return "/buyer";
 }
 
-export function safeNext(value: FormDataEntryValue | null): string | null {
-  const next = String(value ?? "");
-  if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return null;
-  if (next.includes("://")) return null;
-  return next;
-}
+export { safeNext } from "@/lib/url-safety";
 
 export function queryValue(value: string | string[] | undefined): string {
   if (Array.isArray(value)) return value[0] ?? "";

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
-import { homeForRole, isRole, type Role } from "@/lib/domain";
+import { homeForRole, isRole, safeNext, type Role } from "@/lib/domain";
 
 const COOKIE = "ar_session";
 
@@ -35,7 +35,8 @@ export async function proxy(request: NextRequest) {
   const role = await readRole(request.cookies.get(COOKIE)?.value);
   if (!role) {
     const login = new URL("/login", request.url);
-    login.searchParams.set("next", pathname);
+    const next = safeNext(pathname);
+    if (next) login.searchParams.set("next", next);
     return NextResponse.redirect(login);
   }
 

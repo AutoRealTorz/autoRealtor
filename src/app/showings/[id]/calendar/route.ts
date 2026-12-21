@@ -1,5 +1,6 @@
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { canAccessShowing } from "@/lib/access-control";
 import { ROLES } from "@/lib/domain";
 import { buildShowingIcs, showingCalendarDescription } from "@/lib/ics";
 import { formatHalifax } from "@/lib/time";
@@ -19,8 +20,10 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
   const profile =
     session.role === ROLES.REALTOR ? await prisma.realtorProfile.findUnique({ where: { userId: session.userId } }) : null;
-  const allowed =
-    showing.buyerId === session.userId || profile?.id === showing.realtorId || session.role === ROLES.ADMIN;
+  const allowed = canAccessShowing(
+    { userId: session.userId, role: session.role, realtorProfileId: profile?.id ?? null },
+    showing,
+  );
   if (!allowed) return new Response("Not found", { status: 404 });
 
   const brokerage = showing.realtor?.brokerage ?? "Keller Williams Select Realty";

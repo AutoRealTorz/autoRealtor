@@ -3,12 +3,13 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
-import { createSession, clearSession, hashPassword, verifyPassword } from "@/lib/auth";
+import { createSession, hashPassword, invalidateSession, verifyPasswordOrDummy } from "@/lib/auth";
 import { findUserByClaimToken, findUserByResetToken, issueResetToken, resetUrl } from "@/lib/account-claim";
 import { emailVerifyUrl, resolveAppUrl } from "@/lib/app-url";
 import { prisma } from "@/lib/db";
 import { isDemoModeEnabled } from "@/lib/demo-mode";
 import { homeForRole, isRole, safeNext } from "@/lib/domain";
+import { passwordPolicyError } from "@/lib/password-policy";
 import { consumeEmailVerifyToken, issueEmailVerifyToken } from "@/lib/email-verification";
 import { isResendConfigured } from "@/lib/messaging/resend";
 import { enqueueTransactional } from "@/lib/outbox";
@@ -71,7 +72,7 @@ export async function login(formData: FormData) {
   }
 
   const user = await prisma.user.findUnique({ where: { email } });
-  const valid = user ? await verifyPassword(password, user.passwordHash) : false;
+  const valid = await verifyPasswordOrDummy(password, user?.passwordHash);
   if (!user || !valid || !isRole(user.role) || !user.active) {
     redirect(loginTarget(next, GENERIC_AUTH_ERROR));
   }
@@ -89,7 +90,7 @@ export async function login(formData: FormData) {
 }
 
 export async function logout() {
-  await clearSession();
+  await invalidateSession();
   redirect("/");
 }
 
@@ -113,8 +114,9 @@ export async function register(formData: FormData) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     redirect("/register?error=" + encodeURIComponent("Enter a valid email."));
   }
-  if (password.length < 8 || password.length > 72) {
-    redirect("/register?error=" + encodeURIComponent("Use a password between 8 and 72 characters."));
+  const passwordError = passwordPolicyError(password);
+  if (passwordError) {
+    redirect("/register?error=" + encodeURIComponent(passwordError));
   }
 
   const existing = await prisma.user.findUnique({ where: { email } });
@@ -187,8 +189,14 @@ export async function resendEmailVerification(formData: FormData) {
 export async function claimAccount(formData: FormData) {
   const token = String(formData.get("token") ?? "");
   const password = String(formData.get("password") ?? "");
-  if (password.length < 8 || password.length > 72) {
-    redirect(`/claim/${token}?error=` + encodeURIComponent("Use a password between 8 and 72 characters."));
+  const headerList = await headers();
+  const limited = await consumeRateLimit("claimAccount", `${clientIdentity(headerList)}:${token.slice(0, 12)}`);
+  if (!limited.allowed) {
+    redirect(`/claim/${encodeURIComponent(token)}?error=` + encodeURIComponent("Too many claim attempts. Wait a few minutes and try again."));
+  }
+  const passwordError = passwordPolicyError(password);
+  if (passwordError) {
+    redirect(`/claim/${encodeURIComponent(token)}?error=` + encodeURIComponent(passwordError));
   }
   const user = await findUserByClaimToken(token);
   if (!user) {
@@ -238,7 +246,7 @@ export async function requestPasswordReset(formData: FormData) {
         listingAddress: "",
         preferredTimes: "",
         brokerage: "Keller Williams Select Realty",
-        resetUrl: resetUrl(token),
+        resetUrl: resetUrl(token, await resolveAppUrl()),
       }),
     });
   }
@@ -248,8 +256,9 @@ export async function requestPasswordReset(formData: FormData) {
 export async function resetPassword(formData: FormData) {
   const token = String(formData.get("token") ?? "");
   const password = String(formData.get("password") ?? "");
-  if (password.length < 8 || password.length > 72) {
-    redirect(`/reset-password/${token}?error=` + encodeURIComponent("Use a password between 8 and 72 characters."));
+  const passwordError = passwordPolicyError(password);
+  if (passwordError) {
+    redirect(`/reset-password/${encodeURIComponent(token)}?error=` + encodeURIComponent(passwordError));
   }
   const user = await findUserByResetToken(token);
   if (!user) {

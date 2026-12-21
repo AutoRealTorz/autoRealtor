@@ -152,7 +152,9 @@ export async function verifyPhoneOtp(input: {
   if (isTwilioVerifyConfigured()) {
     matched = await checkTwilioVerify({ to: phone, code });
   } else {
-    matched = updated.codeHash === hashPhoneOtp(phone, code);
+    const expected = Buffer.from(updated.codeHash);
+    const actual = Buffer.from(hashPhoneOtp(phone, code));
+    matched = expected.length === actual.length && timingSafeEqual(expected, actual);
   }
 
   if (!matched) {

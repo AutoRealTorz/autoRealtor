@@ -58,6 +58,8 @@ export const RATE_LIMITS = {
   emailVerifyResend: { limit: 5, windowMs: 15 * 60_000 },
   phoneOtpSend: { limit: 5, windowMs: 15 * 60_000 },
   phoneOtpCheck: { limit: 10, windowMs: 15 * 60_000 },
+  claimAccount: { limit: 8, windowMs: 15 * 60_000 },
+  consentChange: { limit: 10, windowMs: 15 * 60_000 },
 } as const;
 
 export async function consumeRateLimit(
@@ -69,9 +71,25 @@ export async function consumeRateLimit(
   return getRateLimitStore().hit(`${bucket}:${identity}`, rule.limit, rule.windowMs, now);
 }
 
-export function clientIdentity(headersList: Headers, fallback = "local"): string {
-  const forwarded = headersList.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || headersList.get("x-real-ip") || fallback;
+const IPV4 = /^(?:\d{1,3}\.){3}\d{1,3}$/;
+const IPV6 = /^[0-9a-f:]+$/i;
+
+export function normalizeClientIp(value: string | null | undefined): string | null {
+  const raw = (value ?? "").trim().replace(/^\[|\]$/g, "");
+  if (!raw || raw.length > 64) return null;
+  if (IPV4.test(raw)) {
+    const octets = raw.split(".").map((part) => Number(part));
+    if (octets.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return null;
+    return raw;
+  }
+  if (raw.includes(":") && IPV6.test(raw)) return raw.toLowerCase();
+  return null;
+}
+
+export function clientIdentity(headersList: Headers, fallback = "unknown"): string {
+  const forwarded = normalizeClientIp(headersList.get("x-forwarded-for")?.split(",")[0]);
+  if (forwarded) return forwarded;
+  return normalizeClientIp(headersList.get("x-real-ip")) || fallback;
 }
 
 /** Hidden field bots fill in. Empty is required. */

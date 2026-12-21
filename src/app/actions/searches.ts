@@ -1,12 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { appendAudit, AUDIT_EVENT } from "@/lib/audit";
 import { criteriaFromForm, describeCriteria, isAlertFrequency } from "@/lib/alerts";
 import { runSavedSearchAlertsForUser } from "@/lib/alert-runner";
-import { consumeRateLimit } from "@/lib/rate-limit";
+import { clientIdentity, consumeRateLimit } from "@/lib/rate-limit";
 import { EXPRESS_ALERT_CONSENT_TEXT } from "@/lib/casl";
 import { prisma } from "@/lib/db";
 import { ROLES } from "@/lib/domain";
@@ -87,6 +88,10 @@ export async function deleteSavedSearch(formData: FormData) {
 export async function grantExpressAlertConsent(formData: FormData) {
   const session = await getSession();
   if (!session || session.role !== ROLES.BUYER) redirect("/login?next=/buyer/consent");
+  const limited = await consumeRateLimit("consentChange", session.userId);
+  if (!limited.allowed) {
+    redirect("/buyer/consent?error=" + encodeURIComponent("Too many consent updates. Wait a few minutes and try again."));
+  }
   if (formData.get("expressConsent") !== "on") {
     redirect("/buyer/consent?error=" + encodeURIComponent("Tick the express-consent box to opt in. It is never pre-checked."));
   }
@@ -122,6 +127,14 @@ export async function grantExpressAlertConsent(formData: FormData) {
 export async function unsubscribeCommercial(formData: FormData) {
   const token = String(formData.get("token") ?? "");
   const session = await getSession();
+  const headerList = await headers();
+  const limited = await consumeRateLimit(
+    "consentChange",
+    session?.userId ?? `${clientIdentity(headerList)}:${token.slice(0, 12) || "session"}`,
+  );
+  if (!limited.allowed) {
+    redirect("/unsubscribe/invalid");
+  }
   const user = token
     ? await prisma.user.findUnique({ where: { unsubscribeToken: token } })
     : session
