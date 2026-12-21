@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type KeyboardEvent } from "react";
 import { ListingPhotoArt } from "@/components/listing-photo";
 import { carouselIndexFromScroll, nearbySlideIndexes } from "@/lib/mobile-ux";
 import type { ListingPhoto } from "@/lib/listings/types";
@@ -14,6 +14,8 @@ export function PhotoCarousel({
   className = "",
   aspectClass = "aspect-[16/10]",
   label,
+  priority = false,
+  lazy = false,
 }: {
   photos: ListingPhoto[];
   propertyType: string;
@@ -22,6 +24,8 @@ export function PhotoCarousel({
   className?: string;
   aspectClass?: string;
   label?: string;
+  priority?: boolean;
+  lazy?: boolean;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -42,6 +46,17 @@ export function PhotoCarousel({
     setIndex(clamped);
   }
 
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      goTo(index + 1);
+    }
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      goTo(index - 1);
+    }
+  }
+
   return (
     <div className={`relative overflow-hidden bg-forest-800 ${className}`}>
       <div
@@ -49,12 +64,15 @@ export function PhotoCarousel({
         className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={{ touchAction: "pan-x" }}
         onScroll={syncIndex}
+        onKeyDown={onKeyDown}
+        tabIndex={0}
         aria-roledescription="carousel"
         aria-label={label ?? "Listing photos"}
       >
         {slides.map((photo, photoIndex) => {
-          const art = visible.has(photoIndex) ? (
-            <ListingPhotoArt photo={photo} propertyType={propertyType} />
+          const showArt = (!lazy || photoIndex === 0 || visible.has(photoIndex)) && (priority || visible.has(photoIndex) || photoIndex === 0);
+          const art = showArt ? (
+            <ListingPhotoArt photo={photo} propertyType={propertyType} priority={priority && photoIndex === 0} />
           ) : (
             <div className="h-full w-full bg-forest-800" aria-hidden />
           );
@@ -62,11 +80,11 @@ export function PhotoCarousel({
           return (
             <div key={photo.id} className="w-full shrink-0 snap-center snap-always">
               {href ? (
-                <Link href={href} className="block" aria-label={photo.label}>
+                <Link href={href} className="block" aria-label={`${photo.label} · sample`}>
                   {frame}
                 </Link>
               ) : onOpen ? (
-                <button type="button" className="block w-full" onClick={() => onOpen(photoIndex)} aria-label={`Open ${photo.label}`}>
+                <button type="button" className="block w-full" onClick={() => onOpen(photoIndex)} aria-label={`Open ${photo.label} · sample`}>
                   {frame}
                 </button>
               ) : (
@@ -91,7 +109,7 @@ export function PhotoCarousel({
           </div>
           <button
             type="button"
-            className="absolute left-2 top-1/2 hidden min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-forest-950/70 text-cream lg:inline-flex"
+            className="absolute left-2 top-1/2 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-forest-950/70 text-cream"
             onClick={() => goTo(index - 1)}
             aria-label="Previous photo"
           >
@@ -99,7 +117,7 @@ export function PhotoCarousel({
           </button>
           <button
             type="button"
-            className="absolute right-2 top-1/2 hidden min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-forest-950/70 text-cream lg:inline-flex"
+            className="absolute right-2 top-1/2 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-forest-950/70 text-cream"
             onClick={() => goTo(index + 1)}
             aria-label="Next photo"
           >

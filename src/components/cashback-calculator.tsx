@@ -36,7 +36,11 @@ export function CashbackCalculator({
     <>
       {journeyId ? <input type="hidden" name="journeyId" value={journeyId} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Purchase price (CAD)" hint="Whole dollars are stored on a purchase file.">
+        <Field
+          label="Purchase price (CAD)"
+          hint="Whole dollars are stored on a purchase file."
+          invalid={Boolean(problem)}
+        >
           <input
             className={inputClass}
             name="price"
@@ -45,7 +49,11 @@ export function CashbackCalculator({
             onChange={(event) => setPriceText(event.target.value)}
           />
         </Field>
-        <Field label="Buy-side commission (%)" hint="Default is 2.5. Edit it to match the agreement you expect.">
+        <Field
+          label="Buy-side commission (%)"
+          hint="Default is 2.5. Edit it to match the agreement you expect."
+          invalid={Boolean(problem)}
+        >
           <input
             className={inputClass}
             name="rate"

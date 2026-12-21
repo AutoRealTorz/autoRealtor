@@ -44,7 +44,15 @@ export default async function BuyerMessagesPage({
       />
       <div className="mt-8 grid gap-4">
         {messages.length === 0 ? (
-          <EmptyState title="No messages yet" body="Showing confirmations and demo email or SMS deliveries will land here." />
+          <EmptyState
+            title="No messages yet"
+            body="Showing confirmations and demo email or SMS deliveries will land here."
+            action={
+              <Link className="inline-flex min-h-11 items-center rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-cream" href="/listings">
+                Search homes
+              </Link>
+            }
+          />
         ) : null}
         {messages.map((message) => (
           <Panel key={message.id}>

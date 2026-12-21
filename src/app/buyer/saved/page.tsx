@@ -38,7 +38,7 @@ export default async function SavedHomesPage({
       <PageIntro eyebrow="Buyer" title="Saved homes" lede="Homes you saved from search or a listing page." />
       <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {favorites.map((favorite) => (
-          <ListingCard key={favorite.id} listing={toSummary(favorite.listing)} saved signedIn />
+          <ListingCard key={favorite.id} listing={toSummary(favorite.listing)} saved signedIn priority={false} />
         ))}
       </div>
       {favorites.length === 0 ? (

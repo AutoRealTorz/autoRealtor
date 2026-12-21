@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useCallback, useRef, type ReactNode } from "react";
+import { useDialogFocus } from "@/lib/use-dialog";
 
 export function BottomSheet({
   open,
@@ -17,27 +18,24 @@ export function BottomSheet({
   footer?: ReactNode;
   labelledBy?: string;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, onClose]);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => onClose(), [onClose]);
+  useDialogFocus({ open, containerRef: sheetRef, onClose: close });
 
   if (!open) return null;
 
   const titleId = labelledBy ?? "bottom-sheet-title";
 
   return (
-    <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-      <button className="absolute inset-0 bg-forest-950/60" type="button" aria-label="Close" onClick={onClose} />
+    <div
+      ref={sheetRef}
+      className="fixed inset-0 z-[80] lg:hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+    >
+      <button className="absolute inset-0 bg-forest-950/60" type="button" aria-label="Close" onClick={close} />
       <div
         className="absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col rounded-t-3xl bg-paper shadow-[0_-20px_50px_-28px_rgba(21,44,34,0.8)]"
         style={{
@@ -56,7 +54,8 @@ export function BottomSheet({
           <button
             type="button"
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-cream text-sm font-semibold text-forest-900"
-            onClick={onClose}
+            onClick={close}
+            data-dialog-initial-focus
           >
             Close
           </button>

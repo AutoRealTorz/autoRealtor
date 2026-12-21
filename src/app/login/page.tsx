@@ -52,10 +52,10 @@ export default async function LoginPage({
           <form action={login} className="mt-4 space-y-4">
             {next ? <input type="hidden" name="next" value={next} /> : null}
             <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
-            <Field label="Email">
+            <Field label="Email" invalid={Boolean(queryValue(params.error))}>
               <input className={inputClass} type="email" name="email" required autoComplete="username" />
             </Field>
-            <Field label="Password">
+            <Field label="Password" invalid={Boolean(queryValue(params.error))}>
               <input className={inputClass} type="password" name="password" required autoComplete="current-password" />
             </Field>
             <TurnstileWidget />

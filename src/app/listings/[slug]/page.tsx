@@ -7,6 +7,7 @@ import { ListingBuyerTools } from "@/components/listing-buyer-tools";
 import { ListingFavorite } from "@/components/listing-favorite";
 import { ListingGallery } from "@/components/listing-gallery";
 import { ListingMobileBooking } from "@/components/listing-mobile-booking";
+import { ListingPrintSummary } from "@/components/listing-print-summary";
 import { PriceHistoryTimeline } from "@/components/price-history-timeline";
 import { PropertyInsightBadges } from "@/components/property-insight-badges";
 import { ShowingRequestForm } from "@/components/showing-request-form";
@@ -58,11 +59,12 @@ export default async function ListingDetailPage({
   const minDate = halifaxDateInputValue(new Date());
 
   return (
-    <Container className="overflow-x-hidden py-6 pb-36 lg:py-10 lg:pb-10">
+    <Container className="listing-detail overflow-x-hidden py-6 pb-36 lg:py-10 lg:pb-10">
       <JsonLd data={listingJsonLd(listing)} />
-      <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/listings">
+      <Link className="no-print inline-flex min-h-11 items-center text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/listings">
         Back to map search
       </Link>
+      <ListingPrintSummary listing={listing} />
       <div className="mt-4 grid min-w-0 gap-8 lg:mt-6 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="min-w-0 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4">

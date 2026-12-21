@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ListingCard } from "@/components/listing-card";
 import { Container, btnGold, btnLight } from "@/components/ui";
@@ -6,6 +7,7 @@ import { formatCad } from "@/lib/format";
 import { getCachedFeaturedListings } from "@/lib/public-cache";
 import type { ListingSummary } from "@/lib/listings/types";
 
+export const metadata: Metadata = { title: "Halifax home showings" };
 export const revalidate = 60;
 
 export default async function HomePage() {
@@ -75,7 +77,7 @@ export default async function HomePage() {
             ["3", "Close", "A checklist, advice notes, and tracked bookings for inspection, radon, lawyer, mortgage, and insurance."],
           ].map(([step, title, body]) => (
             <article key={step}>
-              <p className="font-serif text-4xl text-gold-500">{step}</p>
+              <p className="font-serif text-4xl text-gold-700">{step}</p>
               <h2 className="mt-2 font-serif text-2xl text-forest-950">{title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
             </article>
@@ -96,14 +98,19 @@ export default async function HomePage() {
           </div>
           {databaseReady ? (
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {featured.map((listing) => (
-                <ListingCard key={listing.id} listing={listing} />
+              {featured.map((listing, index) => (
+                <ListingCard key={listing.id} listing={listing} headingLevel={3} priority={index < 3} />
               ))}
             </div>
           ) : (
-            <p className="mt-6 max-w-xl text-sm leading-relaxed text-muted">
-              Sample homes are temporarily unavailable. Refresh in a moment, or email hello@gondova.ca if this continues.
-            </p>
+            <div className="mt-6">
+              <p className="max-w-xl text-sm leading-relaxed text-muted">
+                Sample homes are temporarily unavailable. Refresh in a moment, or email hello@gondova.ca if this continues.
+              </p>
+              <Link className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-forest-800 underline-offset-4 hover:underline" href="/listings">
+                Open search
+              </Link>
+            </div>
           )}
         </Container>
       </section>

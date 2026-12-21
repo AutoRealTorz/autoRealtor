@@ -201,7 +201,8 @@ export function SearchExperience() {
   }
 
   return (
-    <div className="search-shell flex h-[calc(100dvh-var(--app-header)-var(--demo-notice)-var(--bottom-nav)-env(safe-area-inset-bottom)-env(safe-area-inset-top))] flex-col overflow-hidden lg:h-[calc(100dvh-var(--app-header)-var(--demo-notice))]">
+    <div className="search-shell flex min-h-0 flex-1 flex-col overflow-hidden">
+      <h1 className="sr-only">Search sample homes</h1>
       <div className="sticky top-0 z-20 border-b border-forest-900/10 bg-paper px-3 py-2 lg:px-5 lg:py-3">
         <DesktopSearchFilters values={filters} onChange={patchFilters} signedIn={signedIn} />
         <div className="lg:hidden">
@@ -217,6 +218,8 @@ export function SearchExperience() {
               type="button"
               className="inline-flex min-h-11 min-w-[6.75rem] shrink-0 items-center justify-center rounded-full bg-forest-700 px-4 text-sm font-semibold text-cream"
               onClick={() => setFiltersOpen(true)}
+              aria-expanded={filtersOpen}
+              aria-controls="filter-drawer-title"
             >
               Filters{activeFilterCount ? ` · ${activeFilterCount}` : ""}
             </button>
@@ -286,8 +289,8 @@ export function SearchExperience() {
         </div>
         <div id="listing-results" className={`min-h-0 overflow-y-auto bg-paper px-4 py-4 ${mobilePane === "map" ? "max-lg:hidden" : ""}`}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-sm font-medium text-forest-800">
-              {total} sample {total === 1 ? "home" : "homes"}
+            <p className="text-sm font-medium text-forest-800" aria-live="polite">
+              {loading ? "Updating sample homes" : `${total} sample ${total === 1 ? "home" : "homes"}`}
               {truncated ? " · more results on the next page" : ""}
             </p>
             {filters.followMap ? <p className="text-xs text-muted">Filtered to the map area</p> : null}
@@ -298,7 +301,7 @@ export function SearchExperience() {
             </div>
           ) : (
             <div className="mt-4 grid gap-4 md:grid-cols-2">
-              {listings.map((listing) => (
+              {listings.map((listing, listingIndex) => (
                 <div key={listing.id} id={`listing-${listing.id}`}>
                   <ListingCard
                     listing={listing}
@@ -306,6 +309,7 @@ export function SearchExperience() {
                     signedIn={signedIn}
                     active={listing.id === hoveredId || listing.id === selectedId}
                     onHover={setHoveredId}
+                    priority={listingIndex < 2}
                   />
                 </div>
               ))}
@@ -313,7 +317,19 @@ export function SearchExperience() {
           )}
           {listings.length === 0 && !loading ? (
             <div className="mt-6">
-              <EmptyState title="No sample homes match" body="Clear a filter or widen the map area to see more of the demo board." />
+              <EmptyState
+                title="No sample homes match"
+                body="Clear a filter or widen the map area to see more of the demo board."
+                action={
+                  <button
+                    className={btnPrimary}
+                    type="button"
+                    onClick={() => setFilters({ ...EMPTY_FILTERS, followMap: filters.followMap, sort: filters.sort })}
+                  >
+                    Clear filters
+                  </button>
+                }
+              />
             </div>
           ) : null}
           {total > listings.length || page > 1 ? (
@@ -340,6 +356,7 @@ export function SearchExperience() {
             type="button"
             className={`min-h-11 rounded-full px-4 text-sm font-semibold ${mobilePane === "map" ? "bg-gold-400 text-forest-950" : "text-cream"}`}
             onClick={() => setMobilePane("map")}
+            aria-pressed={mobilePane === "map"}
           >
             Map
           </button>
@@ -350,6 +367,7 @@ export function SearchExperience() {
               setPreviewId(null);
               setMobilePane("list");
             }}
+            aria-pressed={mobilePane === "list"}
           >
             List · {total}
           </button>
@@ -412,6 +430,7 @@ function QuickPill({ active, onClick, children }: { active: boolean; onClick: ()
         active ? "bg-forest-700 text-cream" : "bg-white text-forest-800 ring-1 ring-forest-900/15"
       }`}
       onClick={onClick}
+      aria-pressed={active}
     >
       {children}
     </button>

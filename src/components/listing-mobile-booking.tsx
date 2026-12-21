@@ -32,7 +32,7 @@ export function ListingMobileBooking({
   return (
     <>
       <div
-        className="listing-mobile-cta fixed inset-x-0 z-30 border-t border-forest-900/10 bg-paper/95 px-3 py-2 backdrop-blur lg:hidden"
+        className="listing-mobile-cta no-print fixed inset-x-0 z-30 border-t border-forest-900/10 bg-paper/95 px-3 py-2 backdrop-blur lg:hidden"
         style={{ bottom: "calc(var(--bottom-nav) + env(safe-area-inset-bottom))" }}
       >
         <div className="flex items-center gap-3">

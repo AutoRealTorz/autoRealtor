@@ -49,6 +49,7 @@ test.describe("public browse", () => {
 
     const missing = await page.goto("/listings/does-not-exist");
     expect(missing?.status()).toBe(404);
-    await expect(page.getByRole("heading", { name: "That page is not here." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "That sample home is not on the board." })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Browse listings" })).toHaveAttribute("href", "/listings");
   });
 });

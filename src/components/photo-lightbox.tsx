@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { ListingPhotoArt } from "@/components/listing-photo";
+import { useDialogFocus } from "@/lib/use-dialog";
 import type { ListingPhoto } from "@/lib/listings/types";
 
 export function PhotoLightbox({
@@ -20,7 +21,7 @@ export function PhotoLightbox({
   onIndexChange: (index: number) => void;
 }) {
   const touchStartX = useRef<number | null>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const count = photos.length;
   const photo = photos[index] ?? photos[0];
 
@@ -32,17 +33,13 @@ export function PhotoLightbox({
     [count, onIndexChange],
   );
 
+  useDialogFocus({ open, containerRef: dialogRef, onClose });
+
   useEffect(() => {
     if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
 
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      } else if (event.key === "ArrowRight") {
+      if (event.key === "ArrowRight") {
         event.preventDefault();
         go(index + 1);
       } else if (event.key === "ArrowLeft") {
@@ -53,19 +50,20 @@ export function PhotoLightbox({
 
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, index, go, onClose]);
+  }, [open, index, go]);
 
   if (!open || !photo) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-[#152C22]/95 text-cream"
+      ref={dialogRef}
+      className="fixed inset-0 z-[90] flex flex-col bg-[#152C22]/95 text-cream"
       role="dialog"
       aria-modal="true"
       aria-label="Listing photo gallery"
+      tabIndex={-1}
       onTouchStart={(event) => {
         touchStartX.current = event.changedTouches[0]?.clientX ?? null;
       }}
@@ -85,10 +83,10 @@ export function PhotoLightbox({
         </p>
         <p className="min-w-0 truncate text-sm text-cream/80">{photo.label}</p>
         <button
-          ref={closeRef}
           type="button"
           className="inline-flex min-h-11 items-center rounded-full bg-[#EFC794] px-4 text-sm font-semibold text-[#152C22]"
           onClick={onClose}
+          data-dialog-initial-focus
         >
           Close
         </button>
@@ -105,7 +103,7 @@ export function PhotoLightbox({
           </button>
         ) : null}
         <div className="h-full max-h-[min(72dvh,52rem)] w-full max-w-6xl overflow-hidden rounded-3xl bg-forest-900">
-          <ListingPhotoArt photo={photo} propertyType={propertyType} />
+          <ListingPhotoArt photo={photo} propertyType={propertyType} priority />
         </div>
         {count > 1 ? (
           <button
@@ -127,7 +125,7 @@ export function PhotoLightbox({
               photoIndex === index ? "border-[#EFC794]" : "border-white/15"
             }`}
             onClick={() => onIndexChange(photoIndex)}
-            aria-label={`Show ${item.label}`}
+            aria-label={`Show ${item.label} · sample`}
             aria-current={photoIndex === index}
           >
             <ListingPhotoArt photo={item} propertyType={propertyType} />

@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
+import { Field } from "@/components/field";
+
+export { Field };
 
 export const inputClass =
-  "min-h-11 w-full rounded-xl border border-forest-900/15 bg-white px-3 py-2.5 text-base text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] outline-none ring-gold-500/40 placeholder:text-muted/70 focus:border-forest-600 focus:ring-2 sm:text-sm";
+  "min-h-11 w-full rounded-xl border border-forest-900/15 bg-white px-3 py-2.5 text-base text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] placeholder:text-muted focus:border-forest-600 focus:ring-2 focus:ring-forest-700/40 sm:text-sm";
 
 export const btnPrimary =
   "inline-flex min-h-11 items-center justify-center rounded-full bg-forest-700 px-5 py-2.5 text-sm font-semibold text-cream transition hover:bg-forest-800 disabled:cursor-not-allowed disabled:opacity-50";
@@ -44,24 +47,6 @@ export function PageIntro({
   );
 }
 
-export function Field({
-  label,
-  hint,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  children: ReactNode;
-}) {
-  return (
-    <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-forest-900">{label}</span>
-      {children}
-      {hint ? <span className="mt-1.5 block text-xs leading-relaxed text-muted">{hint}</span> : null}
-    </label>
-  );
-}
-
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <section
@@ -83,7 +68,7 @@ export function EmptyState({
 }) {
   return (
     <div className="rounded-3xl border border-dashed border-forest-900/15 bg-white/80 px-5 py-8 text-center">
-      <p className="font-serif text-xl text-forest-950">{title}</p>
+      <h2 className="font-serif text-xl text-forest-950">{title}</h2>
       {body ? <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">{body}</p> : null}
       {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
     </div>

@@ -153,7 +153,15 @@ export default async function BuyerPage({
         <h2 className="font-serif text-3xl text-forest-950">Purchase files</h2>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {journeys.length === 0 ? (
-            <EmptyState title="No purchase file yet" body="A checklist appears after an agent accepts a showing." />
+            <EmptyState
+              title="No purchase file yet"
+              body="A checklist appears after an agent accepts a showing."
+              action={
+                <Link className={btnPrimary} href="/listings">
+                  Search homes
+                </Link>
+              }
+            />
           ) : null}
           {journeys.map((journey) => {
             const done = journey.tasks.filter((task) => task.status === "DONE").length;

@@ -47,13 +47,13 @@ export function PaymentEstimator({
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field label="Down payment %">
+        <Field label="Down payment %" invalid={Boolean(problem)}>
           <input className={inputClass} value={down} onChange={(event) => setDown(event.target.value)} />
         </Field>
-        <Field label="Rate %">
+        <Field label="Rate %" invalid={Boolean(problem)}>
           <input className={inputClass} value={rate} onChange={(event) => setRate(event.target.value)} />
         </Field>
-        <Field label="Amortization (years)">
+        <Field label="Amortization (years)" invalid={Boolean(problem)}>
           <input className={inputClass} value={years} onChange={(event) => setYears(event.target.value)} />
         </Field>
       </div>
@@ -67,7 +67,7 @@ export function PaymentEstimator({
         </select>
       </Field>
       {mortgage && closing ? (
-        <div className="space-y-3 text-sm">
+        <div className="space-y-3 text-sm" aria-live="polite">
           <p className="font-serif text-3xl text-forest-950">{formatCad(mortgage.monthlyTotal)} / month</p>
           <ul className="space-y-1 text-forest-900">
             <li>Principal and interest {formatCad(mortgage.monthlyPrincipalInterest)}</li>
@@ -96,7 +96,9 @@ export function PaymentEstimator({
           </p>
         </div>
       ) : (
-        <p className="text-sm text-muted">{problem}</p>
+        <p className="text-sm text-danger" role="alert" aria-live="polite">
+          {problem}
+        </p>
       )}
     </div>
   );

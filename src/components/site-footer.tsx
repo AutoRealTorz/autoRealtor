@@ -5,7 +5,7 @@ import { BROKERAGE_ATTRIBUTION, IDX_DISCLAIMER, PORTFOLIO_NOTE } from "@/lib/cop
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-forest-900/10 bg-forest-950 pb-[calc(var(--bottom-nav)+env(safe-area-inset-bottom))] text-cream lg:pb-0">
+    <footer className="border-t border-forest-900/10 bg-forest-950 pb-[calc(var(--bottom-nav)+env(safe-area-inset-bottom))] text-cream print:hidden lg:pb-0" data-print-hide>
       <Container className="grid gap-8 py-10 md:grid-cols-[1.4fr_0.8fr] md:gap-12">
         <div>
           <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 text-cream">
@@ -14,6 +14,7 @@ export function SiteFooter() {
               alt=""
               width={36}
               height={36}
+              sizes="36px"
               className="h-9 w-9"
             />
             <span className="font-serif text-2xl">Gondova</span>
@@ -22,7 +23,7 @@ export function SiteFooter() {
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-gold-200">{BROKERAGE_ATTRIBUTION}</p>
           <p className="mt-3 max-w-xl text-xs leading-relaxed text-gold-200/80">{IDX_DISCLAIMER}</p>
         </div>
-        <div className="text-sm text-gold-200">
+        <nav className="text-sm text-gold-200" aria-label="Footer">
           <p className="font-semibold text-cream">In this demo</p>
           <ul className="mt-3 grid gap-1 sm:grid-cols-2 md:grid-cols-1">
             <li>
@@ -66,7 +67,7 @@ export function SiteFooter() {
               </Link>
             </li>
           </ul>
-        </div>
+        </nav>
       </Container>
     </footer>
   );

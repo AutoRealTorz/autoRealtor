@@ -34,7 +34,7 @@ export function MapPreviewCard({
             </p>
             <FavoriteButton listingId={listing.id} initialSaved={saved} signedIn={signedIn} />
           </div>
-          <h3 className="mt-1 font-serif text-xl leading-tight text-forest-950">{listing.address}</h3>
+          <h2 className="mt-1 font-serif text-xl leading-tight text-forest-950">{listing.address}</h2>
           <p className="mt-1 font-serif text-2xl text-forest-800">{formatCad(listing.price)}</p>
           <p className="mt-1 text-xs text-muted">
             {formatCount(listing.beds)} bd · {formatCount(listing.baths)} ba · {listing.sqft.toLocaleString("en-CA")} sq ft
