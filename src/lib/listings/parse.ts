@@ -28,6 +28,7 @@ type ListingSummaryRow = {
   sellerBrokerage: string;
   condoFees: number | null;
   photosJson: string;
+  priceHistoryJson?: string;
 };
 
 type ListingRow = ListingSummaryRow & {
@@ -74,6 +75,7 @@ export function toSummary(row: ListingSummaryRow): ListingSummary {
     sellerBrokerage: row.sellerBrokerage,
     condoFees: row.condoFees,
     photos: parseJson<ListingPhoto[]>(row.photosJson, []),
+    priceHistory: parseJson<PriceEvent[]>(row.priceHistoryJson ?? "[]", []),
   };
 }
 

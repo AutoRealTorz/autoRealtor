@@ -152,9 +152,12 @@ There is no live payment rail, no vendor e-sign envelope, and no live listing fe
 npm test
 npm run typecheck
 npm run lint
+npm run test:e2e
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) installs dependencies, migrates and seeds a throwaway SQLite file, then runs the tests, the typecheck, the linter, and a production build.
+`npm run test:e2e` seeds a throwaway SQLite file (`prisma/e2e.db`), starts the app on port 3001, and runs the Playwright journeys for search, showing claim, auth, dispatch, CASL, and API health. The suite stays in demo mode and does not need Resend, Twilio, or Turnstile keys.
+
+GitHub Actions (`.github/workflows/ci.yml`) installs dependencies, migrates and seeds a throwaway SQLite file, then runs the tests, the typecheck, the linter, and a production build. A separate job builds the app again and runs the Playwright suite against `next start`.
 
 ## Roadmap
 

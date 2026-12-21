@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FavoriteButton } from "@/components/favorite-button";
 import { PhotoCarousel } from "@/components/photo-carousel";
+import { PropertyInsightBadges } from "@/components/property-insight-badges";
 import { ListingCardSkeleton } from "@/components/skeletons";
 import { btnPrimary } from "@/components/ui";
 import { estimateCashback } from "@/lib/cashback";
@@ -27,7 +28,7 @@ export function MapPreviewCard({
           <PhotoCarousel photos={listing.photos.slice(0, 1)} propertyType={listing.propertyType} aspectClass="aspect-square" />
         </Link>
         <div className="min-w-0">
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start justify-between gap-2 pr-16">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-700">
               {listingPlaceLabel(listing.neighbourhood, listing.city)}
             </p>
@@ -38,6 +39,16 @@ export function MapPreviewCard({
           <p className="mt-1 text-xs text-muted">
             {formatCount(listing.beds)} bd · {formatCount(listing.baths)} ba · {listing.sqft.toLocaleString("en-CA")} sq ft
           </p>
+          <div className="mt-1">
+            <PropertyInsightBadges
+              price={listing.price}
+              sqft={listing.sqft}
+              daysOnMarket={listing.daysOnMarket}
+              status={listing.status}
+              priceHistory={listing.priceHistory}
+              compact
+            />
+          </div>
           <p className="mt-1 text-xs font-medium text-forest-800">Est. cashback {formatCad(cashback)}</p>
           <p className="mt-1 text-[11px] leading-snug text-muted">Estimate only · NSREC and lender rules apply</p>
         </div>

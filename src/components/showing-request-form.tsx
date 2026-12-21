@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { bookShowing } from "@/app/actions/showings";
 import { Flash } from "@/components/flash";
@@ -18,6 +18,7 @@ type SessionPayload = {
 
 export function ShowingRequestForm({
   listingId,
+  listingSlug,
   returnTo,
   signedInBuyer,
   defaultDate,
@@ -27,6 +28,7 @@ export function ShowingRequestForm({
   children,
 }: {
   listingId?: string;
+  listingSlug?: string;
   returnTo: string;
   signedInBuyer?: boolean;
   defaultDate?: string;
@@ -40,6 +42,7 @@ export function ShowingRequestForm({
   const resolvedTime = defaultTime ?? slot.time;
   const resolvedMinDate = minDate ?? halifaxDateInputValue(new Date());
   const searchParams = useSearchParams();
+  const idempotencyRef = useRef<HTMLInputElement>(null);
   const [sessionBuyer, setSessionBuyer] = useState(signedInBuyer ?? false);
   const [sessionPhone, setSessionPhone] = useState("");
   const [sessionPhoneVerified, setSessionPhoneVerified] = useState(false);
@@ -53,6 +56,12 @@ export function ShowingRequestForm({
   const phoneChanged =
     Boolean(sessionPhone) && guestPhone.replace(/\D/g, "") !== sessionPhone.replace(/\D/g, "");
   const needsPhoneOtp = phoneRequired && (!signedIn || !sessionPhoneVerified || phoneChanged || !sessionPhone);
+
+  useEffect(() => {
+    if (idempotencyRef.current && !idempotencyRef.current.value) {
+      idempotencyRef.current.value = crypto.randomUUID();
+    }
+  }, []);
 
   useEffect(() => {
     fetch("/api/session", { cache: "no-store" })
@@ -75,8 +84,9 @@ export function ShowingRequestForm({
   return (
     <form action={bookShowing} className="mt-4 space-y-4">
       {listingId ? <input type="hidden" name="listingId" value={listingId} /> : null}
+      {listingSlug ? <input type="hidden" name="listingSlug" value={listingSlug} /> : null}
       <input type="hidden" name="returnTo" value={returnTo} />
-      <input type="hidden" name="idempotencyKey" value={crypto.randomUUID()} />
+      <input ref={idempotencyRef} type="hidden" name="idempotencyKey" defaultValue="" />
       <input className="hidden" tabIndex={-1} autoComplete="off" name="companyWebsite" />
       <Flash message={flash} />
       {children}

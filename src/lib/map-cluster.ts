@@ -33,19 +33,21 @@ export type ClusterFeature =
       lng: number;
       count: number;
       expansionZoom: number;
+      listingIds: string[];
     };
 
 type PinProps = MapPin;
 
-export function clusterPins(
+export type PinClusterIndex = Supercluster<PinProps>;
+
+export function createPinIndex(
   pins: MapPin[],
-  bounds: ClusterBounds,
-  zoom: number,
   options: { radius?: number; maxZoom?: number } = {},
-): ClusterFeature[] {
+): PinClusterIndex {
   const index = new Supercluster<PinProps>({
-    radius: options.radius ?? 60,
+    radius: options.radius ?? 88,
     maxZoom: options.maxZoom ?? 16,
+    minPoints: 2,
   });
   index.load(
     pins.map((pin) => ({
@@ -54,19 +56,24 @@ export function clusterPins(
       geometry: { type: "Point" as const, coordinates: [pin.lng, pin.lat] },
     })),
   );
+  return index;
+}
 
+export function clusterFromIndex(index: PinClusterIndex, bounds: ClusterBounds, zoom: number): ClusterFeature[] {
   const clusters = index.getClusters([bounds.west, bounds.south, bounds.east, bounds.north], Math.round(zoom));
   return clusters.map((feature) => {
     const [lng, lat] = feature.geometry.coordinates;
     const props = feature.properties as PinProps & { cluster?: boolean; cluster_id?: number; point_count?: number };
     if (props.cluster && props.cluster_id !== undefined) {
+      const leaves = index.getLeaves(props.cluster_id, Infinity);
       return {
         type: "cluster" as const,
         id: props.cluster_id,
         lat,
         lng,
-        count: props.point_count ?? 0,
+        count: props.point_count ?? leaves.length,
         expansionZoom: index.getClusterExpansionZoom(props.cluster_id),
+        listingIds: leaves.map((leaf) => leaf.properties.id),
       };
     }
     return {
@@ -79,4 +86,24 @@ export function clusterPins(
       status: props.status,
     };
   });
+}
+
+export function clusterPins(
+  pins: MapPin[],
+  bounds: ClusterBounds,
+  zoom: number,
+  options: { radius?: number; maxZoom?: number } = {},
+): ClusterFeature[] {
+  return clusterFromIndex(createPinIndex(pins, options), bounds, zoom);
+}
+
+export function padClusterBounds(bounds: ClusterBounds, pad = 0.12): ClusterBounds {
+  const latPad = (bounds.north - bounds.south) * pad;
+  const lngPad = (bounds.east - bounds.west) * pad;
+  return {
+    north: bounds.north + latPad,
+    south: bounds.south - latPad,
+    east: bounds.east + lngPad,
+    west: bounds.west - lngPad,
+  };
 }

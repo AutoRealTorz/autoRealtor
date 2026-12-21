@@ -23,3 +23,15 @@ export function formatDaysOnMarket(days: number): string {
 export function listingPlaceLabel(neighbourhood: string, city: string): string {
   return neighbourhood.trim().toLowerCase() === city.trim().toLowerCase() ? city : `${neighbourhood} · ${city}`;
 }
+
+export function formatCompactCad(amount: number): string {
+  if (!Number.isFinite(amount)) return "$0";
+  if (Math.abs(amount) >= 1_000_000) {
+    const millions = amount / 1_000_000;
+    return `$${millions >= 10 ? millions.toFixed(1) : millions.toFixed(2).replace(/0$/, "").replace(/\.$/, "")}M`;
+  }
+  if (Math.abs(amount) >= 10_000) {
+    return `$${Math.round(amount / 1000)}k`;
+  }
+  return formatCad(amount);
+}

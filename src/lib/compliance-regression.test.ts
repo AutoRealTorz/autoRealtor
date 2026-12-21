@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { EXPRESS_ALERT_CONSENT_TEXT, commercialFooter, smsSenderIdentification } from "./casl";
 import { CALCULATOR_DISCLAIMER, CASHBACK_DISCLAIMER, CASHBACK_CARD_NOTE, IDX_DISCLAIMER, SAMPLE_LISTING_BANNER, WWREI_TEXT } from "./copy";
+import { NS_MUNICIPALITIES as DEED_TRANSFER_MUNICIPALITIES } from "./deed-transfer";
 import { NS_MUNICIPALITY_COUNT, NS_MUNICIPALITIES } from "./ns-dtt";
 import {
   renderAccountCreated,
@@ -109,12 +110,16 @@ describe("NSREC cashback and calculator disclosures", () => {
     expect(CALCULATOR_DISCLAIMER).toMatch(/estimates only/i);
     expect(CALCULATOR_DISCLAIMER).toMatch(/not financial, tax, or legal advice/i);
     expect(readFileSync(resolve("src/components/payment-estimator.tsx"), "utf8")).toContain("CALCULATOR_DISCLAIMER");
+    expect(readFileSync(resolve("src/components/mortgage-cashback-calculator.tsx"), "utf8")).toContain("CALCULATOR_DISCLAIMER");
+    expect(readFileSync(resolve("src/components/deed-transfer-estimator.tsx"), "utf8")).toContain("CALCULATOR_DISCLAIMER");
     expect(readFileSync(resolve("src/components/cashback-calculator.tsx"), "utf8")).toContain("CashbackDisclaimer");
+    expect(readFileSync(resolve("src/components/mortgage-cashback-calculator.tsx"), "utf8")).toContain("CashbackDisclaimer");
   });
 
   it("covers all 49 Nova Scotia municipalities in the deed transfer tax table", () => {
     expect(NS_MUNICIPALITY_COUNT).toBe(49);
     expect(new Set(NS_MUNICIPALITIES.map((item) => item.name)).size).toBe(49);
+    expect(DEED_TRANSFER_MUNICIPALITIES).toHaveLength(49);
   });
 });
 

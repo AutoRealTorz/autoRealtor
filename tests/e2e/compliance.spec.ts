@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test.describe("public compliance surfaces", () => {
   test("home, FAQ, and how-it-works avoid the CREA trademark and disclose cashback rules", async ({ page }) => {
@@ -39,9 +39,7 @@ test.describe("public compliance surfaces", () => {
     await expect(page.getByText(/Sample listing/i).first()).toBeVisible();
     await expect(page.getByText(/not for sale/i).first()).toBeVisible();
     await expect(page.getByText(/Estimates only/i).filter({ visible: true }).first()).toBeVisible();
-    await expect(page.getByLabel("Municipality for deed transfer tax").filter({ visible: true }).first()).toContainText(
-      "Halifax Regional Municipality",
-    );
+    await expect(page.getByLabel("Municipality").filter({ visible: true }).first()).toContainText("Halifax Regional Municipality");
   });
 
   test("buyer registration keeps WWREI required and marketing unchecked", async ({ page }) => {
