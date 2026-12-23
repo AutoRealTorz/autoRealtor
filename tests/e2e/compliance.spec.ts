@@ -56,7 +56,7 @@ test.describe("public compliance surfaces", () => {
   test("header shows the brokerage name larger than the Gondova wordmark on every public page", async ({ page }) => {
     for (const path of ["/", "/how-it-works", "/listings", "/cashback", "/faq"]) {
       await page.goto(path);
-      const header = page.locator("header");
+      const header = page.getByRole("banner");
       const brokerage = header.locator("[data-brokerage-name]");
       await expect(brokerage).toHaveText("Keller Williams Select Realty");
       const sizes = await header.evaluate((node) => {
@@ -75,8 +75,8 @@ test.describe("public compliance surfaces", () => {
 
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
-    await expect(page.locator("header [data-brokerage-name]")).toBeVisible();
-    const mobileSizes = await page.locator("header").evaluate((node) => {
+    await expect(page.getByRole("banner").locator("[data-brokerage-name]")).toBeVisible();
+    const mobileSizes = await page.getByRole("banner").evaluate((node) => {
       const brokerageName = node.querySelector("[data-brokerage-name]");
       const wordmark = [...node.querySelectorAll("span")].find((item) => item.textContent === "Gondova");
       return {
