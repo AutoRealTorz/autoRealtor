@@ -8,7 +8,7 @@ import { TERMS_SECTIONS } from "@/lib/trust-content";
 export const metadata: Metadata = pageMetadata({
   title: "Terms of use",
   description:
-    "Plain-English Gondova terms, including Nova Scotia real estate disclaimers, sample listing data, and 50% buy-side cashback eligibility.",
+    "Plain-English Gondova terms, including Nova Scotia real estate disclaimers, sample listing data, and cashback eligibility for 25% of the buy-side commission.",
   path: "/terms",
 });
 

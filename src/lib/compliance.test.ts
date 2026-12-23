@@ -3,10 +3,13 @@ import { assertNoRawIdPayload, buildRebateSchedule, complianceChecklist, countdo
 
 describe("transaction compliance", () => {
   it("attaches a written rebate schedule with brokerage payment over $500", () => {
-    const schedule = buildRebateSchedule(500_000, 2.5);
-    expect(schedule.estimatedRebate).toBe(6250);
+    const schedule = buildRebateSchedule(500_000);
+    expect(schedule.buySideRatePercent).toBe(2);
+    expect(schedule.buyerSharePercent).toBe(25);
+    expect(schedule.estimatedRebate).toBe(2500);
     expect(schedule.paidByBrokerageIfOver500).toBe(true);
     expect(schedule.terms.join(" ")).toMatch(/brokerage/);
+    expect(schedule.terms.join(" ")).toMatch(/25% of the buy-side commission/);
   });
 
   it("marks the broker queue complete only when every item is done", () => {

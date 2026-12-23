@@ -26,8 +26,8 @@ export const HOW_IT_WORKS_STEPS = [
   },
   {
     step: "5",
-    title: "50% buy-side cashback",
-    body: "Eligible buyers may receive an estimated half of the buy-side commission after closing. Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval, and a written buyer representation agreement. Calculator figures are estimates only, not financial, tax, or legal advice.",
+    title: "25% of the buy-side commission",
+    body: "Eligible buyers may receive an estimated 25% of the buy-side commission after closing. Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval, and a written buyer representation agreement. Calculator figures are estimates only. Verify the actual buy-side commission and rebate amount with a licensed real estate agent. These figures are not financial, tax, or legal advice.",
   },
 ] as const;
 
@@ -46,15 +46,15 @@ export const HOW_IT_WORKS_ADVANTAGES = [
   },
   {
     title: "Cashback explained up front",
-    body: "The calculator shows the 50% buy-side estimate, the default 2.5% rate, and the NSREC conditions before you book.",
+    body: "The calculator shows the estimate of 25% of the buy-side commission, the default 2% rate, and the NSREC conditions before you book.",
   },
 ] as const;
 
 export const BUYER_FAQS: FaqItem[] = [
   {
-    question: "How does the 50% buy-side cashback work?",
+    question: "How does cashback of 25% of the buy-side commission work?",
     answer:
-      "Gondova estimates half of the buy-side commission. The calculator uses price × buy-side rate × 50%. The rate starts at 2.5% and can be edited. The figure is an estimate only, not financial, tax, or legal advice. Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval, and a written buyer representation agreement. The actual amount depends on the cooperating commission, the Buyer Brokerage Agreement, and the written rebate schedule.",
+      "Gondova estimates 25% of the buy-side commission. The calculator uses price × buy-side rate × 25%. The rate starts at 2% and can be edited. The figure is an estimate only. Verify the actual buy-side commission and rebate amount with a licensed real estate agent. This is not financial, tax, or legal advice. Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval, and a written buyer representation agreement. The actual amount depends on the cooperating commission, the Buyer Brokerage Agreement, and the written rebate schedule.",
   },
   {
     question: "Is the cashback guaranteed?",
@@ -181,7 +181,7 @@ export const TERMS_SECTIONS = [
   },
   {
     title: "Cashback eligibility",
-    body: "The advertised 50% buy-side cashback is an estimate of half of the buy-side commission. Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval, and a written buyer representation agreement. A rebate must be disclosed in writing and approved by the brokerage before an agreement is signed. Any rebate over $500 is paid by the brokerage, not the individual licensed agent. The rebate is paid only to a party to the transaction, after closing and receipt of commission. If the purchase does not close, no rebate is paid. Tell your lender about any expected cashback. Calculator figures are estimates only, not financial, tax, or legal advice.",
+    body: "The advertised cashback is an estimate of 25% of the buy-side commission. Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval, and a written buyer representation agreement. A rebate must be disclosed in writing and approved by the brokerage before an agreement is signed. Any rebate over $500 is paid by the brokerage, not the individual licensed agent. The rebate is paid only to a party to the transaction, after closing and receipt of commission. If the purchase does not close, no rebate is paid. Tell your lender about any expected cashback. Calculator figures are estimates only. Verify the actual buy-side commission and rebate amount with a licensed real estate agent. These figures are not financial, tax, or legal advice.",
   },
   {
     title: "Accounts and acceptable use",
@@ -206,4 +206,4 @@ export const TERMS_SECTIONS = [
 ] as const;
 
 export const CASHBACK_ELIGIBILITY_NOTE =
-  "Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval, and a written buyer representation agreement. Estimates are not an offer, and they are not financial, tax, or legal advice.";
+  "Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval, and a written buyer representation agreement. Estimates are not an offer, and they are not financial, tax, or legal advice. Verify the actual buy-side commission and rebate amount with a licensed real estate agent.";

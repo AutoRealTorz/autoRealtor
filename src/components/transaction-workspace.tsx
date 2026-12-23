@@ -13,6 +13,7 @@ import {
 import { Flash } from "@/components/flash";
 import { StatusPill } from "@/components/status-pill";
 import { Field, Panel, btnGhost, btnPrimary, inputClass } from "@/components/ui";
+import { CASHBACK_SHARE_PERCENT, DEFAULT_BUY_SIDE_COMMISSION_PERCENT } from "@/lib/cashback";
 import {
   BBA_PREVIEW_TEXT,
   PARTNER_REFERRAL_CONSENT_TEXT,
@@ -22,6 +23,7 @@ import {
   countdownLabel,
   type RebateSchedule,
 } from "@/lib/compliance";
+import { CASHBACK_VERIFY_NOTE } from "@/lib/copy";
 import { FINTRAC_LABEL, REFERRAL_LABEL, ROLES } from "@/lib/domain";
 import { formatCad } from "@/lib/format";
 import { PARTNER_KIND_LABEL } from "@/lib/partners";
@@ -143,6 +145,7 @@ export function TransactionWorkspace({
               List price {formatCad(schedule.listPrice)} · buy-side {schedule.buySideRatePercent}% · buyer share{" "}
               {schedule.buyerSharePercent}% · estimated rebate {formatCad(schedule.estimatedRebate)}
             </p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{CASHBACK_VERIFY_NOTE}</p>
             <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-forest-900">
               {REBATE_SCHEDULE_TERMS.map((term) => (
                 <li key={term}>{term}</li>
@@ -416,8 +419,8 @@ function parseSchedule(raw: string): RebateSchedule {
   } catch {
     return {
       listPrice: 0,
-      buySideRatePercent: 2.5,
-      buyerSharePercent: 50,
+      buySideRatePercent: DEFAULT_BUY_SIDE_COMMISSION_PERCENT,
+      buyerSharePercent: CASHBACK_SHARE_PERCENT,
       estimatedRebate: 0,
       paidByBrokerageIfOver500: true,
       terms: [...REBATE_SCHEDULE_TERMS],

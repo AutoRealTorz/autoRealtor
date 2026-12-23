@@ -2,7 +2,16 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { EXPRESS_ALERT_CONSENT_TEXT, commercialFooter, smsSenderIdentification } from "./casl";
-import { CALCULATOR_DISCLAIMER, CASHBACK_DISCLAIMER, CASHBACK_CARD_NOTE, IDX_DISCLAIMER, SAMPLE_LISTING_BANNER, WWREI_TEXT } from "./copy";
+import {
+  CALCULATOR_DISCLAIMER,
+  CASHBACK_CARD_NOTE,
+  CASHBACK_DISCLAIMER,
+  CASHBACK_TERMS,
+  CASHBACK_VERIFY_NOTE,
+  IDX_DISCLAIMER,
+  SAMPLE_LISTING_BANNER,
+  WWREI_TEXT,
+} from "./copy";
 import { NS_MUNICIPALITIES as DEED_TRANSFER_MUNICIPALITIES } from "./deed-transfer";
 import { NS_MUNICIPALITY_COUNT, NS_MUNICIPALITIES } from "./ns-dtt";
 import {
@@ -99,11 +108,35 @@ describe("NSREC cashback and calculator disclosures", () => {
     expect(CASHBACK_DISCLAIMER).toMatch(/lender approval/i);
     expect(CASHBACK_DISCLAIMER).toMatch(/written buyer representation agreement/i);
     expect(CASHBACK_DISCLAIMER).toMatch(/estimate/i);
+    expect(CASHBACK_DISCLAIMER).toMatch(/licensed real estate agent/i);
+    expect(CASHBACK_VERIFY_NOTE).toMatch(/estimate only/i);
+    expect(CASHBACK_VERIFY_NOTE).toMatch(/licensed real estate agent/i);
+    expect(CASHBACK_CARD_NOTE).toMatch(/licensed real estate agent/i);
     expect(CASHBACK_ELIGIBILITY_NOTE).toMatch(/lender approval/i);
     expect(CASHBACK_ELIGIBILITY_NOTE).toMatch(/written buyer representation agreement/i);
+    expect(CASHBACK_ELIGIBILITY_NOTE).toMatch(/licensed real estate agent/i);
+    expect(HOW_IT_WORKS_STEPS.at(-1)?.title).toMatch(/25% of the buy-side commission/i);
     expect(HOW_IT_WORKS_STEPS.at(-1)?.body).toMatch(/written buyer representation agreement/i);
+    expect(HOW_IT_WORKS_STEPS.at(-1)?.body).toMatch(/licensed real estate agent/i);
     expect(ALL_FAQS.some((item) => /written buyer representation agreement/i.test(item.answer))).toBe(true);
+    expect(ALL_FAQS.some((item) => /25% of the buy-side commission/i.test(`${item.question} ${item.answer}`))).toBe(true);
     expect(TERMS_SECTIONS.some((section) => /written buyer representation agreement/i.test(section.body))).toBe(true);
+    expect(TERMS_SECTIONS.some((section) => /25% of the buy-side commission/i.test(section.body))).toBe(true);
+    expect(CASHBACK_TERMS[0]).toMatch(/25% of the buy-side commission/);
+    expect(CASHBACK_TERMS[0]).toMatch(/default 2% rate/);
+    expect(CASHBACK_TERMS.join(" ")).toMatch(/broker or managing associate broker must approve the rebate in writing/i);
+    const cashbackCopy = [
+      CASHBACK_DISCLAIMER,
+      CASHBACK_VERIFY_NOTE,
+      CASHBACK_CARD_NOTE,
+      CASHBACK_ELIGIBILITY_NOTE,
+      ...CASHBACK_TERMS,
+      ...HOW_IT_WORKS_STEPS.map((step) => `${step.title} ${step.body}`),
+      ...ALL_FAQS.flatMap((item) => [item.question, item.answer]),
+      ...TERMS_SECTIONS.map((section) => section.body),
+    ].join("\n");
+    expect(cashbackCopy).not.toMatch(/a quarter of the commission|one quarter of the commission/i);
+    expect(cashbackCopy).not.toMatch(/half of the buy-side commission|50% buy-side|2\.5%/i);
   });
 
   it("marks calculator output as estimates only", () => {
