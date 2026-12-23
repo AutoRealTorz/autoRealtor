@@ -84,17 +84,17 @@ describe("Canadian mortgage payments and Gondova cashback", () => {
     expect(estimate.monthlyTotal).toBeGreaterThan(estimate.monthlyPrincipalInterest);
   });
 
-  it("returns half of the buy-side commission as cashback and closing-cost offset", () => {
+  it("returns 25% of the buy-side commission as cashback and closing-cost offset", () => {
     const estimate = estimateBuyerMortgage({
       price: 500_000,
       downPaymentPercent: 20,
       annualRatePercent: 5,
       amortizationYears: 25,
-      buySideRatePercent: 2.5,
     });
-    expect(estimate.cashback.cashback).toBe(estimateCashback(500_000, 2.5).cashback);
-    expect(estimate.cashback.cashback).toBe(6_250);
-    expect(estimate.cashbackClosingOffset).toBe(6_250);
+    expect(estimate.cashback.buySideRatePercent).toBe(2);
+    expect(estimate.cashback.cashback).toBe(estimateCashback(500_000).cashback);
+    expect(estimate.cashback.cashback).toBe(2_500);
+    expect(estimate.cashbackClosingOffset).toBe(2_500);
     expect(estimate.cmhc.premium).toBe(0);
   });
 

@@ -1,8 +1,11 @@
 /** Default buy-side commission, as a percent of the purchase price. */
-export const DEFAULT_BUY_SIDE_COMMISSION_PERCENT = 2.5;
+export const DEFAULT_BUY_SIDE_COMMISSION_PERCENT = 2;
 
 /** Share of the buy-side commission returned to the buyer in this demo. */
-export const CASHBACK_SHARE = 0.5;
+export const CASHBACK_SHARE = 0.25;
+
+/** Buyer cashback as a percent of the buy-side commission. */
+export const CASHBACK_SHARE_PERCENT = 25;
 
 export type CashbackEstimate = {
   price: number;
@@ -16,8 +19,8 @@ function roundCents(value: number): number {
 }
 
 /**
- * Buyer cashback estimate: price × buy-side rate × 50%, rounded to the nearest cent.
- * `buySideRatePercent` is a percent, so 2.5 means 2.5%, not 2.5×.
+ * Buyer cashback estimate: price × buy-side rate × 25%, rounded to the nearest cent.
+ * `buySideRatePercent` is a percent, so 2 means 2%, not 2×.
  */
 export function estimateCashback(
   price: number,

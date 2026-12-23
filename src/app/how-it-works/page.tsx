@@ -8,7 +8,7 @@ import { CASHBACK_ELIGIBILITY_NOTE, HOW_IT_WORKS_ADVANTAGES, HOW_IT_WORKS_STEPS 
 export const metadata: Metadata = pageMetadata({
   title: "How it works",
   description:
-    "Browse Nova Scotia homes, book a showing with Milan Gonda of Keller Williams Select Realty, and follow the purchase through to 50% buy-side cashback.",
+    "Browse Nova Scotia homes, book a showing with Milan Gonda of Keller Williams Select Realty, and follow the purchase through to cashback of 25% of the buy-side commission.",
   path: "/how-it-works",
 });
 

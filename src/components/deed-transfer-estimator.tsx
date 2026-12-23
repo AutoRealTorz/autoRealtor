@@ -8,7 +8,7 @@ import {
   estimateDeedTransferClosing,
   NS_MUNICIPALITIES,
 } from "@/lib/deed-transfer";
-import { CALCULATOR_DISCLAIMER } from "@/lib/copy";
+import { CALCULATOR_DISCLAIMER, CASHBACK_VERIFY_NOTE } from "@/lib/copy";
 import { formatCad } from "@/lib/format";
 import { CASHBACK_ELIGIBILITY_NOTE } from "@/lib/trust-content";
 
@@ -100,7 +100,7 @@ export function DeedTransferEstimator({
           ) : null}
           <p className="text-xs leading-relaxed text-muted">
             {CALCULATOR_DISCLAIMER} {DTT_SCHEDULE_LABEL}. Confirm the rate, exemptions, and legal fees with your lawyer.{" "}
-            {CASHBACK_ELIGIBILITY_NOTE}
+            {CASHBACK_VERIFY_NOTE} {CASHBACK_ELIGIBILITY_NOTE}
           </p>
         </div>
       ) : (

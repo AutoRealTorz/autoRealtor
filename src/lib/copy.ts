@@ -1,14 +1,17 @@
+export const CASHBACK_VERIFY_NOTE =
+  "This number is an estimate only. Verify the actual buy-side commission and rebate amount with a licensed real estate agent.";
+
 export const CASHBACK_DISCLAIMER =
-  "This is an estimate only, not financial, tax, or legal advice. Buyer cashback is subject to Nova Scotia brokerage and Nova Scotia Real Estate Commission (NSREC) rules, lender approval, and a written buyer representation agreement. The amount depends on the cooperating commission and the signed rebate schedule. Rebates must be disclosed and approved by the brokerage. Rebates over $500 are paid by the brokerage, not the individual licensed agent. Terms must be in writing before any agreement is signed.";
+  "This is an estimate only, not financial, tax, or legal advice. Verify the actual buy-side commission and rebate amount with a licensed real estate agent. Buyer cashback is subject to Nova Scotia brokerage and Nova Scotia Real Estate Commission (NSREC) rules, lender approval, and a written buyer representation agreement. The amount depends on the cooperating commission and the signed rebate schedule. Rebates must be disclosed and approved by the brokerage. Rebates over $500 are paid by the brokerage, not the individual licensed agent. Terms must be in writing before any agreement is signed.";
 
 export const CASHBACK_TERMS = [
-  "The advertised buyer rebate is an estimate of half of the buy-side commission, using a default 2.5% rate unless you change it.",
+  "The advertised buyer rebate is an estimate of 25% of the buy-side commission, using a default 2% rate unless you change it.",
   "Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval, and a written buyer representation agreement.",
   "A rebate is an incentive under NSREC rules. It is available only to a party to the transaction, and only after closing and receipt of commission by the brokerage.",
   "The details must be in writing, and the broker or managing associate broker must approve the rebate in writing, before any agreement is signed.",
   "Any rebate over $500 must be paid by the brokerage, not by the licensed agent.",
   "The actual buy-side commission is set by the cooperating commission and the Buyer Brokerage Agreement. If the deal does not close, no rebate is paid.",
-  "Calculator figures are estimates only. They are not financial, tax, or legal advice, and they are not an offer.",
+  "Calculator figures are estimates only. Verify the actual buy-side commission and rebate amount with a licensed real estate agent. They are not financial, tax, or legal advice, and they are not an offer.",
   "This demo is not an offer, a brokerage agreement, or legal, tax, or accounting advice. Confirm terms with the broker before launch.",
 ] as const;
 
@@ -47,4 +50,5 @@ export const DEMO_BANNER =
 export const ASSESSMENT_NOTE =
   "Assessment and tax figures on this page are invented sample history for the demo. They are not PVSC records and not a Property Online extract.";
 
-export const CASHBACK_CARD_NOTE = "Estimate only · NSREC, lender, and written agreement rules apply";
+export const CASHBACK_CARD_NOTE =
+  "Estimate only. Verify the actual buy-side commission and rebate amount with a licensed real estate agent. NSREC, lender, and written agreement rules apply.";

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ListingCard } from "@/components/listing-card";
 import { Container, btnGold, btnLight } from "@/components/ui";
-import { estimateCashback } from "@/lib/cashback";
-import { BROKERAGE_NAME, LAUNCH_AGENT_ROUTING } from "@/lib/copy";
+import { CASHBACK_SHARE_PERCENT, estimateCashback } from "@/lib/cashback";
+import { BROKERAGE_NAME, CASHBACK_VERIFY_NOTE, LAUNCH_AGENT_ROUTING } from "@/lib/copy";
 import { formatCad } from "@/lib/format";
 import { getCachedFeaturedListings } from "@/lib/public-cache";
 import type { ListingSummary } from "@/lib/listings/types";
@@ -113,23 +113,25 @@ export default async function HomePage() {
         <Container className="grid items-center gap-8 py-14 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-300">Buyer cashback</p>
-            <h2 className="mt-2 font-serif text-3xl text-gold-200 sm:text-4xl">Half the buy-side commission, as an estimate.</h2>
+            <h2 className="mt-2 font-serif text-3xl text-gold-200 sm:text-4xl">25% of the buy-side commission, as an estimate.</h2>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-cream/80">
               On a {formatCad(example.price)} home at the default {example.buySideRatePercent}% rate, the buy-side
               commission is {formatCad(example.commission)} and the estimated buyer share is {formatCad(example.cashback)}.
-              The rate is editable. Buyer cashback is subject to Nova Scotia brokerage and NSREC rules, lender approval,
-              and a written buyer representation agreement.
+              The rate is editable. {CASHBACK_VERIFY_NOTE} Buyer cashback is subject to Nova Scotia brokerage and NSREC
+              rules, lender approval, and a written buyer representation agreement.
             </p>
             <Link className={`${btnGold} mt-6`} href="/cashback">
               Open the calculator
             </Link>
           </div>
           <div className="rounded-3xl border border-gold-500/30 p-6">
-            <p className="font-mono text-sm text-gold-200">price × 2.5% × 50%</p>
+            <p className="font-mono text-sm text-gold-200">
+              price × {example.buySideRatePercent}% × {CASHBACK_SHARE_PERCENT}%
+            </p>
             <p className="mt-4 font-serif text-4xl text-gold-200 sm:text-5xl">{formatCad(example.cashback)}</p>
             <p className="mt-3 text-sm text-cream/75">
-              Estimate only, not financial, tax, or legal advice. Rebates must be disclosed and approved by the brokerage
-              and must comply with NSREC rules.
+              {CASHBACK_VERIFY_NOTE} This is not financial, tax, or legal advice. Rebates must be disclosed and approved by
+              the brokerage and must comply with NSREC rules.
             </p>
           </div>
         </Container>

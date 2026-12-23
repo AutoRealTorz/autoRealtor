@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { ShowingRequestForm } from "@/components/showing-request-form";
 import { estimateCashback } from "@/lib/cashback";
+import { CASHBACK_VERIFY_NOTE } from "@/lib/copy";
 import { formatCad } from "@/lib/format";
 
 export function ListingMobileBooking({
@@ -38,7 +39,9 @@ export function ListingMobileBooking({
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate font-serif text-lg text-forest-950">{formatCad(price)}</p>
-            <p className="truncate text-xs text-forest-800">Est. cashback {formatCad(cashback)} · estimate only</p>
+            <p className="text-xs leading-snug text-forest-800">
+              Est. cashback {formatCad(cashback)}. {CASHBACK_VERIFY_NOTE}
+            </p>
           </div>
           <button
             type="button"

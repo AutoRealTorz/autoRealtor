@@ -102,11 +102,13 @@ export default async function BuyerPage({
       {journeys[0] ? (
         <p className="mt-6 text-sm text-forest-800">
           Latest cashback estimate {formatCad(estimateCashback(journeys[0].price, journeys[0].commissionRatePercent).cashback)} ·{" "}
-          {MILESTONE_LABEL[journeys[0].milestone] ?? journeys[0].milestone}
+          {MILESTONE_LABEL[journeys[0].milestone] ?? journeys[0].milestone}. Estimate only. Verify the actual buy-side
+          commission and rebate amount with a licensed real estate agent.
         </p>
       ) : showings[0] ? (
         <p className="mt-6 text-sm text-forest-800">
-          Cashback estimate on your latest request: {formatCad(estimateCashback(showings[0].price).cashback)}.{" "}
+          Cashback estimate on your latest request: {formatCad(estimateCashback(showings[0].price).cashback)}. Estimate
+          only. Verify the actual buy-side commission and rebate amount with a licensed real estate agent.{" "}
           <Link className="underline-offset-4 hover:underline" href="/cashback/terms">
             Terms
           </Link>

@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { CashbackDisclaimer } from "@/components/cashback-disclaimer";
 import { Field, inputClass } from "@/components/ui";
+import { CASHBACK_SHARE_PERCENT } from "@/lib/cashback";
 import { CALCULATOR_DISCLAIMER } from "@/lib/copy";
 import { formatCad } from "@/lib/format";
 import {
@@ -127,7 +128,7 @@ export function MortgageCashbackCalculator({
       </div>
       <Field
         label="Estimated buy-side commission (%)"
-        hint="Estimate only. Default is 2.5%. Edit it to match the agreement you expect."
+        hint="Estimate only. Default is 2%. Edit it to match the agreement you expect."
       >
         <input
           className={inputClass}
@@ -165,10 +166,10 @@ export function MortgageCashbackCalculator({
             ) : null}
           </div>
           <div className="rounded-2xl border border-[#EFC794] bg-white px-4 py-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">Estimated Gondova 50% buyer cashback</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-700">Estimated Gondova cashback: {CASHBACK_SHARE_PERCENT}% of the buy-side commission</p>
             <p className="mt-1 font-serif text-3xl text-[#152C22]">{formatCad(estimate.cashback.cashback)}</p>
             <p className="mt-2 text-sm text-forest-900">
-              {formatCad(estimate.price)} × {estimate.cashback.buySideRatePercent}% × 50%. This estimate can offset about{" "}
+              {formatCad(estimate.price)} × {estimate.cashback.buySideRatePercent}% × {CASHBACK_SHARE_PERCENT}%. This estimate can offset about{" "}
               {formatCad(offset ?? 0)} of closing costs.
             </p>
           </div>
