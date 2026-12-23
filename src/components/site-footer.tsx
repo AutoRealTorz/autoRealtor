@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui";
-import { BROKERAGE_ATTRIBUTION, IDX_DISCLAIMER, PORTFOLIO_NOTE } from "@/lib/copy";
+import { BROKERAGE_ATTRIBUTION, IDX_DISCLAIMER, PORTFOLIO_NOTE, TERRITORY_DISCLOSURE } from "@/lib/copy";
 
 export function SiteFooter() {
   return (
@@ -20,6 +20,7 @@ export function SiteFooter() {
             <span className="font-serif text-2xl">Gondova</span>
           </Link>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-gold-200">{PORTFOLIO_NOTE}</p>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-gold-200">{TERRITORY_DISCLOSURE}</p>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-gold-200">{BROKERAGE_ATTRIBUTION}</p>
           <p className="mt-3 max-w-xl text-xs leading-relaxed text-gold-200/80">{IDX_DISCLAIMER}</p>
         </div>

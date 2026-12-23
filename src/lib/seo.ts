@@ -83,6 +83,10 @@ export function listingMetaDescription(listing: ListingDetail, demoListings = is
   return `${facts} Book a showing with a licensed Nova Scotia agent on Gondova.`;
 }
 
+export function isSampleListingRecord(listing: Pick<ListingDetail, "source" | "fakeMlsNumber">): boolean {
+  return listing.source === "sample-idx" || listing.fakeMlsNumber.startsWith("SAMPLE");
+}
+
 export function listingPageMetadata(listing: ListingDetail | null): Metadata {
   if (!listing) {
     return pageMetadata({
@@ -91,11 +95,21 @@ export function listingPageMetadata(listing: ListingDetail | null): Metadata {
       path: "/listings",
     });
   }
-  return pageMetadata({
+  const metadata = pageMetadata({
     title: listing.address,
     description: listingMetaDescription(listing),
     path: `/listings/${listing.slug}`,
   });
+  if (isSampleListingRecord(listing)) {
+    return {
+      ...metadata,
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+  return metadata;
 }
 
 export function organizationJsonLd() {

@@ -1,8 +1,19 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { EXPRESS_ALERT_CONSENT_TEXT, commercialFooter, smsSenderIdentification } from "./casl";
-import { CALCULATOR_DISCLAIMER, CASHBACK_DISCLAIMER, CASHBACK_CARD_NOTE, IDX_DISCLAIMER, SAMPLE_LISTING_BANNER, WWREI_TEXT } from "./copy";
+import { EXPRESS_ALERT_CONSENT_TEXT, SENDER, commercialFooter, smsSenderIdentification } from "./casl";
+import {
+  CALCULATOR_DISCLAIMER,
+  CASHBACK_DISCLAIMER,
+  CASHBACK_CARD_NOTE,
+  IDX_DISCLAIMER,
+  LAUNCH_AGENT_ROUTING,
+  PORTFOLIO_NOTE,
+  SAMPLE_LISTING_BANNER,
+  TERRITORY_DISCLOSURE,
+  WWREI_TEXT,
+} from "./copy";
+import { SAMPLE_LISTINGS } from "./listings/sample-feed";
 import { NS_MUNICIPALITIES as DEED_TRANSFER_MUNICIPALITIES } from "./deed-transfer";
 import { NS_MUNICIPALITY_COUNT, NS_MUNICIPALITIES } from "./ns-dtt";
 import {
@@ -177,9 +188,11 @@ describe("CASL opt-in defaults and message identification", () => {
       renderFallbackQueued(MESSAGE_VARS),
     ];
     for (const message of rendered) {
-      expect(message.emailBody).toContain("Barrington");
+      expect(message.emailBody).toContain("222 Waterfront Drive, Suite 106, Bedford, NS");
+      expect(message.emailBody).toContain("902-980-0070");
       expect(message.emailBody).toContain("hello@gondova.ca");
-      expect(message.smsBody).toContain("Barrington");
+      expect(message.smsBody).toContain("222 Waterfront Drive, Suite 106, Bedford, NS");
+      expect(message.smsBody).toContain("902-980-0070");
       expect(message.smsBody).toContain(smsSenderIdentification());
     }
   });
@@ -190,6 +203,35 @@ describe("CASL opt-in defaults and message identification", () => {
     expect(alert.emailBody).toContain("Unsubscribe: https://gondova.ca/unsubscribe/abc123");
     expect(alert.smsBody).toContain("https://gondova.ca/unsubscribe/abc123");
     expect(commercialFooter("abc123", "https://gondova.ca")).toContain("/unsubscribe/abc123");
+  });
+
+  it("uses the Bedford brokerage office and Milan Gonda's cell in sender identification", () => {
+    expect(SENDER.mailingAddress).toBe("222 Waterfront Drive, Suite 106, Bedford, NS");
+    expect(SENDER.contactPhone).toBe("902-980-0070");
+    expect(SENDER.mailingAddress).not.toMatch(/Barrington|sample mailing/i);
+    expect(smsSenderIdentification()).toContain("902-980-0070");
+  });
+});
+
+describe("NSREC advertising identity", () => {
+  it("states launch routing, territory, and portfolio wording without implied independence", () => {
+    expect(LAUNCH_AGENT_ROUTING).toMatch(/Milan Gonda/);
+    expect(LAUNCH_AGENT_ROUTING).toMatch(/licensed real estate salesperson with Keller Williams Select Realty/);
+    expect(LAUNCH_AGENT_ROUTING).toMatch(/each agent will be shown with their own brokerage/);
+    expect(PORTFOLIO_NOTE).not.toMatch(/independent/i);
+    expect(TERRITORY_DISCLOSURE).toBe(
+      "Milan Gonda is authorized to trade in real estate in the province of Nova Scotia.",
+    );
+    expect(readFileSync(resolve("src/components/site-header.tsx"), "utf8")).toContain("BROKERAGE_NAME");
+    expect(readFileSync(resolve("src/components/site-footer.tsx"), "utf8")).toContain("TERRITORY_DISCLOSURE");
+    expect(readFileSync(resolve("src/app/page.tsx"), "utf8")).not.toMatch(/We find the agent|4\.9|highest rating/);
+    expect(readFileSync(resolve("src/app/how-it-works/page.tsx"), "utf8")).toContain("LAUNCH_AGENT_ROUTING");
+  });
+
+  it("keeps fictional sample listings off the real brokerage name", () => {
+    expect(SAMPLE_LISTINGS.every((listing) => listing.sellerBrokerage !== "Keller Williams Select Realty")).toBe(true);
+    expect(SAMPLE_LISTINGS.some((listing) => listing.sellerBrokerage === "Sample Peninsula Realty")).toBe(true);
+    expect(readFileSync(resolve("src/app/listings/[slug]/page.tsx"), "utf8")).not.toContain("Listed by");
   });
 });
 

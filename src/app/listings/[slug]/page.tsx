@@ -90,7 +90,7 @@ export default async function ListingDetailPage({
           <ListingGallery photos={listing.photos} propertyType={listing.propertyType} />
           <p className="rounded-2xl bg-gold-200/80 px-4 py-3 text-sm font-medium text-forest-950">{SAMPLE_LISTING_BANNER}</p>
           <p className="text-sm text-forest-900">
-            Sample ID {listing.fakeMlsNumber} · {listing.status} · Listed by {listing.sellerBrokerage}
+            Sample ID {listing.fakeMlsNumber} · {listing.status} · Sample brokerage {listing.sellerBrokerage}
           </p>
           <p className="max-w-3xl text-base leading-relaxed text-muted">{listing.description}</p>
           <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">

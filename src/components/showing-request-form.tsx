@@ -135,7 +135,7 @@ export function ShowingRequestForm({
                 name="phone"
                 required
                 autoComplete="tel"
-                placeholder="902-555-0100"
+                placeholder="902-980-0070"
                 value={guestPhone}
                 onChange={(event) => setGuestPhone(event.target.value)}
               />

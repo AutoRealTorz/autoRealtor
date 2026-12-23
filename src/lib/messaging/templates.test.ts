@@ -12,7 +12,8 @@ describe("showing templates", () => {
     expect(rendered.subject).toMatch(/Harbourview/);
     expect(rendered.emailBody).toMatch(/Keller Williams Select Realty/);
     expect(rendered.smsBody).toMatch(/showing request/);
-    expect(rendered.smsBody).toMatch(/Barrington/);
+    expect(rendered.smsBody).toMatch(/Waterfront Drive/);
+    expect(rendered.smsBody).toMatch(/902-980-0070/);
     expect(rendered.emailBody).toMatch(/Keller Williams Select Realty/);
   });
 
@@ -28,8 +29,10 @@ describe("showing templates", () => {
     });
     expect(rendered.commercial).toBe(true);
     expect(rendered.emailBody).toMatch(/Unsubscribe: \/unsubscribe\/abc123/);
-    expect(rendered.emailBody).toMatch(/Barrington/);
+    expect(rendered.emailBody).toMatch(/Waterfront Drive/);
+    expect(rendered.emailBody).toMatch(/902-980-0070/);
     expect(rendered.smsBody).toMatch(/\/unsubscribe\/abc123/);
-    expect(rendered.smsBody).toMatch(/Barrington/);
+    expect(rendered.smsBody).toMatch(/Waterfront Drive/);
+    expect(rendered.smsBody).toMatch(/902-980-0070/);
   });
 });
