@@ -7,6 +7,7 @@ import { PropertyInsightBadges } from "@/components/property-insight-badges";
 import { ListingCardSkeleton } from "@/components/skeletons";
 import { btnPrimary } from "@/components/ui";
 import { estimateCashback } from "@/lib/cashback";
+import { CASHBACK_CARD_NOTE } from "@/lib/copy";
 import { formatCad, formatCount, listingPlaceLabel } from "@/lib/format";
 import type { ListingSummary } from "@/lib/listings/types";
 
@@ -50,7 +51,7 @@ export function MapPreviewCard({
             />
           </div>
           <p className="mt-1 text-xs font-medium text-forest-800">Est. cashback {formatCad(cashback)}</p>
-          <p className="mt-1 text-[11px] leading-snug text-muted">Estimate only · NSREC and lender rules apply</p>
+          <p className="mt-1 text-[11px] leading-snug text-muted">{CASHBACK_CARD_NOTE}</p>
         </div>
       </div>
       <div className="px-3 pb-3">

@@ -10,6 +10,8 @@ test.describe("public browse", () => {
     await expect(page.getByRole("link", { name: "Search the map" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Homes that are not for sale" })).toBeVisible();
     await expect(page.getByRole("link", { name: "88 Fictional Harbourview" }).first()).toBeVisible();
+    await expect(page.getByText(/Est\. cashback/i).first()).toBeVisible();
+    await expect(page.getByText(/Verify the actual buy-side commission and rebate amount with a licensed real estate agent/i).first()).toBeVisible();
     await guards.assertClean();
   });
 

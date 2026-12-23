@@ -1,4 +1,5 @@
 import { estimateCashback } from "@/lib/cashback";
+import { CASHBACK_VERIFY_NOTE } from "@/lib/copy";
 import { estimateDeedTransferClosing } from "@/lib/deed-transfer";
 import { formatCad, formatCount } from "@/lib/format";
 import type { ListingDetail } from "@/lib/listings/types";
@@ -50,6 +51,7 @@ export function ListingPrintSummary({ listing }: { listing: ListingDetail }) {
         <div>
           <dt className="text-xs uppercase tracking-wider text-muted">Estimated cashback</dt>
           <dd className="font-semibold">{formatCad(cashback.cashback)}</dd>
+          <dd className="col-span-2 text-xs text-muted">{CASHBACK_VERIFY_NOTE}</dd>
         </div>
         <div>
           <dt className="text-xs uppercase tracking-wider text-muted">Deed transfer tax estimate</dt>

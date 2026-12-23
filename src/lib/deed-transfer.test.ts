@@ -49,12 +49,11 @@ describe("Nova Scotia municipal deed transfer tax", () => {
     const estimate = estimateDeedTransferClosing({
       price: 500_000,
       municipality: "Halifax Regional Municipality",
-      buySideRatePercent: 2.5,
     });
-    expect(estimate.cashback).toBe(6_250);
+    expect(estimate.cashback).toBe(2_500);
     expect(estimate.closingCosts).toBe(7_500 + 1_850 + 325 + 100 + 575);
-    expect(estimate.closingCashNeeded).toBe(estimate.closingCosts - 6_250);
-    expect(estimate.cashbackOffset).toBe(6_250);
+    expect(estimate.closingCashNeeded).toBe(estimate.closingCosts - 2_500);
+    expect(estimate.cashbackOffset).toBe(2_500);
   });
 
   it("adds the 10% non-resident provincial deed transfer tax when requested", () => {

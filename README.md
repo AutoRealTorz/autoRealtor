@@ -66,7 +66,7 @@ Other neighbourhoods behave differently on purpose. A weekday in Bedford offers 
 - The matched agent accepts or declines. A decline offers the visit to the next person in line.
 - After an accept, the buyer gets a checklist and timeline from the showing through offer, conditions, and closing, with an advice note on each step.
 - The buyer can request a home inspection, a radon test, a lawyer, a mortgage broker, and an insurance quote, and move each one through requested, scheduled, complete, or cancelled.
-- A cashback calculator does price × buy-side commission × 50%. The rate defaults to 2.5% and can be edited. The result is labeled as an estimate.
+- A cashback calculator does price × buy-side commission × 25%. The rate defaults to 2% and can be edited. The result is labeled as an estimate. Buyers are told to verify the actual buy-side commission and rebate amount with a licensed real estate agent.
 - Agents edit the neighbourhoods they cover and their weekly hours.
 - Buyers can save map/filter searches and run instant, daily, or weekly alerts after express CASL consent. Showing inquiries record six-month implied consent. Commercial messages carry sender identification and a one-click unsubscribe. Quiet hours in America/Halifax hold commercial SMS.
 - Agent offers expire after a configurable window (15 minutes by default). Unclaimed offers escalate, then land in the broker fallback queue.
@@ -102,12 +102,12 @@ The first person is offered the showing. If they decline, the app walks the orig
 ## Cashback estimate
 
 ```text
-cashback = price × (buy-side rate ÷ 100) × 0.5
+cashback = price × (buy-side rate ÷ 100) × 0.25
 ```
 
-The rate is a percent. `2.5` means 2.5%, not 2.5 times the price. The result is rounded to the nearest cent. On a $500,000 home at 2.5%, the buy-side commission is $12,500 and the estimated buyer share is $6,250.
+The rate is a percent. `2` means 2%, not 2 times the price. The result is rounded to the nearest cent. On a $500,000 home at 2%, the buy-side commission is $10,000 and the estimated buyer share is $2,500.
 
-This is an estimate. The amount depends on the brokerage agreement and on regulator rules. Rebates must be disclosed and approved by the brokerage and must comply with the Nova Scotia Real Estate Commission (NSREC). This is not legal advice.
+This is an estimate. Verify the actual buy-side commission and rebate amount with a licensed real estate agent. The amount depends on the brokerage agreement and on regulator rules. Rebates must be disclosed and approved by the brokerage and must comply with the Nova Scotia Real Estate Commission (NSREC). This is not legal advice.
 
 The same function, `estimateCashback` in `src/lib/cashback.ts`, powers the public calculator, the listing cards, and the purchase file.
 

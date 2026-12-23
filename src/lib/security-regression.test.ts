@@ -399,7 +399,7 @@ describe("P0/P2 security and integrity regressions", () => {
 
   it("clamps CASL month overflow and rounds cashback from commission cents", () => {
     expect(addMonths(new Date("2026-08-31T00:00:00.000Z"), 6).toISOString()).toBe("2027-02-28T00:00:00.000Z");
-    expect(estimateCashback(333_333).cashback).toBe(4166.67);
+    expect(estimateCashback(333_333).cashback).toBe(1666.67);
     expect(maskEmail("victim@example.com")).toBe("v•••@example.com");
   });
 });

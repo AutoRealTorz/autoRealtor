@@ -3,7 +3,12 @@
 import { useState } from "react";
 import { CashbackDisclaimer } from "@/components/cashback-disclaimer";
 import { btnPrimary, Field, inputClass } from "@/components/ui";
-import { DEFAULT_BUY_SIDE_COMMISSION_PERCENT, estimateCashback, type CashbackEstimate } from "@/lib/cashback";
+import {
+  CASHBACK_SHARE_PERCENT,
+  DEFAULT_BUY_SIDE_COMMISSION_PERCENT,
+  estimateCashback,
+  type CashbackEstimate,
+} from "@/lib/cashback";
 import { formatCad } from "@/lib/format";
 
 export function CashbackCalculator({
@@ -51,7 +56,7 @@ export function CashbackCalculator({
         </Field>
         <Field
           label="Buy-side commission (%)"
-          hint="Default is 2.5. Edit it to match the agreement you expect."
+          hint="Default is 2. Edit it to match the agreement you expect."
           invalid={Boolean(problem)}
         >
           <input
@@ -69,10 +74,10 @@ export function CashbackCalculator({
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-300">Estimated buyer cashback</p>
             <p className="mt-1 font-serif text-4xl text-gold-200">{formatCad(estimate.cashback)}</p>
             <p className="mt-2 text-sm text-gold-200/90">
-              {formatCad(estimate.price)} × {estimate.buySideRatePercent}% × 50%
+              {formatCad(estimate.price)} × {estimate.buySideRatePercent}% × {CASHBACK_SHARE_PERCENT}%
             </p>
             <p className="mt-1 text-sm text-cream/80">
-              Buy-side commission {formatCad(estimate.commission)}. The buyer share in this demo is half of that.
+              Buy-side commission {formatCad(estimate.commission)}. The buyer share in this demo is {CASHBACK_SHARE_PERCENT}% of that.
             </p>
           </>
         ) : (

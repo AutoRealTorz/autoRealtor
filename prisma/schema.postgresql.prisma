@@ -252,7 +252,7 @@ model PurchaseJourney {
   addressLabel          String
   neighbourhood         String
   price                 Int
-  commissionRatePercent Float           @default(2.5)
+  commissionRatePercent Float           @default(2)
   milestone             String          @default("SHOWING")
   cashbackStatus        String          @default("ESTIMATED")
   createdAt             DateTime        @default(now())
