@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, PageIntro, Panel, btnGold, btnGhost } from "@/components/ui";
-import { BROKERAGE_ATTRIBUTION, CASHBACK_DISCLAIMER } from "@/lib/copy";
+import { BROKERAGE_ATTRIBUTION, CASHBACK_DISCLAIMER, LAUNCH_AGENT_ROUTING } from "@/lib/copy";
 import { pageMetadata } from "@/lib/seo";
 import { CASHBACK_ELIGIBILITY_NOTE, HOW_IT_WORKS_ADVANTAGES, HOW_IT_WORKS_STEPS } from "@/lib/trust-content";
 
 export const metadata: Metadata = pageMetadata({
   title: "How it works",
   description:
-    "Browse Nova Scotia homes, book a showing, get matched with a licensed agent, and follow the purchase through to cashback of 25% of the buy-side commission.",
+    "Browse Nova Scotia homes, book a showing with Milan Gonda of Keller Williams Select Realty, and follow the purchase through to cashback of 25% of the buy-side commission.",
   path: "/how-it-works",
 });
 
@@ -18,8 +18,9 @@ export default function HowItWorksPage() {
       <PageIntro
         eyebrow="Nova Scotia buyers"
         title="From first look to cashback."
-        lede="Gondova is a buyer platform for map browsing, licensed-agent showing dispatch, and a written path through offer, inspection, and closing."
+        lede="Gondova is a buyer platform for map browsing, showing requests, and a written path through offer, inspection, and closing."
       />
+      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-forest-900">{LAUNCH_AGENT_ROUTING}</p>
       <ol className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         {HOW_IT_WORKS_STEPS.map((item) => (
           <li key={item.step} className="rounded-3xl border border-forest-900/10 bg-white p-5">

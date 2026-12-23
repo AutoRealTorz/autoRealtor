@@ -9,14 +9,14 @@ export function Logo({ tone = "dark" }: { tone?: "dark" | "light" }) {
       <Image
         src={markSrc}
         alt=""
-        width={36}
-        height={36}
-        sizes="36px"
-        className={tone === "light" ? "h-9 w-9 rounded-lg" : "h-9 w-9"}
+        width={24}
+        height={24}
+        sizes="24px"
+        className={tone === "light" ? "h-6 w-6 rounded-md" : "h-6 w-6"}
         preload
         fetchPriority="high"
       />
-      <span className="font-serif text-xl tracking-tight">Gondova</span>
+      <span className="font-serif text-base tracking-tight">Gondova</span>
     </Link>
   );
 }

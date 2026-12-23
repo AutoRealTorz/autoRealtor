@@ -27,14 +27,22 @@ export const SAMPLE_LISTING_BANNER =
 export const IDX_DISCLAIMER =
   "Listings on this demo are fictional sample records behind an IDX-style adapter. Gondova does not scrape ViewPoint.ca, Property Online, or a live NSAR listing feed. A future CREA Data Distribution Facility (DDF) sync would replace this adapter only after brokerage approval and the required listing attribution. Sample data is not a claim of live listing-board access or a current CREA DDF feed.";
 
+export const BROKERAGE_NAME = "Keller Williams Select Realty";
+
 export const BROKERAGE_ATTRIBUTION =
   "Gondova showing service · Keller Williams Select Realty, Halifax, Nova Scotia. Licensed real estate agents. Portfolio demo, not an official Keller Williams product.";
+
+export const LAUNCH_AGENT_ROUTING =
+  "Showing requests on Gondova are handled by Milan Gonda, a licensed real estate salesperson with Keller Williams Select Realty. If other licensed agents are added later, each agent will be shown with their own brokerage.";
+
+export const TERRITORY_DISCLOSURE =
+  "Milan Gonda is authorized to trade in real estate in the province of Nova Scotia.";
 
 export const WWREI_TEXT =
   "I have been offered the Working With the Real Estate Industry disclosure. I understand a licensed agent showing a home may represent the seller, the buyer, or neither, and that agency should be addressed before or at the first showing.";
 
 export const PORTFOLIO_NOTE =
-  "Gondova is an independent portfolio demo for Milan Gonda, a licensed real estate agent with Keller Williams Select Realty in Halifax, Nova Scotia. It is not an official Keller Williams product. Listings, the other agents, ratings, review counts, and licence numbers are fictional.";
+  "Gondova is a portfolio demo for Milan Gonda, a licensed real estate agent with Keller Williams Select Realty in Halifax, Nova Scotia. It is not an official Keller Williams product. Listings, the other agents, ratings, review counts, and licence numbers are fictional.";
 
 export const DEMO_BANNER =
   "Sample data only. Listings are fictional and not for sale. Cashback is an estimate, not an offer.";

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ListingCard } from "@/components/listing-card";
 import { Container, btnGold, btnLight } from "@/components/ui";
 import { CASHBACK_SHARE_PERCENT, estimateCashback } from "@/lib/cashback";
-import { CASHBACK_VERIFY_NOTE } from "@/lib/copy";
+import { BROKERAGE_NAME, CASHBACK_VERIFY_NOTE, LAUNCH_AGENT_ROUTING } from "@/lib/copy";
 import { formatCad } from "@/lib/format";
 import { getCachedFeaturedListings } from "@/lib/public-cache";
 import type { ListingSummary } from "@/lib/listings/types";
@@ -31,11 +31,11 @@ export default async function HomePage() {
               Halifax · portfolio demo
             </p>
             <h1 className="mt-4 max-w-xl font-serif text-4xl leading-[1.05] tracking-tight text-gold-200 sm:text-6xl">
-              Book the showing. We find the agent.
+              Book the showing with Milan Gonda.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream/85">
-              Pick a home and a time. Gondova offers the visit to a licensed agent who covers that neighbourhood,
-              is free for the hour, and ranks highest. When they accept, the same file carries the buyer from offer to keys.
+              Pick a sample home and a time. {LAUNCH_AGENT_ROUTING} When the showing is confirmed, the same file carries
+              the buyer from offer to keys.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link className={btnGold} href="/listings">
@@ -54,18 +54,11 @@ export default async function HomePage() {
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-300">A Tuesday at 11:00</p>
             <p className="mt-3 font-serif text-2xl text-cream">88 Fictional Harbourview</p>
             <p className="text-sm text-gold-200">South End · sample only</p>
-            <ol className="mt-5 space-y-3 text-sm">
-              <li className="rounded-2xl bg-forest-950 px-4 py-3">
-                <span className="text-gold-300">1 · Offered</span>
-                <p className="mt-1 font-semibold text-cream">Milan Gonda · 4.9</p>
-                <p className="text-gold-200/80">Covers South End, free at 11:00, highest rating.</p>
-              </li>
-              <li className="rounded-2xl border border-gold-500/20 px-4 py-3 text-gold-200">
-                <span>2 · Next in line</span>
-                <p className="mt-1 font-semibold text-cream">Camille Boudreau · 4.7</p>
-                <p>Gets the visit if Milan declines.</p>
-              </li>
-            </ol>
+            <div className="mt-5 rounded-2xl bg-forest-950 px-4 py-3 text-sm">
+              <span className="text-gold-300">Showing request</span>
+              <p className="mt-1 font-semibold text-cream">Milan Gonda</p>
+              <p className="text-gold-200/80">Licensed real estate salesperson · {BROKERAGE_NAME}</p>
+            </div>
           </div>
         </Container>
       </section>
@@ -74,7 +67,7 @@ export default async function HomePage() {
         <Container className="grid gap-6 py-12 md:grid-cols-3">
           {[
             ["1", "Request", "The buyer picks a sample home, or pastes an address, and a one-hour slot."],
-            ["2", "Match", "Area, then an open hour, then rating. The offer moves down the line if someone declines."],
+            ["2", "Showing", LAUNCH_AGENT_ROUTING],
             ["3", "Close", "A checklist, advice notes, and tracked bookings for inspection, radon, lawyer, mortgage, and insurance."],
           ].map(([step, title, body]) => (
             <article key={step}>

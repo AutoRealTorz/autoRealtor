@@ -15,11 +15,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const listings = await prisma.listing.findMany({
-      select: { slug: true, listedAt: true },
+      select: { slug: true, listedAt: true, source: true, fakeMlsNumber: true },
       take: 500,
       orderBy: { listedAt: "desc" },
     });
     for (const listing of listings) {
+      if (listing.source === "sample-idx" || listing.fakeMlsNumber.startsWith("SAMPLE")) continue;
       entries.push({
         url: absoluteUrl(`/listings/${listing.slug}`),
         lastModified: listing.listedAt,

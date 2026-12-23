@@ -6,7 +6,7 @@ test.describe("public browse", () => {
     const guards = attachRuntimeGuards(page);
     const response = await page.goto("/");
     expect(response?.ok()).toBeTruthy();
-    await expect(page.getByRole("heading", { name: "Book the showing. We find the agent." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Book the showing with Milan Gonda." })).toBeVisible();
     await expect(page.getByRole("link", { name: "Search the map" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Homes that are not for sale" })).toBeVisible();
     await expect(page.getByRole("link", { name: "88 Fictional Harbourview" }).first()).toBeVisible();

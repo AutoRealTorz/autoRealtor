@@ -21,7 +21,7 @@ const fraunces = Fraunces({
 });
 
 const siteDescription =
-  "Book a Halifax home showing and get matched with an available agent. A portfolio demo for Milan Gonda of Keller Williams Select Realty.";
+  "Book a Halifax home showing with Milan Gonda, a licensed real estate salesperson with Keller Williams Select Realty. Portfolio demo, not an official Keller Williams product.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://gondova.ca"),

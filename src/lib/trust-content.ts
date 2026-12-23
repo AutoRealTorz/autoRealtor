@@ -16,8 +16,8 @@ export const HOW_IT_WORKS_STEPS = [
   },
   {
     step: "3",
-    title: "Licensed agent matched",
-    body: "Gondova offers the visit to a licensed Nova Scotia agent who covers that neighbourhood, is free for the hour, and ranks highest. If they decline or the offer times out, the visit moves down the line.",
+    title: "Showing handled",
+    body: "Showing requests on Gondova are handled by Milan Gonda, a licensed real estate salesperson with Keller Williams Select Realty. If other licensed agents are added later, each agent will be shown with their own brokerage.",
   },
   {
     step: "4",
@@ -38,7 +38,7 @@ export const HOW_IT_WORKS_ADVANTAGES = [
   },
   {
     title: "Showing dispatch, not phone tag",
-    body: "Request a time once. A licensed agent who covers that area can accept from the dispatch board. You are not left waiting on a single person's inbox.",
+    body: "Request a time once. Milan Gonda, a licensed real estate salesperson with Keller Williams Select Realty, handles the showing. If other licensed agents are added later, each agent will be shown with their own brokerage.",
   },
   {
     title: "One file from visit to keys",

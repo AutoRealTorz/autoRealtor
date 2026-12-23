@@ -8,6 +8,7 @@ import {
   PUBLIC_SITEMAP_PATHS,
   faqPageJsonLd,
   listingJsonLd,
+  isSampleListingRecord,
   listingPageMetadata,
   organizationJsonLd,
   serializeJsonLd,
@@ -99,6 +100,17 @@ describe("seo helpers", () => {
     expect(metadata.alternates?.canonical).toBe("https://gondova.ca/listings/south-end-harbourview");
     expect(metadata.openGraph?.url).toBe("https://gondova.ca/listings/south-end-harbourview");
     expect(metadata.twitter && "card" in metadata.twitter ? metadata.twitter.card : undefined).toBe("summary_large_image");
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(isSampleListingRecord(sampleListing)).toBe(true);
+  });
+
+  it("keeps live listing detail pages indexable", () => {
+    const metadata = listingPageMetadata({
+      ...sampleListing,
+      source: "crea-ddf",
+      fakeMlsNumber: "DDF-1001",
+    });
+    expect(metadata.robots).toBeUndefined();
   });
 
   it("emits RealEstateListing and SingleFamilyResidence JSON-LD", () => {

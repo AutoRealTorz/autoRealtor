@@ -7,9 +7,9 @@ export const QUIET_HOURS_END = 8 * 60; // 8:00 am
 export const SENDER = {
   name: "Gondova",
   brokerage: "Keller Williams Select Realty",
-  mailingAddress: "1791 Barrington Street, Halifax, NS B3J 3K9 (sample mailing address)",
+  mailingAddress: "222 Waterfront Drive, Suite 106, Bedford, NS",
   contactEmail: "hello@gondova.ca",
-  contactPhone: "902-555-0100",
+  contactPhone: "902-980-0070",
 } as const;
 
 export const EXPRESS_ALERT_CONSENT_TEXT =

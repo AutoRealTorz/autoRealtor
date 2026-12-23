@@ -36,7 +36,7 @@ type Compact = {
 };
 
 const BROKERAGES = [
-  "Keller Williams Select Realty",
+  "Sample Peninsula Realty",
   "Sample Harbour Realty",
   "Sample Dartmouth Realty",
   "Sample Basin Realty",
