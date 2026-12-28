@@ -2,11 +2,13 @@ import { login } from "@/app/actions/auth";
 import { btnGold } from "@/components/ui";
 import { isDemoModeEnabled } from "@/lib/demo-mode";
 import { ROLE_LABEL } from "@/lib/domain";
+import { shouldDisplayRealtor } from "@/lib/fictional-agents";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/lib/sample-data";
 
 export function DemoSignIn({ next, compact = false }: { next?: string; compact?: boolean }) {
   if (!isDemoModeEnabled()) return null;
-  const accounts = compact ? DEMO_ACCOUNTS.filter((account) => account.role !== "ADMIN") : DEMO_ACCOUNTS;
+  const visible = DEMO_ACCOUNTS.filter((account) => account.role !== "REALTOR" || shouldDisplayRealtor(account.email));
+  const accounts = compact ? visible.filter((account) => account.role !== "ADMIN") : visible;
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {accounts.map((account) => (

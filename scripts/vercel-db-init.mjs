@@ -74,6 +74,86 @@ try {
   } else {
     console.log("Listing table is empty and demo mode is off; skipping seed.");
   }
+
+  await applyLaunchHygiene(prisma);
 } finally {
   await prisma.$disconnect();
+}
+
+async function applyLaunchHygiene(prisma) {
+  const fictionalEmails = ["camille@demo.gondova.ca", "priya@demo.gondova.ca", "owen@demo.gondova.ca"];
+  if (process.env.GONDOVA_SEED_FICTIONAL_AGENTS !== "true") {
+    const fictionalUsers = await prisma.user.findMany({
+      where: { email: { in: fictionalEmails } },
+      select: { id: true },
+    });
+    if (fictionalUsers.length > 0) {
+      await prisma.realtorProfile.updateMany({
+        where: { userId: { in: fictionalUsers.map((user) => user.id) } },
+        data: { active: false },
+      });
+      await prisma.user.updateMany({
+        where: { id: { in: fictionalUsers.map((user) => user.id) } },
+        data: { active: false },
+      });
+      console.log(`Deactivated ${fictionalUsers.length} fictional seeded agent account(s) for launch.`);
+    }
+  }
+
+  const partnerUpdates = [
+    {
+      match: ["Harbour & Hill Inspections (sample)", "Bedford Basin Home Checks (sample)"],
+      data: {
+        name: "Home inspector request",
+        firm: "Home inspector referral",
+        city: "Nova Scotia",
+        phone: "902-980-0070",
+        email: "hello@gondova.ca",
+        summary:
+          "Request an introduction to a Nova Scotia home inspector. Gondova records consent and a status. It does not hire an inspector or name a preferred firm.",
+      },
+    },
+    {
+      match: ["Sample Peninsula Mortgage"],
+      data: {
+        name: "Mortgage broker request",
+        firm: "Mortgage broker referral",
+        city: "Nova Scotia",
+        phone: "902-980-0070",
+        email: "hello@gondova.ca",
+        summary:
+          "Request an introduction to a mortgage broker or lender. This is not a loan commitment and Gondova does not name a preferred lender.",
+      },
+    },
+    {
+      match: ["Sample Citadel Law", "Sample Narrows Legal"],
+      data: {
+        name: "Real estate lawyer request",
+        firm: "Real estate lawyer referral",
+        city: "Nova Scotia",
+        phone: "902-980-0070",
+        email: "hello@gondova.ca",
+        summary:
+          "Request an introduction to a Nova Scotia real estate lawyer. Gondova does not retain counsel or name a preferred firm.",
+      },
+    },
+  ];
+
+  for (const update of partnerUpdates) {
+    const result = await prisma.partner.updateMany({
+      where: { firm: { in: update.match } },
+      data: update.data,
+    });
+    if (result.count > 0) {
+      console.log(`Rewrote ${result.count} fictional partner row(s) to generic referral requests.`);
+    }
+  }
+
+  const staleRates = await prisma.purchaseJourney.updateMany({
+    where: { commissionRatePercent: 2.5 },
+    data: { commissionRatePercent: 2 },
+  });
+  if (staleRates.count > 0) {
+    console.log(`Updated ${staleRates.count} purchase journey commission default(s) from 2.5 to 2.`);
+  }
 }

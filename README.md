@@ -144,7 +144,7 @@ scripts/setup.sh       the one setup command
 
 Sessions last 14 days. Server actions check the role and the owner of the record before they change anything. A buyer cannot accept a showing. An agent cannot open another buyer’s checklist. Admin can read every booking.
 
-There is no live payment rail, no vendor e-sign envelope, and no live listing feed. Demo e-sign records a typed name and timestamp. Document storage uses a local vault adapter. Email and SMS enqueue through a database outbox and drain on the demo path or the background worker. Service “bookings” and partner referrals update a status on the purchase file. The provider names are fictional. SQLite remains the local and CI database. Production Postgres setup is in `docs/postgres.md`.
+There is no live payment rail, no vendor e-sign envelope, and no live listing feed. Demo e-sign records a typed name and timestamp. Document storage uses Neon/S3-compatible object storage when `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_ENDPOINT_URL_S3` are set, optional Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set, and a local filesystem vault otherwise. Email and SMS enqueue through a database outbox. Production drains that outbox through `GET /api/cron/outbox` with `Authorization: Bearer $CRON_SECRET`. Service bookings and partner referrals are generic request forms, not named fictional firms. SQLite remains the local and CI database. Production Postgres setup is in `docs/postgres.md`.
 
 ## Tests and CI
 

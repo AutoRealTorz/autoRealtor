@@ -39,6 +39,9 @@ export default function CashbackPage() {
           <Link className={`${btnGhost} mt-6`} href="/cashback/terms">
             Read the full rebate terms
           </Link>
+          <Link className={`${btnGhost} mt-3`} href="/buyers">
+            Nova Scotia buyer guides
+          </Link>
         </Panel>
       </div>
     </Container>

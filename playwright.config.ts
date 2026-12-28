@@ -13,6 +13,7 @@ const serverEnv = {
   DATABASE_URL: databaseUrl,
   AUTH_SECRET: authSecret,
   NEXT_PUBLIC_DEMO_MODE: "true",
+  GONDOVA_SEED_FICTIONAL_AGENTS: "true",
   REQUIRE_PHONE_VERIFICATION: "false",
 };
 

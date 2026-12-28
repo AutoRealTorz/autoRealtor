@@ -8,6 +8,9 @@ import { appendAudit, AUDIT_EVENT } from "@/lib/audit";
 import { getOfferTimeoutMinutes } from "@/lib/settings";
 import { isOfferExpired, nextEscalation, offerExpiry } from "@/lib/timeouts";
 import { occupiedSlotStarts } from "@/lib/slots";
+import { isFictionalAgentSeedEnabled } from "@/lib/demo-mode";
+import { fictionalAgentWhere, isLaunchAgentEmail } from "@/lib/fictional-agents";
+import { NEIGHBOURHOODS } from "@/lib/neighbourhoods";
 
 const HOLD_GRACE_MS = 2 * 60 * 60 * 1000;
 
@@ -41,10 +44,12 @@ export async function loadCandidates(
     ? new Date(window.startsAt.getTime() + window.durationMinutes * 60_000 + overlapPadMs)
     : undefined;
 
+  const launchCoverage = !isFictionalAgentSeedEnabled();
   const profiles = await db.realtorProfile.findMany({
     where: {
       active: true,
-      ...(window
+      ...fictionalAgentWhere(),
+      ...(window && !launchCoverage
         ? {
             areas: {
               some: { neighbourhood: window.neighbourhood },
@@ -102,7 +107,10 @@ export async function loadCandidates(
     reviewCount: profile.reviewCount,
     active: profile.active,
     licensed: profile.licenceNumber.trim().length > 0,
-    serviceAreas: profile.areas.map((area) => area.neighbourhood),
+    serviceAreas:
+      launchCoverage && isLaunchAgentEmail(profile.user.email)
+        ? [...NEIGHBOURHOODS]
+        : profile.areas.map((area) => area.neighbourhood),
     availability: profile.windows.map((availability) => ({
       dayOfWeek: availability.dayOfWeek,
       startMinutes: availability.startMinutes,

@@ -33,6 +33,7 @@ export function SessionNav() {
         <NavLink href="/listings">Search</NavLink>
         <NavLink href="/listings/paste">Paste a listing</NavLink>
         <NavLink href="/cashback">Cashback</NavLink>
+        <NavLink href="/buyers">Buyers</NavLink>
         {session?.role === "BUYER" ? (
           <>
             <NavLink href="/buyer">My file</NavLink>

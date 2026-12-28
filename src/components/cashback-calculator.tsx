@@ -77,7 +77,7 @@ export function CashbackCalculator({
               {formatCad(estimate.price)} × {estimate.buySideRatePercent}% × {CASHBACK_SHARE_PERCENT}%
             </p>
             <p className="mt-1 text-sm text-cream/80">
-              Buy-side commission {formatCad(estimate.commission)}. The buyer share in this demo is {CASHBACK_SHARE_PERCENT}% of that.
+              Buy-side commission {formatCad(estimate.commission)}. The advertised buyer share is {CASHBACK_SHARE_PERCENT}% of that.
             </p>
           </>
         ) : (

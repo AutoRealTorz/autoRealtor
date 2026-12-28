@@ -12,6 +12,7 @@ import { ROLES, SERVICE_LABEL, SHOWING_LABEL, SHOWING_STATUS, homeForRole, query
 import { parsePageParams } from "@/lib/pagination";
 import { PaginationLinks } from "@/components/pagination-links";
 import { getOfferTimeoutMinutes } from "@/lib/settings";
+import { fictionalAgentWhere } from "@/lib/fictional-agents";
 import { formatHalifax } from "@/lib/time";
 
 export const metadata: Metadata = { title: "All bookings" };
@@ -51,7 +52,12 @@ export default async function AdminPage({
       take: 50,
     }),
     prisma.showing.count({ where: { status: SHOWING_STATUS.FALLBACK } }),
-    prisma.realtorProfile.findMany({ include: { user: true }, orderBy: { rating: "desc" }, take: 50 }),
+    prisma.realtorProfile.findMany({
+      where: fictionalAgentWhere(),
+      include: { user: true },
+      orderBy: { rating: "desc" },
+      take: 50,
+    }),
     prisma.showing.count({ where: { status: { in: ["MATCHED", "CLAIMED", "ACCEPTED"] } } }),
   ]);
 

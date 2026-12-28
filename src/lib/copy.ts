@@ -42,7 +42,7 @@ export const WWREI_TEXT =
   "I have been offered the Working With the Real Estate Industry disclosure. I understand a licensed agent showing a home may represent the seller, the buyer, or neither, and that agency should be addressed before or at the first showing.";
 
 export const PORTFOLIO_NOTE =
-  "Gondova is a portfolio demo for Milan Gonda, a licensed real estate agent with Keller Williams Select Realty in Halifax, Nova Scotia. It is not an official Keller Williams product. Listings, the other agents, ratings, review counts, and licence numbers are fictional.";
+  "Gondova is a portfolio demo for Milan Gonda, a licensed real estate agent with Keller Williams Select Realty in Halifax, Nova Scotia. It is not an official Keller Williams product. Sample listings, ratings, and review counts are fictional.";
 
 export const DEMO_BANNER =
   "Sample data only. Listings are fictional and not for sale. Cashback is an estimate, not an offer.";

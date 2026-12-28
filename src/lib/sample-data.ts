@@ -1,3 +1,5 @@
+import { isFictionalAgentSeedEnabled } from "./demo-mode";
+import { isFictionalAgentEmail } from "./fictional-agents";
 import { SAMPLE_LISTINGS } from "./listings/sample-feed";
 import { NEIGHBOURHOODS, type Neighbourhood } from "./neighbourhoods";
 
@@ -160,3 +162,18 @@ export const LISTINGS: ListingSeed[] = SAMPLE_LISTINGS.map((listing) => ({
 }));
 
 export const SEEDED_NEIGHBOURHOODS = NEIGHBOURHOODS;
+
+export function seededDemoAccounts(): DemoAccount[] {
+  if (isFictionalAgentSeedEnabled()) return DEMO_ACCOUNTS;
+  return DEMO_ACCOUNTS.filter((account) => !isFictionalAgentEmail(account.email));
+}
+
+export function seededRealtors(): RealtorSeed[] {
+  const realtors = isFictionalAgentSeedEnabled()
+    ? REALTORS
+    : REALTORS.filter((realtor) => !isFictionalAgentEmail(realtor.email));
+  if (isFictionalAgentSeedEnabled()) return realtors;
+  return realtors.map((realtor) =>
+    realtor.email === "milan@demo.gondova.ca" ? { ...realtor, areas: [...NEIGHBOURHOODS] } : realtor,
+  );
+}

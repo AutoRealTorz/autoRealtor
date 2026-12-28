@@ -28,7 +28,7 @@ export default async function HomePage() {
         <Container className="grid items-center gap-8 py-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-24">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-300">
-              Halifax · portfolio demo
+              Halifax · Nova Scotia buyers
             </p>
             <h1 className="mt-4 max-w-xl font-serif text-4xl leading-[1.05] tracking-tight text-gold-200 sm:text-6xl">
               Book the showing with Milan Gonda.
@@ -43,6 +43,9 @@ export default async function HomePage() {
               </Link>
               <Link className={btnLight} href="/cashback">
                 Estimate cashback
+              </Link>
+              <Link className={btnLight} href="/buyers">
+                Buyer guides
               </Link>
             </div>
             <p className="mt-6 max-w-xl text-sm leading-relaxed text-gold-200/80">

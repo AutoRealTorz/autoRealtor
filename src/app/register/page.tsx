@@ -7,6 +7,7 @@ import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Container, Field, PageIntro, Panel, btnPrimary, inputClass } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { BROKERAGE_ATTRIBUTION, WWREI_TEXT } from "@/lib/copy";
+import { isDemoModeEnabled } from "@/lib/demo-mode";
 import { homeForRole, queryValue } from "@/lib/domain";
 
 export const metadata: Metadata = { title: "Create a buyer account" };
@@ -19,6 +20,7 @@ export default async function RegisterPage({
   const session = await getSession();
   if (session) redirect(homeForRole(session.role));
   const error = queryValue((await searchParams).error);
+  const demoMode = isDemoModeEnabled();
 
   return (
     <Container className="py-8 lg:py-12">
@@ -26,7 +28,11 @@ export default async function RegisterPage({
         <PageIntro
           eyebrow="Buyers"
           title="Create a buyer account."
-          lede="Registration is for buyers. After you create an account, verify the email we send before signing in. The agent and admin accounts are seeded so the dispatch demo has known people in it."
+          lede={
+            demoMode
+              ? "Registration is for buyers. After you create an account, verify the email we send before signing in. Sample agent and admin accounts exist only while demo mode is on."
+              : "Registration is for buyers. After you create an account, verify the email we send before signing in."
+          }
         />
         <Panel className="mt-8">
           <Flash message={error} />

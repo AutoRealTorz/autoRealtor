@@ -15,6 +15,8 @@ import { unclaimedBuyerLabel } from "@/lib/privacy";
 import { parsePageParams } from "@/lib/pagination";
 import { PaginationLinks } from "@/components/pagination-links";
 import { formatClock, formatHalifax } from "@/lib/time";
+import { isDemoModeEnabled } from "@/lib/demo-mode";
+import { publicLicenceLabel } from "@/lib/licence";
 
 export const metadata: Metadata = { title: "Dispatch" };
 
@@ -116,7 +118,12 @@ export default async function RealtorPage({
       />
       <Flash message={error} />
       <p className="mt-4 text-sm text-forest-800">
-        Sample licence {profile.licenceNumber} · {profile.rating.toFixed(1)} from {profile.reviewCount} sample reviews ·{" "}
+        {publicLicenceLabel({ storedLicence: profile.licenceNumber, demoMode: isDemoModeEnabled() })
+          ? `Licence ${publicLicenceLabel({ storedLicence: profile.licenceNumber, demoMode: isDemoModeEnabled() })} · `
+          : ""}
+        {isDemoModeEnabled()
+          ? `${profile.rating.toFixed(1)} from ${profile.reviewCount} sample reviews · `
+          : ""}
         {profile.active ? "Accepting requests" : "Paused"}
       </p>
       <div className="mt-4 flex flex-wrap gap-2">

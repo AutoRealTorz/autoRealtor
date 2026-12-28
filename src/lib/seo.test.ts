@@ -146,7 +146,7 @@ describe("seo helpers", () => {
   });
 
   it("lists the new public routes in sitemap and robots helpers", () => {
-    for (const path of ["/how-it-works", "/faq", "/privacy", "/terms", "/cashback"]) {
+    for (const path of ["/how-it-works", "/faq", "/privacy", "/terms", "/cashback", "/buyers", "/buyers/halifax"]) {
       expect(PUBLIC_SITEMAP_PATHS).toContain(path);
     }
     for (const path of ["/how-it-works", "/faq", "/privacy", "/terms", "/cashback"]) {

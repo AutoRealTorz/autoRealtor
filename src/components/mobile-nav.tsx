@@ -81,6 +81,9 @@ export function MobileNav({ variant = "bar" }: { variant?: "header" | "bar" }) {
               <DrawerLink href="/cashback" current={pathname}>
                 Cashback
               </DrawerLink>
+              <DrawerLink href="/buyers" current={pathname}>
+                Buyer guides
+              </DrawerLink>
               {session?.role === "BUYER" ? (
                 <>
                   <DrawerLink href="/buyer" current={pathname}>

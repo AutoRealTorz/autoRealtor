@@ -49,7 +49,7 @@ export const REBATE_SCHEDULE_TERMS = [
 ] as const;
 
 export const PARTNER_REFERRAL_CONSENT_TEXT =
-  "I consent to Gondova sharing my name, contact details, and this property address with the selected Nova Scotia partner so they can contact me about this referral. I can withdraw this consent. No referral fee is charged in this demo.";
+  "I consent to Gondova sharing my name, contact details, and this property address so a referral request can be followed up. I can withdraw this consent. Gondova does not name a preferred inspector, lender, or law firm.";
 
 export function buildRebateSchedule(
   listPrice: number,
