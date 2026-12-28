@@ -11,9 +11,12 @@ test.describe("public SEO and AEO surfaces", () => {
     );
     await expect(page.locator('meta[name="description"]')).not.toHaveAttribute("content", /Portfolio demo|Sample data/i);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://gondova.ca");
-    await expect(page.locator('script[type="application/ld+json"]').nth(1)).toContainText("RealEstateAgent");
-    await expect(page.locator('script[type="application/ld+json"]').nth(1)).toContainText("Keller Williams Select Realty");
-    await expect(page.locator('script[type="application/ld+json"]').nth(1)).toContainText("902-980-0070");
+    const agentJsonLd = await page.locator('script[type="application/ld+json"]').nth(1).evaluate((node) => node.textContent ?? "");
+    expect(agentJsonLd).toContain("RealEstateAgent");
+    expect(agentJsonLd).toContain("LocalBusiness");
+    expect(agentJsonLd).toContain("Keller Williams Select Realty");
+    expect(agentJsonLd).toContain("902-980-0070");
+    expect(agentJsonLd).toContain("222 Waterfront Drive, Suite 106");
   });
 
   test("login, register, and listings do not inherit homepage social tags", async ({ page }) => {
