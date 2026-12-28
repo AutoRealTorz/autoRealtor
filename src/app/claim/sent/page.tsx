@@ -3,8 +3,13 @@ import Link from "next/link";
 import { Container, PageIntro, Panel, btnPrimary } from "@/components/ui";
 import { isDemoModeEnabled } from "@/lib/demo-mode";
 import { queryValue } from "@/lib/domain";
+import { authPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Claim your account" };
+export const metadata: Metadata = authPageMetadata({
+  title: "Claim your account",
+  description: "Check your email to claim a Gondova account.",
+  path: "/claim/sent",
+});
 
 export default async function ClaimSentPage({
   searchParams,

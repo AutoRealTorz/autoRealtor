@@ -6,13 +6,19 @@ import type { ListingDetail } from "./listings/types";
 import {
   PUBLIC_ROBOTS_PATHS,
   PUBLIC_SITEMAP_PATHS,
+  HOME_DESCRIPTION,
+  HOME_TITLE,
   faqPageJsonLd,
   listingJsonLd,
   isSampleListingRecord,
   listingPageMetadata,
   organizationJsonLd,
+  pageMetadata,
+  realEstateAgentJsonLd,
   serializeJsonLd,
+  authPageMetadata,
 } from "./seo";
+import { llmsTxt } from "./llms";
 import { ALL_FAQS, PRIVACY_SECTIONS, TERMS_SECTIONS } from "./trust-content";
 
 const sampleListing: ListingDetail = {
@@ -131,6 +137,63 @@ describe("seo helpers", () => {
     expect(faq.mainEntity.length).toBe(ALL_FAQS.length);
   });
 
+  it("ties RealEstateAgent and LocalBusiness JSON-LD to Milan Gonda and the brokerage office", () => {
+    const agent = realEstateAgentJsonLd();
+    expect(agent["@type"]).toEqual(["RealEstateAgent", "LocalBusiness"]);
+    expect(agent.name).toBe("Milan Gonda");
+    expect(agent.url).toBe("https://gondova.ca");
+    expect(agent.telephone).toBe("902-980-0070");
+    expect(agent.address).toMatchObject({
+      streetAddress: "222 Waterfront Drive, Suite 106",
+      addressLocality: "Bedford",
+      addressRegion: "NS",
+    });
+    expect(agent.worksFor).toMatchObject({ name: "Keller Williams Select Realty" });
+    expect(JSON.stringify(agent)).not.toMatch(/licence|license number|REALTOR/i);
+  });
+
+  it("gives the homepage its own canonical, title, and cashback description", () => {
+    const metadata = pageMetadata({
+      title: HOME_TITLE,
+      description: HOME_DESCRIPTION,
+      path: "/",
+    });
+    expect(metadata.alternates?.canonical).toBe("https://gondova.ca");
+    expect(metadata.description).toMatch(/25% of the buy-side commission/);
+    expect(metadata.description).toMatch(/Keller Williams Select Realty/);
+    expect(`${HOME_TITLE} ${HOME_DESCRIPTION}`).not.toMatch(/Portfolio demo|Sample data|Homes that are not for sale/i);
+  });
+
+  it("marks auth routes noindex and keeps their own social URL", () => {
+    const metadata = authPageMetadata({
+      title: "Sign in",
+      description: "Sign in to a Gondova buyer, agent, or admin account.",
+      path: "/login",
+    });
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.openGraph?.url).toBe("https://gondova.ca/login");
+    expect(metadata.description).not.toBe(HOME_DESCRIPTION);
+    expect(metadata.alternates?.canonical).toBeUndefined();
+  });
+
+  it("publishes a factual llms.txt without invented licence or market stats", () => {
+    const text = llmsTxt();
+    expect(text).toContain("https://gondova.ca");
+    expect(text).toContain("Milan Gonda");
+    expect(text).toContain("Keller Williams Select Realty");
+    expect(text).toContain("222 Waterfront Drive, Suite 106, Bedford, NS");
+    expect(text).toContain("902-980-0070");
+    expect(text).toContain("25% of the buy-side commission");
+    expect(text).toContain("$2,500");
+    expect(text).toContain("$500,000");
+    expect(text).toContain("SIRVA");
+    expect(text).toContain("BGRS");
+    expect(text.indexOf("SIRVA")).toBeLessThan(text.indexOf("BGRS"));
+    expect(text).toContain("https://gondova.ca/buyers/military-relocation-halifax");
+    expect(text).not.toMatch(/licence number|NSREC licence \d|average sale|median price/i);
+    expect(text).not.toMatch(/\bREALTORS?\b/);
+  });
+
   it("keeps public trust copy free of the CREA trademark", () => {
     const blob = [
       ...ALL_FAQS.flatMap((item) => [item.question, item.answer]),
@@ -149,10 +212,16 @@ describe("seo helpers", () => {
     for (const path of ["/how-it-works", "/faq", "/privacy", "/terms", "/cashback", "/buyers", "/buyers/halifax"]) {
       expect(PUBLIC_SITEMAP_PATHS).toContain(path);
     }
-    for (const path of ["/how-it-works", "/faq", "/privacy", "/terms", "/cashback"]) {
+    expect(PUBLIC_SITEMAP_PATHS).not.toContain("/login");
+    expect(PUBLIC_SITEMAP_PATHS).not.toContain("/register");
+    for (const path of ["/how-it-works", "/faq", "/privacy", "/terms", "/cashback", "/llms.txt"]) {
       expect(PUBLIC_ROBOTS_PATHS).toContain(path);
     }
     expect(readFileSync(resolve("src/app/sitemap.ts"), "utf8")).toContain("PUBLIC_SITEMAP_PATHS");
+    expect(readFileSync(resolve("src/app/robots.ts"), "utf8")).toContain("AUTH_NOINDEX_PATHS");
+    expect(readFileSync(resolve("src/app/llms.txt/route.ts"), "utf8")).toContain("text/plain; charset=utf-8");
+    expect(readFileSync(resolve("src/app/layout.tsx"), "utf8")).toContain("realEstateAgentJsonLd");
+    expect(readFileSync(resolve("src/app/layout.tsx"), "utf8")).not.toMatch(/Portfolio demo/);
     expect(readFileSync(resolve("src/components/site-footer.tsx"), "utf8")).toContain("/privacy");
   });
 });

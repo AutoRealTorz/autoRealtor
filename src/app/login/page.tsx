@@ -10,8 +10,13 @@ import { getSession } from "@/lib/auth";
 import { isDemoModeEnabled } from "@/lib/demo-mode";
 import { homeForRole, queryValue, safeNext } from "@/lib/domain";
 import { DEMO_PASSWORD } from "@/lib/sample-data";
+import { authPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = authPageMetadata({
+  title: "Sign in",
+  description: "Sign in to a Gondova buyer, agent, or admin account.",
+  path: "/login",
+});
 
 export default async function LoginPage({
   searchParams,

@@ -6,8 +6,13 @@ import { prisma } from "@/lib/db";
 import { queryValue } from "@/lib/domain";
 import { senderIdentification } from "@/lib/casl";
 import { maskEmail } from "@/lib/privacy";
+import { authPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Unsubscribe" };
+export const metadata: Metadata = authPageMetadata({
+  title: "Unsubscribe",
+  description: "Unsubscribe from Gondova commercial email or SMS alerts.",
+  path: "/unsubscribe",
+});
 
 export default async function UnsubscribePage({
   params,

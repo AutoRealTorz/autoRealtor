@@ -5,8 +5,13 @@ import { Flash } from "@/components/flash";
 import { Container, PageIntro, Panel, btnPrimary } from "@/components/ui";
 import { queryValue } from "@/lib/domain";
 import { findUserByEmailVerifyToken } from "@/lib/email-verification";
+import { authPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Confirm your email" };
+export const metadata: Metadata = authPageMetadata({
+  title: "Confirm your email",
+  description: "Confirm the email address for a Gondova buyer account.",
+  path: "/verify-email",
+});
 
 export default async function VerifyEmailTokenPage({
   params,

@@ -3,9 +3,15 @@ import { Suspense } from "react";
 import { ShowingRequestForm } from "@/components/showing-request-form";
 import { Container, Field, PageIntro, Panel, inputClass } from "@/components/ui";
 import { NEIGHBOURHOODS } from "@/lib/neighbourhoods";
+import { pageMetadata } from "@/lib/seo";
 import { halifaxDateInputValue, nextSharedShowingSlot } from "@/lib/time";
 
-export const metadata: Metadata = { title: "Paste a listing" };
+export const metadata: Metadata = pageMetadata({
+  title: "Paste a listing",
+  description:
+    "Paste a Nova Scotia address on Gondova and request a showing with Milan Gonda of Keller Williams Select Realty.",
+  path: "/listings/paste",
+});
 export const revalidate = 60;
 
 export default function PasteListingPage() {

@@ -7,8 +7,13 @@ import { BROKERAGE_NAME, CASHBACK_VERIFY_NOTE, LAUNCH_AGENT_ROUTING } from "@/li
 import { formatCad } from "@/lib/format";
 import { getCachedFeaturedListings } from "@/lib/public-cache";
 import type { ListingSummary } from "@/lib/listings/types";
+import { HOME_DESCRIPTION, HOME_TITLE, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Halifax home showings" };
+export const metadata: Metadata = pageMetadata({
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  path: "/",
+});
 export const revalidate = 60;
 
 export default async function HomePage() {
