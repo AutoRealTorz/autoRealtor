@@ -11,6 +11,7 @@ jobs:
       DATABASE_URL: file:./dev.db
       AUTH_SECRET: ci-only-secret-not-for-production
       NEXT_PUBLIC_DEMO_MODE: "true"
+      GONDOVA_SEED_FICTIONAL_AGENTS: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,6 +34,7 @@ jobs:
       DATABASE_URL: file:./e2e.db
       AUTH_SECRET: ci-e2e-secret-not-for-production
       NEXT_PUBLIC_DEMO_MODE: "true"
+      GONDOVA_SEED_FICTIONAL_AGENTS: "true"
       REQUIRE_PHONE_VERIFICATION: "false"
     steps:
       - uses: actions/checkout@v4

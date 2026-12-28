@@ -21,6 +21,13 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/terms",
   "/login",
   "/register",
+  "/buyers",
+  "/buyers/halifax",
+  "/buyers/bedford",
+  "/buyers/dartmouth",
+  "/buyers/sackville",
+  "/buyers/waverley-fall-river",
+  "/buyers/military-relocation-halifax",
 ] as const;
 
 export const PUBLIC_ROBOTS_PATHS = [
@@ -31,6 +38,13 @@ export const PUBLIC_ROBOTS_PATHS = [
   "/faq",
   "/privacy",
   "/terms",
+  "/buyers",
+  "/buyers/halifax",
+  "/buyers/bedford",
+  "/buyers/dartmouth",
+  "/buyers/sackville",
+  "/buyers/waverley-fall-river",
+  "/buyers/military-relocation-halifax",
 ] as const;
 
 export function absoluteUrl(path: string): string {

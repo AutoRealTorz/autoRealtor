@@ -1,48 +1,33 @@
 export const SAMPLE_PARTNERS = [
   {
     kind: "INSPECTOR",
-    name: "Alex Reid",
-    firm: "Harbour & Hill Inspections (sample)",
-    city: "Halifax",
-    phone: "902-555-0141",
-    email: "inspect@demo.gondova.ca",
-    summary: "Sample Halifax home inspector. A referral records consent and a status. It does not hire anyone.",
-  },
-  {
-    kind: "INSPECTOR",
-    name: "Morgan Blake",
-    firm: "Bedford Basin Home Checks (sample)",
-    city: "Bedford",
-    phone: "902-555-0142",
-    email: "basinchecks@demo.gondova.ca",
-    summary: "Sample inspector covering Bedford and Sackville.",
+    name: "Home inspector request",
+    firm: "Home inspector referral",
+    city: "Nova Scotia",
+    phone: "902-980-0070",
+    email: "hello@gondova.ca",
+    summary:
+      "Request an introduction to a Nova Scotia home inspector. Gondova records consent and a status. It does not hire an inspector or name a preferred firm.",
   },
   {
     kind: "MORTGAGE",
-    name: "Riley Chen",
-    firm: "Sample Peninsula Mortgage",
-    city: "Halifax",
-    phone: "902-555-0151",
-    email: "mortgage@demo.gondova.ca",
-    summary: "Sample mortgage broker introduction. Not a lender and not a loan commitment.",
+    name: "Mortgage broker request",
+    firm: "Mortgage broker referral",
+    city: "Nova Scotia",
+    phone: "902-980-0070",
+    email: "hello@gondova.ca",
+    summary:
+      "Request an introduction to a mortgage broker or lender. This is not a loan commitment and Gondova does not name a preferred lender.",
   },
   {
     kind: "LAWYER",
-    name: "Samir Patel",
-    firm: "Sample Citadel Law",
-    city: "Halifax",
-    phone: "902-555-0161",
-    email: "law@demo.gondova.ca",
-    summary: "Sample Nova Scotia real estate lawyer. This demo does not retain counsel.",
-  },
-  {
-    kind: "LAWYER",
-    name: "Jamie MacLeod",
-    firm: "Sample Narrows Legal",
-    city: "Dartmouth",
-    phone: "902-555-0162",
-    email: "narrows@demo.gondova.ca",
-    summary: "Sample Dartmouth conveyancing desk.",
+    name: "Real estate lawyer request",
+    firm: "Real estate lawyer referral",
+    city: "Nova Scotia",
+    phone: "902-980-0070",
+    email: "hello@gondova.ca",
+    summary:
+      "Request an introduction to a Nova Scotia real estate lawyer. Gondova does not retain counsel or name a preferred firm.",
   },
 ] as const;
 
@@ -51,3 +36,12 @@ export const PARTNER_KIND_LABEL: Record<string, string> = {
   MORTGAGE: "Mortgage broker",
   LAWYER: "Real estate lawyer",
 };
+
+const FICTIONAL_PARTNER_PATTERN = /sample|harbour & hill|bedford basin home checks|citadel law|narrows legal|peninsula mortgage/i;
+
+export function publicPartnerFirm(partner: { kind: string; firm: string }): string {
+  if (FICTIONAL_PARTNER_PATTERN.test(partner.firm)) {
+    return `${PARTNER_KIND_LABEL[partner.kind] ?? "Referral"} referral`;
+  }
+  return partner.firm;
+}

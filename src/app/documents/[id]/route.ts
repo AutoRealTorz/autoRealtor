@@ -46,7 +46,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
   if (!stored) {
     return new Response(
-      `This demo vault could not retrieve the stored file. Metadata only.\n\n${document.name}\n${document.kind}\n${document.sizeBytes} bytes\n\nUploads on the live demo may be temporary. Email hello@gondova.ca if you need help.`,
+      `The document vault could not retrieve the stored file. Metadata only.\n\n${document.name}\n${document.kind}\n${document.sizeBytes} bytes\n\nEmail hello@gondova.ca if you need help.`,
       {
         headers: {
           "Content-Type": "text/plain; charset=utf-8",

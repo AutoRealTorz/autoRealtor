@@ -214,7 +214,7 @@ export async function uploadTransactionDocument(formData: FormData) {
     redirect(`${filePath(session.role, fileId)}?error=${encodeURIComponent("Choose a file to attach.")}`);
   }
   if (upload.size > 2_000_000) {
-    redirect(`${filePath(session.role, fileId)}?error=${encodeURIComponent("Demo uploads are limited to 2 MB.")}`);
+    redirect(`${filePath(session.role, fileId)}?error=${encodeURIComponent("Uploads are limited to 2 MB.")}`);
   }
   const bytes = Buffer.from(await upload.arrayBuffer());
   const validated = validateUploadedDocument({

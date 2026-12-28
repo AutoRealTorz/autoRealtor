@@ -144,7 +144,7 @@ export default async function JourneyPage({
           <Panel>
             <h2 className="font-serif text-2xl text-forest-950">Services</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Sample firms only. Booking one tracks a status. It does not hire anyone.
+              These are request forms. Booking one tracks a status on your file. Gondova does not name or hire a provider.
             </p>
             <div className="mt-4 space-y-4">
               {SERVICE_CATALOG.map((service) => {

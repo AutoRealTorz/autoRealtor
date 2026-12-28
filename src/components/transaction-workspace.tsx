@@ -26,7 +26,8 @@ import {
 import { CASHBACK_VERIFY_NOTE } from "@/lib/copy";
 import { FINTRAC_LABEL, REFERRAL_LABEL, ROLES } from "@/lib/domain";
 import { formatCad } from "@/lib/format";
-import { PARTNER_KIND_LABEL } from "@/lib/partners";
+import { PARTNER_KIND_LABEL, publicPartnerFirm } from "@/lib/partners";
+import { documentVaultSummary } from "@/lib/storage/adapter";
 import { formatHalifax } from "@/lib/time";
 
 type WorkspaceFile = {
@@ -241,10 +242,7 @@ export function TransactionWorkspace({
 
       <Panel>
         <h2 className="font-serif text-3xl text-forest-950">Document vault</h2>
-        <p className="mt-2 text-sm text-muted">
-          Demo vault. Uploads and views write an audit entry. On the live serverless host, files are stored temporarily and
-          may not persist between requests.
-        </p>
+        <p className="mt-2 text-sm text-muted">{documentVaultSummary()}</p>
         <form action={uploadTransactionDocument} className="mt-4 flex flex-wrap items-end gap-3">
           <input type="hidden" name="fileId" value={file.id} />
           <Field label="Kind">
@@ -282,7 +280,9 @@ export function TransactionWorkspace({
 
       <Panel>
         <h2 className="font-serif text-3xl text-forest-950">Consented partner referrals</h2>
-        <p className="mt-2 text-sm text-muted">Sample Nova Scotia directory. A referral needs explicit buyer consent.</p>
+        <p className="mt-2 text-sm text-muted">
+          Request a referral by category. Gondova does not list fictional firms. A referral needs explicit buyer consent.
+        </p>
         {isBuyer ? (
           <form action={requestPartnerReferral} className="mt-4 space-y-3">
             <input type="hidden" name="fileId" value={file.id} />
@@ -290,7 +290,7 @@ export function TransactionWorkspace({
               <select className={inputClass} name="partnerId" required>
                 {partners.map((partner) => (
                   <option key={partner.id} value={partner.id}>
-                    {PARTNER_KIND_LABEL[partner.kind] ?? partner.kind} · {partner.firm} · {partner.city}
+                    {PARTNER_KIND_LABEL[partner.kind] ?? partner.kind} · {publicPartnerFirm(partner)}
                   </option>
                 ))}
               </select>
@@ -309,9 +309,11 @@ export function TransactionWorkspace({
             <li key={referral.id} className="rounded-2xl border border-forest-900/10 px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="font-semibold text-forest-950">{referral.partner.firm}</p>
+                  <p className="font-semibold text-forest-950">
+                    {PARTNER_KIND_LABEL[referral.partner.kind] ?? referral.partner.firm}
+                  </p>
                   <p className="text-sm text-muted">
-                    {referral.partner.name} · consented {formatHalifax(referral.consentedAt)}
+                    {publicPartnerFirm(referral.partner)} · consented {formatHalifax(referral.consentedAt)}
                   </p>
                 </div>
                 <StatusPill status={referral.status} label={REFERRAL_LABEL[referral.status] ?? referral.status} />

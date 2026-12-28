@@ -25,7 +25,9 @@ export default async function ClaimSentPage({
         />
         <Panel className="mt-8">
           <p className="text-sm leading-relaxed text-forest-900">
-            In this demo the claim link is written to the message log after you finish claiming. The link expires in 24 hours.
+            {demoMode
+              ? "The claim link is written to the message log while email delivery is in demo mode. The link expires in 24 hours."
+              : "Check your email for the claim link. The link expires in 24 hours."}
           </p>
           {demoMode && claim ? (
             <p className="mt-4 text-sm">

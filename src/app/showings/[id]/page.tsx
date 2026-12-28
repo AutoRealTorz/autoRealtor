@@ -25,6 +25,8 @@ import { formatShowingTimeCopy } from "@/lib/showingtime";
 import { formatRemaining, remainingOfferMs } from "@/lib/timeouts";
 import { formatCad } from "@/lib/format";
 import { isDemoModeEnabled } from "@/lib/demo-mode";
+import { shouldDisplayRealtor } from "@/lib/fictional-agents";
+import { publicLicenceLabel } from "@/lib/licence";
 import { DEMO_EMAIL_SUFFIX, DEMO_PASSWORD } from "@/lib/sample-data";
 import { formatHalifax } from "@/lib/time";
 
@@ -98,15 +100,24 @@ export default async function ShowingPage({
             <p className="mt-4 text-sm text-muted">No agents were ranked for this visit.</p>
           ) : (
             <ol className="mt-4 space-y-3">
-              {showing.attempts.map((attempt) => (
+              {showing.attempts.filter((attempt) => shouldDisplayRealtor(attempt.realtor.user.email)).map((attempt) => (
                 <li key={attempt.id} className="flex flex-col gap-3 rounded-2xl border border-forest-900/10 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <p className="font-semibold text-forest-950">
                       {attempt.rank}. {attempt.realtor.user.name}
                     </p>
                     <p className="break-words text-sm text-muted">
-                      {attempt.realtor.brokerage} · {attempt.realtor.rating.toFixed(1)} · sample licence{" "}
-                      {attempt.realtor.licenceNumber}
+                      {attempt.realtor.brokerage}
+                      {isDemoModeEnabled() ? ` · ${attempt.realtor.rating.toFixed(1)}` : ""}
+                      {publicLicenceLabel({
+                        storedLicence: attempt.realtor.licenceNumber,
+                        demoMode: isDemoModeEnabled(),
+                      })
+                        ? ` · licence ${publicLicenceLabel({
+                            storedLicence: attempt.realtor.licenceNumber,
+                            demoMode: isDemoModeEnabled(),
+                          })}`
+                        : ""}
                     </p>
                     {attempt.note ? <p className="mt-1 text-sm text-forest-800">{attempt.note}</p> : null}
                   </div>

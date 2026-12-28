@@ -7,7 +7,8 @@ import { buildRebateSchedule, defaultConditionDueDates } from "../src/lib/compli
 import { JOURNEY_TASKS } from "../src/lib/journey";
 import { SAMPLE_LISTINGS } from "../src/lib/listings/sample-feed";
 import { SAMPLE_PARTNERS } from "../src/lib/partners";
-import { DEMO_ACCOUNTS, DEMO_PASSWORD, REALTORS } from "../src/lib/sample-data";
+import { DEMO_PASSWORD, seededDemoAccounts, seededRealtors } from "../src/lib/sample-data";
+import { serviceByKind } from "../src/lib/services";
 import { newUnsubscribeToken } from "../src/lib/tokens";
 import { OFFER_TIMEOUT_SETTING_KEY } from "../src/lib/timeouts";
 import { occupiedSlotStarts } from "../src/lib/slots";
@@ -47,7 +48,10 @@ async function main() {
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
-  for (const account of DEMO_ACCOUNTS) {
+  const demoAccounts = seededDemoAccounts();
+  const realtors = seededRealtors();
+
+  for (const account of demoAccounts) {
     await prisma.user.create({
       data: {
         email: account.email,
@@ -72,7 +76,7 @@ async function main() {
     await prisma.partner.create({ data: partner });
   }
 
-  for (const realtor of REALTORS) {
+  for (const realtor of realtors) {
     const user = await prisma.user.findUniqueOrThrow({ where: { email: realtor.email } });
     await prisma.realtorProfile.create({
       data: {
@@ -265,7 +269,7 @@ async function main() {
       services: {
         create: {
           kind: "INSPECTION",
-          providerName: "Harbour & Hill Inspections (sample)",
+          providerName: serviceByKind("INSPECTION")?.providerName ?? "Home inspection request",
           status: "REQUESTED",
         },
       },
@@ -316,7 +320,7 @@ async function main() {
     },
   });
 
-  console.log(`Seeded ${SAMPLE_LISTINGS.length} fictional listings, ${REALTORS.length} agents, and one purchase in progress.`);
+  console.log(`Seeded ${SAMPLE_LISTINGS.length} fictional listings, ${realtors.length} agents, and one purchase in progress.`);
 }
 
 main()

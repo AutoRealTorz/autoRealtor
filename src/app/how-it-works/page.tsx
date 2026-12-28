@@ -62,6 +62,9 @@ export default function HowItWorksPage() {
           <Link className={btnGhost} href="/faq">
             Read the FAQ
           </Link>
+          <Link className={btnGhost} href="/buyers">
+            Buyer guides
+          </Link>
         </div>
       </Panel>
     </Container>
