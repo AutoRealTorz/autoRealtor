@@ -4,8 +4,13 @@ import { Flash } from "@/components/flash";
 import { Container, Field, PageIntro, Panel, btnPrimary, inputClass } from "@/components/ui";
 import { findUserByResetToken } from "@/lib/account-claim";
 import { queryValue } from "@/lib/domain";
+import { authPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Choose a new password" };
+export const metadata: Metadata = authPageMetadata({
+  title: "Choose a new password",
+  description: "Choose a new password for a Gondova account.",
+  path: "/reset-password",
+});
 
 export default async function ResetPasswordPage({
   params,

@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, PageIntro, Panel, btnPrimary } from "@/components/ui";
+import { authPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Claim link expired" };
+export const metadata: Metadata = authPageMetadata({
+  title: "Claim link expired",
+  description: "This Gondova account claim link is invalid or expired.",
+  path: "/claim/invalid",
+});
 
 export default function ClaimInvalidPage() {
   return (

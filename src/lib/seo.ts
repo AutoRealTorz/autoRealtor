@@ -8,6 +8,17 @@ import type { FaqItem } from "@/lib/trust-content";
 export const SITE_URL = "https://gondova.ca";
 export const SITE_NAME = "Gondova";
 export const SITE_EMAIL = "hello@gondova.ca";
+export const SITE_PHONE = "902-980-0070";
+export const AGENT_NAME = "Milan Gonda";
+export const BROKERAGE_LEGAL_NAME = "Keller Williams Select Realty";
+export const BROKERAGE_STREET = "222 Waterfront Drive, Suite 106";
+export const BROKERAGE_LOCALITY = "Bedford";
+export const BROKERAGE_REGION = "NS";
+export const BROKERAGE_COUNTRY = "CA";
+
+export const HOME_TITLE = "Halifax and Nova Scotia home buyer platform";
+export const HOME_DESCRIPTION =
+  "Gondova is a Halifax and Nova Scotia home-buying platform with Milan Gonda, a licensed real estate salesperson with Keller Williams Select Realty. Eligible buyers may receive an estimated cashback of 25% of the buy-side commission, subject to NSREC rules. Verify the amount with a licensed real estate agent.";
 
 export const PUBLIC_SITEMAP_PATHS = [
   "/",
@@ -19,8 +30,6 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/faq",
   "/privacy",
   "/terms",
-  "/login",
-  "/register",
   "/buyers",
   "/buyers/halifax",
   "/buyers/bedford",
@@ -38,6 +47,7 @@ export const PUBLIC_ROBOTS_PATHS = [
   "/faq",
   "/privacy",
   "/terms",
+  "/llms.txt",
   "/buyers",
   "/buyers/halifax",
   "/buyers/bedford",
@@ -45,6 +55,15 @@ export const PUBLIC_ROBOTS_PATHS = [
   "/buyers/sackville",
   "/buyers/waverley-fall-river",
   "/buyers/military-relocation-halifax",
+] as const;
+
+export const AUTH_NOINDEX_PATHS = [
+  "/login",
+  "/register",
+  "/reset-password",
+  "/verify-email",
+  "/claim/",
+  "/unsubscribe/",
 ] as const;
 
 export function absoluteUrl(path: string): string {
@@ -71,6 +90,42 @@ export function pageMetadata({
     title,
     description,
     alternates: { canonical: url },
+    openGraph: {
+      title: socialTitle,
+      description,
+      url,
+      siteName: SITE_NAME,
+      locale: "en_CA",
+      type: "website",
+      images: [brandOgImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: socialTitle,
+      description,
+      images: [brandOgImage.url],
+    },
+  };
+}
+
+export function authPageMetadata({
+  title,
+  description,
+  path,
+}: {
+  title: string;
+  description: string;
+  path: string;
+}): Metadata {
+  const url = absoluteUrl(path);
+  const socialTitle = `${title} · ${SITE_NAME}`;
+  return {
+    title,
+    description,
+    robots: {
+      index: false,
+      follow: false,
+    },
     openGraph: {
       title: socialTitle,
       description,
@@ -126,6 +181,16 @@ export function listingPageMetadata(listing: ListingDetail | null): Metadata {
   return metadata;
 }
 
+function brokeragePostalAddress() {
+  return {
+    "@type": "PostalAddress",
+    streetAddress: BROKERAGE_STREET,
+    addressLocality: BROKERAGE_LOCALITY,
+    addressRegion: BROKERAGE_REGION,
+    addressCountry: BROKERAGE_COUNTRY,
+  };
+}
+
 export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
@@ -133,6 +198,7 @@ export function organizationJsonLd() {
     name: SITE_NAME,
     url: SITE_URL,
     email: SITE_EMAIL,
+    telephone: SITE_PHONE,
     logo: absoluteUrl("/brand/gondova-logo.png"),
     areaServed: {
       "@type": "AdministrativeArea",
@@ -141,9 +207,45 @@ export function organizationJsonLd() {
     contactPoint: {
       "@type": "ContactPoint",
       email: SITE_EMAIL,
+      telephone: SITE_PHONE,
       contactType: "customer support",
       areaServed: "CA-NS",
       availableLanguage: "English",
+    },
+  };
+}
+
+export function realEstateAgentJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": ["RealEstateAgent", "LocalBusiness"],
+    "@id": `${SITE_URL}/#real-estate-agent`,
+    name: AGENT_NAME,
+    url: SITE_URL,
+    telephone: SITE_PHONE,
+    email: SITE_EMAIL,
+    image: absoluteUrl("/brand/gondova-logo.png"),
+    address: brokeragePostalAddress(),
+    areaServed: [
+      {
+        "@type": "AdministrativeArea",
+        name: "Halifax Regional Municipality",
+      },
+      {
+        "@type": "AdministrativeArea",
+        name: "Nova Scotia",
+      },
+    ],
+    worksFor: {
+      "@type": "RealEstateAgent",
+      name: BROKERAGE_LEGAL_NAME,
+      telephone: SITE_PHONE,
+      address: brokeragePostalAddress(),
+    },
+    parentOrganization: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
     },
   };
 }

@@ -5,8 +5,13 @@ import { Flash } from "@/components/flash";
 import { Container, Field, PageIntro, Panel, btnPrimary, inputClass } from "@/components/ui";
 import { findUserByClaimToken } from "@/lib/account-claim";
 import { queryValue } from "@/lib/domain";
+import { authPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Claim account" };
+export const metadata: Metadata = authPageMetadata({
+  title: "Claim account",
+  description: "Claim a Gondova account from a showing request.",
+  path: "/claim",
+});
 
 export default async function ClaimAccountPage({
   params,

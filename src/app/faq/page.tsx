@@ -8,7 +8,7 @@ import { AGENT_FAQS, BUYER_FAQS, CASHBACK_ELIGIBILITY_NOTE } from "@/lib/trust-c
 export const metadata: Metadata = pageMetadata({
   title: "FAQ",
   description:
-    "Nova Scotia buyer and agent questions about Gondova cashback, lender rules, NSREC advertising, showing dispatch, privacy, and sample listing data.",
+    "Nova Scotia buyer and agent questions about Gondova cashback, lender rules, NSREC advertising, showing dispatch, and privacy.",
   path: "/faq",
 });
 

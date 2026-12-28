@@ -7,8 +7,13 @@ import { Container, Field, PageIntro, Panel, btnPrimary, inputClass } from "@/co
 import { isDemoModeEnabled } from "@/lib/demo-mode";
 import { queryValue } from "@/lib/domain";
 import { isResendConfigured } from "@/lib/messaging/resend";
+import { authPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Verify your email" };
+export const metadata: Metadata = authPageMetadata({
+  title: "Verify your email",
+  description: "Verify the email address for a Gondova buyer account.",
+  path: "/verify-email",
+});
 
 export default async function VerifyEmailPage({
   searchParams,

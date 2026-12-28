@@ -9,8 +9,13 @@ import { getSession } from "@/lib/auth";
 import { BROKERAGE_ATTRIBUTION, WWREI_TEXT } from "@/lib/copy";
 import { isDemoModeEnabled } from "@/lib/demo-mode";
 import { homeForRole, queryValue } from "@/lib/domain";
+import { authPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Create a buyer account" };
+export const metadata: Metadata = authPageMetadata({
+  title: "Create a buyer account",
+  description: "Create a Gondova buyer account to save homes, request showings, and follow a purchase file.",
+  path: "/register",
+});
 
 export default async function RegisterPage({
   searchParams,

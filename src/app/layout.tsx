@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { brandOgImage } from "@/lib/brand";
 import { isDemoListingDataEnabled } from "@/lib/demo-mode";
-import { organizationJsonLd } from "@/lib/seo";
+import { HOME_DESCRIPTION, HOME_TITLE, organizationJsonLd, realEstateAgentJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -20,21 +20,18 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
 });
 
-const siteDescription =
-  "Book a Halifax home showing with Milan Gonda, a licensed real estate salesperson with Keller Williams Select Realty. Portfolio demo, not an official Keller Williams product.";
-
 export const metadata: Metadata = {
   metadataBase: new URL("https://gondova.ca"),
   title: {
-    default: "Gondova",
+    default: HOME_TITLE,
     template: "%s · Gondova",
   },
-  description: siteDescription,
+  description: HOME_DESCRIPTION,
   applicationName: "Gondova",
   manifest: "/manifest.webmanifest",
   openGraph: {
-    title: "Gondova",
-    description: siteDescription,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     url: "https://gondova.ca",
     siteName: "Gondova",
     locale: "en_CA",
@@ -47,8 +44,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gondova",
-    description: siteDescription,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     images: [brandOgImage.url],
   },
   appleWebApp: {
@@ -77,6 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to main content
         </a>
         <JsonLd data={organizationJsonLd()} />
+        <JsonLd data={realEstateAgentJsonLd()} />
         <SiteHeader />
         <DemoModeBanner enabled={isDemoListingDataEnabled()} />
         <main id="content" tabIndex={-1} className="min-w-0 flex-1 overflow-x-hidden">

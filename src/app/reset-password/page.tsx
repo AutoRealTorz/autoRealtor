@@ -5,8 +5,13 @@ import { Flash } from "@/components/flash";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Container, Field, PageIntro, Panel, btnPrimary, inputClass } from "@/components/ui";
 import { queryValue } from "@/lib/domain";
+import { authPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Reset password" };
+export const metadata: Metadata = authPageMetadata({
+  title: "Reset password",
+  description: "Request a Gondova password reset email.",
+  path: "/reset-password",
+});
 
 export default async function ResetPasswordRequestPage({
   searchParams,
