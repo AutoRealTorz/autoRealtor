@@ -252,6 +252,7 @@ describe("NSREC advertising identity", () => {
     );
     expect(readFileSync(resolve("src/components/site-header.tsx"), "utf8")).toContain("HeaderBrandLockup");
     expect(readFileSync(resolve("src/components/brand-lockup.tsx"), "utf8")).toContain("LICENSEE_LINE");
+    expect(readFileSync(resolve("src/components/brand-lockup.tsx"), "utf8")).toContain("BROKERED_BY_LABEL");
     expect(readFileSync(resolve("src/components/site-footer.tsx"), "utf8")).toContain("TERRITORY_DISCLOSURE");
     expect(readFileSync(resolve("src/components/site-footer.tsx"), "utf8")).toContain("KW_OWNERSHIP_STATEMENT");
     expect(readFileSync(resolve("src/app/page.tsx"), "utf8")).not.toMatch(/We find the agent|4\.9|highest rating/);

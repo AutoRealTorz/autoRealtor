@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LICENSEE_LINE } from "@/lib/copy";
+import { BROKERED_BY_LABEL, LICENSEE_LINE } from "@/lib/copy";
 
 export const KW_LOGO_SRC = "/brand/kw-select-realty-white-grey.png";
 export const KW_LOGO_ALT = "Keller Williams Select Realty";
@@ -52,6 +52,14 @@ export function LicenseeLine() {
   );
 }
 
+export function BrokeredByLabel() {
+  return (
+    <p className="brokered-by" data-brokered-by>
+      {BROKERED_BY_LABEL}
+    </p>
+  );
+}
+
 export function HeaderBrandLockup() {
   return (
     <div className="brand-lockup" data-brand-lockup="header">
@@ -59,6 +67,7 @@ export function HeaderBrandLockup() {
         <div className="brand-gondova-row">
           <GondovaLogo preload />
         </div>
+        <BrokeredByLabel />
         <KwSelectLogo />
       </div>
       <LicenseeLine />
@@ -71,6 +80,7 @@ export function FooterBrandLockup() {
     <div className="brand-lockup brand-lockup-footer" data-brand-lockup="footer">
       <div className="brand-logos brand-logos-stack">
         <GondovaLogo />
+        <BrokeredByLabel />
         <KwSelectLogo />
       </div>
     </div>

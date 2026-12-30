@@ -84,13 +84,24 @@ test.describe("public compliance surfaces", () => {
         await expect(page.getByRole("banner").getByText(licensee, { exact: true })).toBeVisible();
       }
 
+      const label = root.locator("[data-brokered-by]");
+      await expect(label).toHaveText("Brokered by");
+      await expect(label).toBeVisible();
+      await expect(root.getByRole("link", { name: "Gondova" })).toBeVisible();
+
       const metrics = await root.evaluate((node) => {
         const gondova = node.querySelector("[data-gondova-logo]");
         const mark = node.querySelector("[data-gondova-mark]");
         const wordmark = node.querySelector("[data-gondova-wordmark]");
         const logo = node.querySelector("[data-kw-logo]");
         const clear = node.querySelector("[data-kw-clear]");
-        if (!(gondova instanceof HTMLElement) || !(logo instanceof HTMLElement) || !(clear instanceof HTMLElement)) {
+        const brokered = node.querySelector("[data-brokered-by]");
+        if (
+          !(gondova instanceof HTMLElement) ||
+          !(logo instanceof HTMLElement) ||
+          !(clear instanceof HTMLElement) ||
+          !(brokered instanceof HTMLElement)
+        ) {
           return null;
         }
         const gondovaBox = gondova.getBoundingClientRect();
@@ -98,15 +109,52 @@ test.describe("public compliance surfaces", () => {
         const wordmarkBox = wordmark instanceof HTMLElement ? wordmark.getBoundingClientRect() : null;
         const logoBox = logo.getBoundingClientRect();
         const clearBox = clear.getBoundingClientRect();
+        const labelBox = brokered.getBoundingClientRect();
         const requiredClear = logoBox.width * 0.148;
         const overlaps = (a: DOMRect, b: DOMRect) =>
           a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
         const forbidden = [
-          ...document.querySelectorAll("header a, header button, header nav, header p, footer a, footer button, footer nav, footer p, [data-gondova-logo]"),
+          ...document.querySelectorAll(
+            "header a, header button, header nav, header p, footer a, footer button, footer nav, footer p, [data-gondova-logo], [data-brokered-by]",
+          ),
         ].filter((item) => item !== logo && !clear.contains(item) && item instanceof HTMLElement);
         const clearIntrusions = forbidden
           .map((item) => item.getBoundingClientRect())
           .filter((box) => box.width > 0 && box.height > 0 && overlaps(clearBox, box));
+        const order = [...node.querySelectorAll("[data-gondova-logo], [data-brokered-by], [data-kw-logo]")].map((item) =>
+          item.getAttribute("data-gondova-logo") !== null
+            ? "gondova"
+            : item.getAttribute("data-brokered-by") !== null
+              ? "brokered"
+              : "kw",
+        );
+        const stacked = logoBox.top >= gondovaBox.bottom - 1;
+        const gapGondovaLabel = stacked ? labelBox.top - gondovaBox.bottom : labelBox.left - gondovaBox.right;
+        const gapLabelKw = stacked ? logoBox.top - labelBox.bottom : logoBox.left - labelBox.right;
+        const totalGap = stacked ? logoBox.top - gondovaBox.bottom : logoBox.left - gondovaBox.right;
+        const previousTotal = stacked
+          ? window.innerWidth >= 1024
+            ? 46.8
+            : 40.9
+          : 118.7;
+        const parseRgb = (value: string) => {
+          const match = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+          return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+        };
+        const luminance = (rgb: number[]) => {
+          const channel = (value: number) => {
+            const scaled = value / 255;
+            return scaled <= 0.03928 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
+          };
+          return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+        };
+        const labelColor = parseRgb(getComputedStyle(brokered).color);
+        const background = parseRgb(getComputedStyle(document.querySelector("header .bg-forest-950") ?? document.body).backgroundColor);
+        const contrast =
+          labelColor && background
+            ? (Math.max(luminance(labelColor), luminance(background)) + 0.05) /
+              (Math.min(luminance(labelColor), luminance(background)) + 0.05)
+            : 0;
         return {
           gondovaWidth: gondovaBox.width,
           gondovaHeight: gondovaBox.height,
@@ -123,7 +171,20 @@ test.describe("public compliance surfaces", () => {
           clearRight: clearBox.right - logoBox.right,
           clearBottom: clearBox.bottom - logoBox.bottom,
           clearLeft: logoBox.left - clearBox.left,
+          screenLeft: logoBox.left,
+          screenRight: document.documentElement.clientWidth - logoBox.right,
           clearIntrusions: clearIntrusions.length,
+          labelSize: Number.parseFloat(getComputedStyle(brokered).fontSize),
+          labelContrast: contrast,
+          labelOverlapsLogo: overlaps(labelBox, logoBox),
+          stacked,
+          gapGondovaLabel,
+          gapLabelKw,
+          totalGap,
+          previousTotal,
+          labelLeft: labelBox.left,
+          kwLeft: logoBox.left,
+          order,
         };
       });
 
@@ -133,11 +194,29 @@ test.describe("public compliance surfaces", () => {
       expect(metrics!.kellerWilliamsWidth).toBeGreaterThanOrEqual(72);
       expect(metrics!.gondovaWidth).toBeGreaterThan(metrics!.kwWidth);
       expect(metrics!.gondovaHeight).toBeGreaterThan(metrics!.kwHeight);
-      expect(metrics!.clearTop).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
       expect(metrics!.clearRight).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
       expect(metrics!.clearBottom).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
-      expect(metrics!.clearLeft).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
+      if (metrics!.stacked) {
+        expect(metrics!.clearLeft).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
+        expect(metrics!.clearTop).toBeGreaterThanOrEqual(5);
+        expect(metrics!.clearTop).toBeLessThan(metrics!.requiredClear - 1);
+      } else {
+        expect(metrics!.clearTop).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
+        expect(metrics!.clearLeft).toBeGreaterThanOrEqual(6);
+        expect(metrics!.clearLeft).toBeLessThan(metrics!.requiredClear - 1);
+      }
+      expect(metrics!.screenLeft).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
+      expect(metrics!.screenRight).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
       expect(metrics!.clearIntrusions).toBe(0);
+      expect(metrics!.labelSize).toBeGreaterThanOrEqual(12);
+      expect(metrics!.labelContrast).toBeGreaterThanOrEqual(4.5);
+      expect(metrics!.labelOverlapsLogo).toBe(false);
+      expect(metrics!.gapLabelKw).toBeLessThan(metrics!.gapGondovaLabel);
+      expect(metrics!.totalGap).toBeLessThan(metrics!.previousTotal);
+      if (metrics!.stacked) {
+        expect(Math.abs(metrics!.labelLeft - metrics!.kwLeft)).toBeLessThanOrEqual(1);
+      }
+      expect(metrics!.order).toEqual(["gondova", "brokered", "kw"]);
     }
 
     for (const path of publicPaths) {

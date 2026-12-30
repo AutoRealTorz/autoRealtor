@@ -51,6 +51,8 @@ export const KW_OWNERSHIP_STATEMENT = "Each office is independently owned and op
 
 export const LICENSEE_LINE = "Milan Gonda, licensed salesperson with Keller Williams Select Realty";
 
+export const BROKERED_BY_LABEL = "Brokered by";
+
 export const DEMO_BANNER =
   "Sample listings only, not for sale. Cashback is an estimate, not an offer.";
 

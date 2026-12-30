@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { attachRuntimeGuards } from "./helpers";
+import { DEMO_ACCOUNTS, attachRuntimeGuards, login, logout } from "./helpers";
 import type { Page } from "@playwright/test";
 
 async function expectNoHorizontalOverflow(page: Page) {
@@ -178,6 +178,83 @@ test.describe("Gondova UX and accessibility", () => {
     expect(desktopAfter.scrollY).toBe(900);
     expect(desktopAfter.top).toBeLessThan(-800);
 
+    await guards.assertClean();
+  });
+
+  test("desktop header fits at 1024px for signed-out and signed-in menus", async ({ page }) => {
+    test.setTimeout(90_000);
+    const guards = attachRuntimeGuards(page);
+    await page.setViewportSize({ width: 1024, height: 800 });
+
+    async function assertHeaderFit(signedIn: boolean) {
+      await page.goto("/");
+      await expect(page.locator("[data-site-header] [data-brokered-by]")).toHaveText("Brokered by");
+      await expect(page.getByRole("link", { name: "Gondova" }).first()).toBeVisible();
+      const sessionNav = page.locator(".site-header-nav");
+      await expect(sessionNav).toBeVisible();
+      if (signedIn) {
+        await expect(sessionNav.locator('[data-session-signed-in="true"]')).toBeVisible();
+        await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+      } else {
+        await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+      }
+
+      const metrics = await page.evaluate(() => {
+        const header = document.querySelector("[data-site-header]");
+        const lockup = document.querySelector('[data-brand-lockup="header"]');
+        const kw = lockup?.querySelector("[data-kw-logo]");
+        const label = lockup?.querySelector("[data-brokered-by]");
+        const controls = [...document.querySelectorAll(".site-header-nav a, .site-header-nav button")];
+        const boxes = controls.map((node) => {
+          const box = node.getBoundingClientRect();
+          return {
+            text: node.textContent?.trim() ?? "",
+            left: box.left,
+            right: box.right,
+            top: box.top,
+            bottom: box.bottom,
+            width: box.width,
+            height: box.height,
+          };
+        });
+        const tops = [...new Set(boxes.map((box) => Math.round(box.top)))];
+        const overlaps = (a: DOMRect, b: { left: number; right: number; top: number; bottom: number }) =>
+          a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        const kwBox = kw instanceof HTMLElement ? kw.getBoundingClientRect() : null;
+        const labelBox = label instanceof HTMLElement ? label.getBoundingClientRect() : null;
+        return {
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          headerHeight: header?.getBoundingClientRect().height ?? 0,
+          wrapRows: tops.length,
+          controls: boxes,
+          kwOverlap: kwBox ? boxes.filter((box) => overlaps(kwBox, box)).length : 1,
+          labelOverlap: labelBox ? boxes.filter((box) => overlaps(labelBox, box)).length : 1,
+          offscreen: boxes.filter((box) => box.left < 0 || box.right > document.documentElement.clientWidth + 1 || box.width < 1 || box.height < 1)
+            .length,
+        };
+      });
+
+      expect(metrics.overflow).toBeLessThanOrEqual(1);
+      expect(metrics.wrapRows).toBe(1);
+      expect(metrics.kwOverlap).toBe(0);
+      expect(metrics.labelOverlap).toBe(0);
+      expect(metrics.offscreen).toBe(0);
+      expect(metrics.controls.length).toBeGreaterThanOrEqual(5);
+      for (const control of metrics.controls) {
+        expect(control.height).toBeGreaterThanOrEqual(44);
+        await expect(page.locator(".site-header-nav").getByText(control.text, { exact: true }).first()).toBeVisible();
+      }
+    }
+
+    await assertHeaderFit(false);
+    await login(page, DEMO_ACCOUNTS.buyer);
+    await assertHeaderFit(true);
+    await logout(page);
+    await login(page, DEMO_ACCOUNTS.agent);
+    await assertHeaderFit(true);
+    await logout(page);
+    await login(page, DEMO_ACCOUNTS.admin);
+    await assertHeaderFit(true);
     await guards.assertClean();
   });
 
