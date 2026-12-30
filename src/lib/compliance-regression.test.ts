@@ -244,12 +244,16 @@ describe("NSREC advertising identity", () => {
     expect(LAUNCH_AGENT_ROUTING).toMatch(/Milan Gonda/);
     expect(LAUNCH_AGENT_ROUTING).toMatch(/licensed real estate salesperson with Keller Williams Select Realty/);
     expect(LAUNCH_AGENT_ROUTING).toMatch(/each agent will be shown with their own brokerage/);
-    expect(PORTFOLIO_NOTE).not.toMatch(/independent/i);
+    expect(PORTFOLIO_NOTE).toBe(
+      "Gondova is a portfolio demo by Milan Gonda, a licensed real estate salesperson with Keller Williams Select Realty, Halifax, Nova Scotia. Not an official Keller Williams product.",
+    );
     expect(TERRITORY_DISCLOSURE).toBe(
       "Milan Gonda is authorized to trade in real estate in the province of Nova Scotia.",
     );
-    expect(readFileSync(resolve("src/components/site-header.tsx"), "utf8")).toContain("BROKERAGE_NAME");
+    expect(readFileSync(resolve("src/components/site-header.tsx"), "utf8")).toContain("HeaderBrandLockup");
+    expect(readFileSync(resolve("src/components/brand-lockup.tsx"), "utf8")).toContain("LICENSEE_LINE");
     expect(readFileSync(resolve("src/components/site-footer.tsx"), "utf8")).toContain("TERRITORY_DISCLOSURE");
+    expect(readFileSync(resolve("src/components/site-footer.tsx"), "utf8")).toContain("KW_OWNERSHIP_STATEMENT");
     expect(readFileSync(resolve("src/app/page.tsx"), "utf8")).not.toMatch(/We find the agent|4\.9|highest rating/);
     expect(readFileSync(resolve("src/app/how-it-works/page.tsx"), "utf8")).toContain("LAUNCH_AGENT_ROUTING");
   });

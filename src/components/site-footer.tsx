@@ -1,7 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
+import { FooterBrandLockup } from "@/components/brand-lockup";
 import { Container } from "@/components/ui";
-import { BROKERAGE_ATTRIBUTION, IDX_DISCLAIMER, PORTFOLIO_NOTE, TERRITORY_DISCLOSURE } from "@/lib/copy";
+import {
+  KW_OWNERSHIP_STATEMENT,
+  PORTFOLIO_NOTE,
+  SAMPLE_DATA_NOTE,
+  TERRITORY_DISCLOSURE,
+} from "@/lib/copy";
 import { publishedNsrecLicenceNumber } from "@/lib/licence";
 import { BUYER_LANDING_NAV } from "@/lib/buyer-landings";
 
@@ -10,17 +15,7 @@ export function SiteFooter() {
     <footer className="border-t border-forest-900/10 bg-forest-950 pb-[calc(var(--bottom-nav)+env(safe-area-inset-bottom))] text-cream print:hidden lg:pb-0" data-print-hide>
       <Container className="grid gap-8 py-10 md:grid-cols-[1.4fr_0.8fr] md:gap-12">
         <div>
-          <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 text-cream">
-            <Image
-              src="/brand/gondova-mark-transparent.png"
-              alt=""
-              width={36}
-              height={36}
-              sizes="36px"
-              className="h-9 w-9"
-            />
-            <span className="font-serif text-2xl">Gondova</span>
-          </Link>
+          <FooterBrandLockup />
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-gold-200">{PORTFOLIO_NOTE}</p>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-gold-200">{TERRITORY_DISCLOSURE}</p>
           {publishedNsrecLicenceNumber() ? (
@@ -28,8 +23,13 @@ export function SiteFooter() {
               NSREC licence {publishedNsrecLicenceNumber()}
             </p>
           ) : null}
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-gold-200">{BROKERAGE_ATTRIBUTION}</p>
-          <p className="mt-3 max-w-xl text-xs leading-relaxed text-gold-200/80">{IDX_DISCLAIMER}</p>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-gold-200">
+            {SAMPLE_DATA_NOTE}{" "}
+            <Link className="font-semibold underline-offset-4 hover:underline" href="/faq">
+              Why sample data?
+            </Link>
+          </p>
+          <p className="mt-3 max-w-xl text-xs leading-relaxed text-gold-200">{KW_OWNERSHIP_STATEMENT}</p>
         </div>
         <nav className="text-sm text-gold-200" aria-label="Footer">
           <p className="font-semibold text-cream">Explore Gondova</p>
