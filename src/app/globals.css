@@ -24,15 +24,32 @@
 
 :root {
   --demo-banner: 3.15rem;
-  --header-bar: 4.25rem;
+  --header-bar: 11.5rem;
   --sample-banner: 0px;
   --demo-notice: 0px;
   --app-header: calc(var(--demo-banner) + var(--header-bar) + var(--demo-notice));
   --bottom-nav: 3.75rem;
+  --gondova-mark-size: 44px;
+  --gondova-wordmark-size: 29px;
+  --gondova-logo-gap: 8px;
+  --kw-logo-width: 168px;
+  --kw-clear: calc(var(--kw-logo-width) * 0.148);
+  --licensee-size: 12px;
 }
 
 body:has([data-sample-banner]) {
   --sample-banner: 6.25rem;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-bar: 8.75rem;
+    --gondova-mark-size: 52px;
+    --gondova-wordmark-size: 34px;
+    --gondova-logo-gap: 10px;
+    --kw-logo-width: 192px;
+    --licensee-size: 13px;
+  }
 }
 
 @media (min-width: 640px) {
@@ -122,6 +139,113 @@ svg,
 video,
 canvas {
   max-width: 100%;
+}
+
+.site-header-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.site-header-menu {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.brand-gondova-row {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding-right: 5.75rem;
+}
+
+.site-header-nav {
+  min-width: 0;
+  align-self: start;
+  padding-top: var(--kw-clear);
+}
+
+.brand-lockup {
+  min-width: 0;
+}
+
+.brand-logos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.gondova-logo {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: var(--gondova-logo-gap);
+  color: var(--color-cream);
+}
+
+.gondova-mark {
+  width: var(--gondova-mark-size);
+  height: var(--gondova-mark-size);
+  max-width: none;
+}
+
+.gondova-wordmark {
+  font-family: var(--font-serif);
+  font-size: var(--gondova-wordmark-size);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.kw-logo-clear {
+  display: inline-flex;
+  max-width: 100%;
+  padding: var(--kw-clear);
+}
+
+.kw-logo {
+  display: block;
+  width: var(--kw-logo-width);
+  height: auto;
+  max-width: none;
+  aspect-ratio: 1542 / 334;
+}
+
+.licensee-line {
+  max-width: 36rem;
+  color: var(--color-gold-200);
+  font-size: var(--licensee-size);
+  line-height: 1.35;
+}
+
+.brand-lockup-footer .licensee-line {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .site-header-inner {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1.25rem;
+  }
+
+  .site-header-menu {
+    position: static;
+  }
+
+  .brand-gondova-row {
+    padding-right: 0;
+  }
+
+  .brand-logos {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .brand-lockup-footer .brand-logos {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 button,

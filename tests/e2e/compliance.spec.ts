@@ -70,46 +70,107 @@ test.describe("public compliance surfaces", () => {
     await expect(page.getByLabel("Municipality").filter({ visible: true }).first()).toContainText("Halifax Regional Municipality");
   });
 
-  test("header shows the brokerage name larger than the Gondova wordmark on every public page", async ({ page }) => {
-    for (const path of ["/", "/how-it-works", "/listings", "/cashback", "/faq"]) {
-      await page.goto(path);
-      const header = page.getByRole("banner");
-      const brokerage = header.locator("[data-brokerage-name]");
-      await expect(brokerage).toHaveText("Keller Williams Select Realty");
-      const sizes = await header.evaluate((node) => {
-        const brokerageName = node.querySelector("[data-brokerage-name]");
-        const wordmark = [...node.querySelectorAll("span")].find((item) => item.textContent === "Gondova");
-        const licensee = [...node.querySelectorAll("p")].find((item) => /Milan Gonda/.test(item.textContent ?? ""));
+  test("header and footer show the official KW logo, clear space, and brokerage name in text", async ({ page }) => {
+    const publicPaths = ["/", "/how-it-works", "/listings", "/cashback", "/faq", "/login", "/register", "/terms", "/privacy"];
+    const licensee = "Milan Gonda, licensed salesperson with Keller Williams Select Realty";
+
+    async function assertBrandLockup(scope: "header" | "footer") {
+      const root = page.locator(`[data-brand-lockup="${scope}"]`);
+      await expect(root).toBeVisible();
+      const kw = root.locator("[data-kw-logo]");
+      await expect(kw).toBeVisible();
+      await expect(kw).toHaveAttribute("alt", "Keller Williams Select Realty");
+      if (scope === "header") {
+        await expect(page.getByRole("banner").getByText(licensee, { exact: true })).toBeVisible();
+      }
+
+      const metrics = await root.evaluate((node) => {
+        const gondova = node.querySelector("[data-gondova-logo]");
+        const mark = node.querySelector("[data-gondova-mark]");
+        const wordmark = node.querySelector("[data-gondova-wordmark]");
+        const logo = node.querySelector("[data-kw-logo]");
+        const clear = node.querySelector("[data-kw-clear]");
+        if (!(gondova instanceof HTMLElement) || !(logo instanceof HTMLElement) || !(clear instanceof HTMLElement)) {
+          return null;
+        }
+        const gondovaBox = gondova.getBoundingClientRect();
+        const markBox = mark instanceof HTMLElement ? mark.getBoundingClientRect() : null;
+        const wordmarkBox = wordmark instanceof HTMLElement ? wordmark.getBoundingClientRect() : null;
+        const logoBox = logo.getBoundingClientRect();
+        const clearBox = clear.getBoundingClientRect();
+        const requiredClear = logoBox.width * 0.148;
+        const overlaps = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        const forbidden = [
+          ...document.querySelectorAll("header a, header button, header nav, header p, footer a, footer button, footer nav, footer p, [data-gondova-logo]"),
+        ].filter((item) => item !== logo && !clear.contains(item) && item instanceof HTMLElement);
+        const clearIntrusions = forbidden
+          .map((item) => item.getBoundingClientRect())
+          .filter((box) => box.width > 0 && box.height > 0 && overlaps(clearBox, box));
         return {
-          brokerage: brokerageName ? Number.parseFloat(getComputedStyle(brokerageName).fontSize) : 0,
-          wordmark: wordmark ? Number.parseFloat(getComputedStyle(wordmark).fontSize) : 0,
-          licensee: licensee ? Number.parseFloat(getComputedStyle(licensee).fontSize) : 0,
+          gondovaWidth: gondovaBox.width,
+          gondovaHeight: gondovaBox.height,
+          markWidth: markBox?.width ?? 0,
+          markHeight: markBox?.height ?? 0,
+          wordmarkSize: wordmark instanceof HTMLElement ? Number.parseFloat(getComputedStyle(wordmark).fontSize) : 0,
+          wordmarkWidth: wordmarkBox?.width ?? 0,
+          kwWidth: logoBox.width,
+          kwHeight: logoBox.height,
+          kwRatio: logoBox.width / logoBox.height,
+          kellerWilliamsWidth: logoBox.width * 0.475,
+          requiredClear,
+          clearTop: logoBox.top - clearBox.top,
+          clearRight: clearBox.right - logoBox.right,
+          clearBottom: clearBox.bottom - logoBox.bottom,
+          clearLeft: logoBox.left - clearBox.left,
+          clearIntrusions: clearIntrusions.length,
         };
       });
-      expect(sizes.brokerage).toBeGreaterThan(sizes.wordmark);
-      if (sizes.licensee) expect(sizes.brokerage).toBeGreaterThan(sizes.licensee);
+
+      expect(metrics).toBeTruthy();
+      expect(metrics!.kwRatio).toBeGreaterThan(1542 / 334 - 0.05);
+      expect(metrics!.kwRatio).toBeLessThan(1542 / 334 + 0.05);
+      expect(metrics!.kellerWilliamsWidth).toBeGreaterThanOrEqual(72);
+      expect(metrics!.gondovaWidth).toBeGreaterThan(metrics!.kwWidth);
+      expect(metrics!.gondovaHeight).toBeGreaterThan(metrics!.kwHeight);
+      expect(metrics!.clearTop).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
+      expect(metrics!.clearRight).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
+      expect(metrics!.clearBottom).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
+      expect(metrics!.clearLeft).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
+      expect(metrics!.clearIntrusions).toBe(0);
     }
 
-    await page.setViewportSize({ width: 375, height: 812 });
+    for (const path of publicPaths) {
+      await page.goto(path);
+      await assertBrandLockup("header");
+      if (path !== "/listings") {
+        await assertBrandLockup("footer");
+      } else {
+        await expect(
+          page.locator("#listing-results").getByText("Sample listings, ratings, and review counts are fictional. This is not a live listing feed."),
+        ).toBeVisible();
+      }
+      await expect(page.getByText(licensee).first()).toBeVisible();
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    await expect(page.getByRole("banner").locator("[data-brokerage-name]")).toBeVisible();
-    const mobileSizes = await page.getByRole("banner").evaluate((node) => {
-      const brokerageName = node.querySelector("[data-brokerage-name]");
-      const wordmark = [...node.querySelectorAll("span")].find((item) => item.textContent === "Gondova");
-      return {
-        brokerage: brokerageName ? Number.parseFloat(getComputedStyle(brokerageName).fontSize) : 0,
-        wordmark: wordmark ? Number.parseFloat(getComputedStyle(wordmark).fontSize) : 0,
-      };
-    });
-    expect(mobileSizes.brokerage).toBeGreaterThan(mobileSizes.wordmark);
+    await assertBrandLockup("header");
+    await assertBrandLockup("footer");
+    const licenseeSize = await page.locator("[data-licensee-line]").evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
+    expect(licenseeSize).toBeGreaterThanOrEqual(12);
   });
 
-  test("footer drops independent wording and states the Nova Scotia territory", async ({ page }) => {
+  test("footer states the portfolio role, Nova Scotia territory, sample data, and KW ownership", async ({ page }) => {
     await page.goto("/");
     const footer = page.locator("footer");
-    await expect(footer).toContainText("Gondova is a portfolio demo for Milan Gonda");
-    await expect(footer).not.toContainText("independent");
+    await expect(footer).toContainText(
+      "Gondova is a portfolio demo by Milan Gonda, a licensed real estate salesperson with Keller Williams Select Realty, Halifax, Nova Scotia. Not an official Keller Williams product.",
+    );
     await expect(footer).toContainText("Milan Gonda is authorized to trade in real estate in the province of Nova Scotia.");
+    await expect(footer).toContainText("Sample listings, ratings, and review counts are fictional. This is not a live listing feed.");
+    await expect(footer.getByRole("link", { name: "Why sample data?" })).toHaveAttribute("href", "/faq");
+    await expect(footer).toContainText("Each office is independently owned and operated.");
     await expect(footer.getByRole("link", { name: "Rebate terms" })).toHaveAttribute("href", "/cashback/terms");
   });
 

@@ -5,18 +5,21 @@ export function Logo({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const wordmark = tone === "light" ? "text-forest-950" : "text-cream";
   const markSrc = tone === "light" ? "/brand/gondova-mark.png" : "/brand/gondova-mark-transparent.png";
   return (
-    <Link href="/" className={`flex min-h-11 items-center gap-2.5 ${wordmark}`}>
+    <Link href="/" className={`gondova-logo ${wordmark}`} data-gondova-logo>
       <Image
         src={markSrc}
         alt=""
-        width={24}
-        height={24}
-        sizes="24px"
-        className={tone === "light" ? "h-6 w-6 rounded-md" : "h-6 w-6"}
+        width={52}
+        height={52}
+        sizes="(min-width: 1024px) 52px, 44px"
+        className={tone === "light" ? "gondova-mark rounded-md" : "gondova-mark"}
+        data-gondova-mark
         preload
         fetchPriority="high"
       />
-      <span className="font-serif text-base tracking-tight">Gondova</span>
+      <span className="gondova-wordmark" data-gondova-wordmark>
+        Gondova
+      </span>
     </Link>
   );
 }

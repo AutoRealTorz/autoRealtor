@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { ListingCard } from "@/components/listing-card";
 import { MapPreviewCard } from "@/components/map-preview-card";
@@ -9,7 +10,7 @@ import { SearchMap } from "@/components/search-map";
 import { ListingGridSkeleton } from "@/components/skeletons";
 import { readLocalFavorites } from "@/components/favorite-button";
 import { EmptyState, btnGhost, btnPrimary, inputClass } from "@/components/ui";
-import { IDX_DISCLAIMER } from "@/lib/copy";
+import { SAMPLE_DATA_NOTE } from "@/lib/copy";
 import { countActiveFilters, pinPreviewBounds } from "@/lib/mobile-ux";
 import type { ListingSummary, SortOption } from "@/lib/listings/types";
 import type { MapBounds } from "@/components/listing-map";
@@ -347,7 +348,12 @@ export function SearchExperience() {
               ) : null}
             </div>
           ) : null}
-          <p className="mt-6 text-xs leading-relaxed text-muted">{IDX_DISCLAIMER}</p>
+          <p className="mt-6 text-xs leading-relaxed text-muted">
+            {SAMPLE_DATA_NOTE}{" "}
+            <Link className="font-semibold underline-offset-4 hover:underline" href="/faq">
+              Why sample data?
+            </Link>
+          </p>
         </div>
       </div>
       <div className="border-t border-forest-900/10 bg-paper px-3 py-2 lg:hidden">

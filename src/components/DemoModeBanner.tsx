@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { SAMPLE_LISTINGS_NOTICE } from "@/lib/copy";
 
 const DISMISS_KEY = "gondova-demo-listings-banner";
 const listeners = new Set<() => void>();
@@ -46,8 +47,7 @@ export function DemoModeBanner({ enabled }: { enabled: boolean }) {
     >
       <div className="mx-auto flex max-w-6xl items-start justify-between gap-3">
         <p className="text-xs leading-relaxed sm:text-sm">
-          Sample Nova Scotia listings are displayed while a future CREA DDF listing feed is prepared. These homes are for
-          demonstration, are not live inventory, and are not for sale.{" "}
+          {SAMPLE_LISTINGS_NOTICE}{" "}
           <Link className="font-semibold underline-offset-4 hover:underline" href="/faq">
             Why sample data?
           </Link>
