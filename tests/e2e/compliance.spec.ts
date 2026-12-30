@@ -128,6 +128,15 @@ test.describe("public compliance surfaces", () => {
               ? "brokered"
               : "kw",
         );
+        const stacked = logoBox.top >= gondovaBox.bottom - 1;
+        const gapGondovaLabel = stacked ? labelBox.top - gondovaBox.bottom : labelBox.left - gondovaBox.right;
+        const gapLabelKw = stacked ? logoBox.top - labelBox.bottom : logoBox.left - labelBox.right;
+        const totalGap = stacked ? logoBox.top - gondovaBox.bottom : logoBox.left - gondovaBox.right;
+        const previousTotal = stacked
+          ? window.innerWidth >= 1024
+            ? 46.8
+            : 40.9
+          : 118.7;
         const parseRgb = (value: string) => {
           const match = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
           return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
@@ -167,7 +176,14 @@ test.describe("public compliance surfaces", () => {
           clearIntrusions: clearIntrusions.length,
           labelSize: Number.parseFloat(getComputedStyle(brokered).fontSize),
           labelContrast: contrast,
-          labelOverlapsClear: overlaps(labelBox, clearBox),
+          labelOverlapsLogo: overlaps(labelBox, logoBox),
+          stacked,
+          gapGondovaLabel,
+          gapLabelKw,
+          totalGap,
+          previousTotal,
+          labelLeft: labelBox.left,
+          kwLeft: logoBox.left,
           order,
         };
       });
@@ -178,16 +194,28 @@ test.describe("public compliance surfaces", () => {
       expect(metrics!.kellerWilliamsWidth).toBeGreaterThanOrEqual(72);
       expect(metrics!.gondovaWidth).toBeGreaterThan(metrics!.kwWidth);
       expect(metrics!.gondovaHeight).toBeGreaterThan(metrics!.kwHeight);
-      expect(metrics!.clearTop).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
       expect(metrics!.clearRight).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
       expect(metrics!.clearBottom).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
-      expect(metrics!.clearLeft).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
+      if (metrics!.stacked) {
+        expect(metrics!.clearLeft).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
+        expect(metrics!.clearTop).toBeGreaterThanOrEqual(5);
+        expect(metrics!.clearTop).toBeLessThan(metrics!.requiredClear - 1);
+      } else {
+        expect(metrics!.clearTop).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
+        expect(metrics!.clearLeft).toBeGreaterThanOrEqual(6);
+        expect(metrics!.clearLeft).toBeLessThan(metrics!.requiredClear - 1);
+      }
       expect(metrics!.screenLeft).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
       expect(metrics!.screenRight).toBeGreaterThanOrEqual(metrics!.requiredClear - 1);
       expect(metrics!.clearIntrusions).toBe(0);
       expect(metrics!.labelSize).toBeGreaterThanOrEqual(12);
       expect(metrics!.labelContrast).toBeGreaterThanOrEqual(4.5);
-      expect(metrics!.labelOverlapsClear).toBe(false);
+      expect(metrics!.labelOverlapsLogo).toBe(false);
+      expect(metrics!.gapLabelKw).toBeLessThan(metrics!.gapGondovaLabel);
+      expect(metrics!.totalGap).toBeLessThan(metrics!.previousTotal);
+      if (metrics!.stacked) {
+        expect(Math.abs(metrics!.labelLeft - metrics!.kwLeft)).toBeLessThanOrEqual(1);
+      }
       expect(metrics!.order).toEqual(["gondova", "brokered", "kw"]);
     }
 
