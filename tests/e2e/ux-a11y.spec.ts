@@ -96,6 +96,39 @@ test.describe("Gondova UX and accessibility", () => {
     await guards.assertClean();
   });
 
+  test("phone header scrolls away and desktop header stays pinned", async ({ page }) => {
+    const guards = attachRuntimeGuards(page);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const phoneHeader = page.locator("[data-site-header]");
+    await expect(phoneHeader).toBeVisible();
+    expect(await phoneHeader.evaluate((node) => getComputedStyle(node).position)).toBe("relative");
+    await page.evaluate(() => window.scrollTo(0, 900));
+    const phoneAfter = await phoneHeader.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      return { top: box.top, bottom: box.bottom };
+    });
+    expect(phoneAfter.bottom).toBeLessThanOrEqual(0);
+    expect(phoneAfter.top).toBeLessThan(0);
+
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.goto("/");
+    const desktopHeader = page.locator("[data-site-header]");
+    await expect(desktopHeader).toBeVisible();
+    expect(await desktopHeader.evaluate((node) => getComputedStyle(node).position)).toBe("sticky");
+    await page.evaluate(() => window.scrollTo(0, 900));
+    const desktopAfter = await desktopHeader.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      return { top: box.top, position: getComputedStyle(node).position };
+    });
+    expect(desktopAfter.position).toBe("sticky");
+    expect(desktopAfter.top).toBeGreaterThanOrEqual(-1);
+    expect(desktopAfter.top).toBeLessThanOrEqual(1);
+
+    await guards.assertClean();
+  });
+
   test("public routes render landmarks without console errors", async ({ page }) => {
     const guards = attachRuntimeGuards(page);
     for (const path of ["/", "/listings", "/cashback", "/login", "/how-it-works"]) {
