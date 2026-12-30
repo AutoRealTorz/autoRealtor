@@ -29,7 +29,12 @@ export function SessionNav() {
 
   return (
     <>
-      <nav className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gold-200" aria-label="Primary">
+      <nav
+        className="flex min-w-0 flex-1 flex-nowrap items-center gap-x-2.5 gap-y-1 text-sm text-gold-200 xl:flex-wrap xl:gap-x-4"
+        aria-label="Primary"
+        data-session-nav
+        data-session-signed-in={session ? "true" : undefined}
+      >
         <NavLink href="/listings">Search</NavLink>
         <NavLink href="/listings/paste">Paste a listing</NavLink>
         <NavLink href="/cashback">Cashback</NavLink>
@@ -57,7 +62,7 @@ export function SessionNav() {
           </>
         ) : null}
       </nav>
-      <div className="ml-auto flex shrink-0 flex-wrap items-center gap-3 text-sm">
+      <div className="ml-auto flex shrink-0 flex-nowrap items-center gap-3 text-sm">
         {session ? (
           <>
             <p className="max-w-[12rem] truncate text-cream">

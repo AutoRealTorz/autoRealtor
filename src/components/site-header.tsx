@@ -17,7 +17,7 @@ export function SiteHeader() {
         {DEMO_BANNER}
       </div>
       <div className="border-b border-gold-500/25 bg-forest-950">
-        <div className="mx-auto max-w-6xl px-4 py-2.5 lg:px-5 lg:py-3">
+        <div className="mx-auto max-w-6xl px-4 py-2 lg:px-5 lg:py-3">
           <div className="site-header-inner">
             <HeaderBrandLockup />
             <div className="site-header-nav hidden min-w-0 lg:flex lg:items-center">

@@ -35,6 +35,9 @@
   --kw-logo-width: 168px;
   --kw-clear: calc(var(--kw-logo-width) * 0.148);
   --licensee-size: 12px;
+  --brokered-by-size: 12px;
+  --page-gutter: 16px;
+  --content-max: 72rem;
 }
 
 body:has([data-sample-banner]) {
@@ -212,12 +215,25 @@ canvas {
 
 .brand-lockup {
   min-width: 0;
+  --page-inline-start: max(var(--page-gutter), calc((100vw - var(--content-max)) / 2 + var(--page-gutter)));
+  --kw-shift: min(var(--kw-clear), var(--page-inline-start));
 }
 
 .brand-logos {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+}
+
+.brokered-by {
+  margin: 0;
+  color: var(--color-gold-200);
+  font-family: var(--font-sans);
+  font-size: var(--brokered-by-size);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .gondova-logo {
@@ -245,6 +261,7 @@ canvas {
   display: inline-flex;
   max-width: 100%;
   padding: var(--kw-clear);
+  margin-left: calc(-1 * var(--kw-shift));
 }
 
 .kw-logo {
@@ -266,10 +283,33 @@ canvas {
   display: none;
 }
 
+.brand-lockup-footer .brokered-by {
+  margin-block: 0.2rem;
+}
+
+@media (min-width: 640px) {
+  footer {
+    --page-gutter: 20px;
+  }
+}
+
 @media (min-width: 1024px) {
+  header[data-site-header] {
+    --page-gutter: 20px;
+  }
+
   .site-header-inner {
     grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 1.25rem;
+    column-gap: 0.75rem;
+  }
+
+  .site-header-inner:has([data-session-signed-in="true"]) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.35rem;
+  }
+
+  .site-header-inner:has([data-session-signed-in="true"]) .site-header-nav {
+    padding-top: 0;
   }
 
   .site-header-menu {
@@ -285,9 +325,30 @@ canvas {
     align-items: center;
   }
 
+  .brand-lockup:not(.brand-lockup-footer) .brokered-by {
+    margin-inline: 0.625rem;
+  }
+
+  .brand-lockup:not(.brand-lockup-footer) .kw-logo-clear {
+    margin-left: 0;
+  }
+
   .brand-lockup-footer .brand-logos {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-header-inner,
+  .site-header-inner:has([data-session-signed-in="true"]) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1.25rem;
+    row-gap: 0;
+  }
+
+  .site-header-inner:has([data-session-signed-in="true"]) .site-header-nav {
+    padding-top: var(--kw-clear);
   }
 }
 
