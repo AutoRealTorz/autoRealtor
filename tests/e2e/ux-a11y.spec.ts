@@ -96,7 +96,7 @@ test.describe("Gondova UX and accessibility", () => {
     await guards.assertClean();
   });
 
-  test("phone header scrolls away and desktop header stays pinned", async ({ page }) => {
+  test("phone header scrolls away and desktop scrolling matches main", async ({ page }) => {
     const guards = attachRuntimeGuards(page);
 
     await page.setViewportSize({ width: 390, height: 844 });
@@ -116,15 +116,13 @@ test.describe("Gondova UX and accessibility", () => {
     await page.goto("/");
     const desktopHeader = page.locator("[data-site-header]");
     await expect(desktopHeader).toBeVisible();
-    expect(await desktopHeader.evaluate((node) => getComputedStyle(node).position)).toBe("sticky");
     await page.evaluate(() => window.scrollTo(0, 900));
     const desktopAfter = await desktopHeader.evaluate((node) => {
       const box = node.getBoundingClientRect();
-      return { top: box.top, position: getComputedStyle(node).position };
+      return { top: box.top, scrollY: window.scrollY };
     });
-    expect(desktopAfter.position).toBe("sticky");
-    expect(desktopAfter.top).toBeGreaterThanOrEqual(-1);
-    expect(desktopAfter.top).toBeLessThanOrEqual(1);
+    expect(desktopAfter.scrollY).toBe(900);
+    expect(desktopAfter.top).toBeLessThan(-800);
 
     await guards.assertClean();
   });
