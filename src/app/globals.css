@@ -134,6 +134,49 @@ body:has(.search-shell) main {
   }
 }
 
+@media (max-width: 1023px) {
+  html:has(.search-shell[data-mobile-pane="list"]) {
+    overflow-x: hidden;
+    overflow-y: auto;
+    height: auto;
+  }
+
+  body:has(.search-shell[data-mobile-pane="list"]) {
+    overflow: visible;
+    height: auto;
+  }
+
+  body:has(.search-shell[data-mobile-pane="list"]) main {
+    overflow: visible;
+    min-height: auto;
+    padding-bottom: calc(var(--bottom-nav) + 5rem + env(safe-area-inset-bottom));
+  }
+
+  .search-shell[data-mobile-pane="list"] {
+    overflow-x: clip;
+    overflow-y: visible;
+    flex: 0 0 auto;
+    min-height: auto;
+  }
+
+  .search-shell[data-mobile-pane="list"] .search-split {
+    min-height: auto;
+    flex: none;
+  }
+
+  .search-shell[data-mobile-pane="list"] #listing-results {
+    overflow: visible;
+    min-height: auto;
+  }
+
+  .search-shell[data-mobile-pane="list"] .search-pane-toggle {
+    position: fixed;
+    inset-inline: 0;
+    bottom: calc(var(--bottom-nav) + env(safe-area-inset-bottom));
+    z-index: 30;
+  }
+}
+
 img,
 svg,
 video,

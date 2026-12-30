@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { ListingCard } from "@/components/listing-card";
@@ -57,8 +57,13 @@ export function SearchExperience() {
   const [total, setTotal] = useState(0);
   const [truncated, setTruncated] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [mobilePane, setMobilePane] = useState<"map" | "list">("map");
+  const savedPhoneView = useSyncExternalStore(subscribePhoneListingsView, readPhoneListingsViewRaw, emptyPhoneListingsView);
+  const restoredPhoneView = parsePhoneListingsView(savedPhoneView);
+  const [paneOverride, setPaneOverride] = useState<"map" | "list" | null>(null);
+  const mobilePane = paneOverride ?? (restoredPhoneView?.pane === "list" ? "list" : "map");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const restoredListScroll = useRef<number | null>(null);
+  const lastListScrollY = useRef(0);
   const localSaved = useSyncExternalStore(subscribeFavorites, readLocalFavorites, emptyFavorites);
   const favoriteIds = signedIn ? savedIds : localSaved;
   const activeFilterCount = countActiveFilters(filters);
@@ -81,6 +86,49 @@ export function SearchExperience() {
       return next;
     });
   }, []);
+
+  useEffect(() => {
+    if (restoredPhoneView?.pane !== "list" || paneOverride) return;
+    restoredListScroll.current = restoredPhoneView.scrollY;
+    lastListScrollY.current = restoredPhoneView.scrollY;
+  }, [paneOverride, restoredPhoneView]);
+
+  useEffect(() => {
+    if (!isPhoneListingsLayout()) return;
+    const save = () => {
+      if (restoredListScroll.current != null) return;
+      if (mobilePane === "list" && window.scrollY > 0) lastListScrollY.current = window.scrollY;
+      const scrollY = mobilePane === "list" ? lastListScrollY.current : 0;
+      writePhoneListingsView(mobilePane, scrollY);
+    };
+    save();
+    window.addEventListener("scroll", save, { passive: true });
+    window.addEventListener("pagehide", save);
+    return () => {
+      save();
+      window.removeEventListener("scroll", save);
+      window.removeEventListener("pagehide", save);
+    };
+  }, [mobilePane]);
+
+  useEffect(() => {
+    if (restoredListScroll.current == null || loading || mobilePane !== "list") return;
+    const scrollY = restoredListScroll.current;
+    const started = Date.now();
+    let timer = 0;
+    const apply = () => {
+      window.scrollTo(0, scrollY);
+      if (Math.abs(window.scrollY - scrollY) <= 2 || Date.now() - started > 800) {
+        restoredListScroll.current = null;
+        lastListScrollY.current = window.scrollY;
+        writePhoneListingsView("list", window.scrollY);
+        return;
+      }
+      timer = window.setTimeout(apply, 40);
+    };
+    apply();
+    return () => window.clearTimeout(timer);
+  }, [loading, mobilePane, listings.length]);
 
   useEffect(() => {
     fetch("/api/favorites", { cache: "no-store" })
@@ -186,7 +234,7 @@ export function SearchExperience() {
     setSelectedId(id);
     if (window.matchMedia("(max-width: 1023px)").matches) {
       setPreviewId(id);
-      setMobilePane("map");
+      setPaneOverride("map");
       return;
     }
     const card = document.getElementById(`listing-${id}`);
@@ -201,8 +249,23 @@ export function SearchExperience() {
     setPreviewId(id);
   }
 
+  function showMobilePane(next: "map" | "list") {
+    if (next === "list") setPreviewId(null);
+    setPaneOverride(next);
+    if (isPhoneListingsLayout()) {
+      lastListScrollY.current = 0;
+      window.scrollTo(0, 0);
+      writePhoneListingsView(next, 0);
+    }
+  }
+
   return (
-    <div className="search-shell flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div
+      className={`search-shell flex flex-col ${
+        mobilePane === "list" ? "max-lg:overflow-visible" : "min-h-0 flex-1 overflow-hidden"
+      } lg:min-h-0 lg:flex-1 lg:overflow-hidden`}
+      data-mobile-pane={mobilePane}
+    >
       <h1 className="sr-only">Search sample homes</h1>
       <div className="sticky top-0 z-20 border-b border-forest-900/10 bg-paper px-3 py-2 lg:px-5 lg:py-3">
         <DesktopSearchFilters values={filters} onChange={patchFilters} signedIn={signedIn} />
@@ -272,7 +335,7 @@ export function SearchExperience() {
           </div>
         </div>
       </div>
-      <div className="relative grid min-h-0 flex-1 lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="search-split relative grid min-h-0 flex-1 lg:grid-cols-[1.05fr_0.95fr]">
         <div
           className={`min-h-0 ${
             mobilePane === "list" ? "max-lg:invisible max-lg:absolute max-lg:inset-0" : "h-full"
@@ -288,7 +351,17 @@ export function SearchExperience() {
             layoutKey={mobilePane}
           />
         </div>
-        <div id="listing-results" className={`min-h-0 overflow-y-auto bg-paper px-4 py-4 ${mobilePane === "map" ? "max-lg:hidden" : ""}`}>
+        <div
+          id="listing-results"
+          className={`min-h-0 bg-paper px-4 py-4 ${
+            mobilePane === "map" ? "max-lg:hidden" : "max-lg:overflow-visible"
+          } overflow-y-auto`}
+          onClickCapture={() => {
+            if (!isPhoneListingsLayout() || mobilePane !== "list") return;
+            lastListScrollY.current = window.scrollY;
+            writePhoneListingsView("list", window.scrollY);
+          }}
+        >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-sm font-medium text-forest-800" aria-live="polite">
               {loading ? "Updating sample homes" : `${total} sample ${total === 1 ? "home" : "homes"}`}
@@ -356,12 +429,12 @@ export function SearchExperience() {
           </p>
         </div>
       </div>
-      <div className="border-t border-forest-900/10 bg-paper px-3 py-2 lg:hidden">
+      <div className="search-pane-toggle border-t border-forest-900/10 bg-paper px-3 py-2 lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-2 rounded-full bg-forest-950 p-1 shadow-lg">
           <button
             type="button"
             className={`min-h-11 rounded-full px-4 text-sm font-semibold ${mobilePane === "map" ? "bg-gold-400 text-forest-950" : "text-cream"}`}
-            onClick={() => setMobilePane("map")}
+            onClick={() => showMobilePane("map")}
             aria-pressed={mobilePane === "map"}
           >
             Map
@@ -369,10 +442,7 @@ export function SearchExperience() {
           <button
             type="button"
             className={`min-h-11 rounded-full px-4 text-sm font-semibold ${mobilePane === "list" ? "bg-gold-400 text-forest-950" : "text-cream"}`}
-            onClick={() => {
-              setPreviewId(null);
-              setMobilePane("list");
-            }}
+            onClick={() => showMobilePane("list")}
             aria-pressed={mobilePane === "list"}
           >
             List · {total}
@@ -441,6 +511,47 @@ function QuickPill({ active, onClick, children }: { active: boolean; onClick: ()
       {children}
     </button>
   );
+}
+
+const PHONE_LISTINGS_VIEW_KEY = "gondova-phone-listings-view";
+
+function isPhoneListingsLayout() {
+  return window.matchMedia("(max-width: 1023px)").matches;
+}
+
+function subscribePhoneListingsView() {
+  return () => {};
+}
+
+function readPhoneListingsViewRaw() {
+  try {
+    return sessionStorage.getItem(PHONE_LISTINGS_VIEW_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function emptyPhoneListingsView() {
+  return "";
+}
+
+function parsePhoneListingsView(raw: string): { pane: "map" | "list"; scrollY: number } | null {
+  if (!raw || typeof window === "undefined" || !isPhoneListingsLayout()) return null;
+  try {
+    const parsed = JSON.parse(raw) as { pane?: string; scrollY?: number };
+    if (parsed.pane !== "map" && parsed.pane !== "list") return null;
+    return { pane: parsed.pane, scrollY: Number(parsed.scrollY) || 0 };
+  } catch {
+    return null;
+  }
+}
+
+function writePhoneListingsView(pane: "map" | "list", scrollY: number) {
+  try {
+    sessionStorage.setItem(PHONE_LISTINGS_VIEW_KEY, JSON.stringify({ pane, scrollY }));
+  } catch {
+    // Private-mode storage failures still leave the current view usable.
+  }
 }
 
 function emptyFavorites() {

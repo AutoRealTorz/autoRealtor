@@ -96,6 +96,60 @@ test.describe("Gondova UX and accessibility", () => {
     await guards.assertClean();
   });
 
+  test("phone listings list scroll hides the header and restores the same position", async ({ page }) => {
+    const guards = attachRuntimeGuards(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/listings");
+    await page.getByRole("button", { name: /List ·/ }).click();
+    await expect(page.locator("#listing-results").getByText(/\d+ sample homes?/)).toBeVisible();
+    await expect(page.locator("[data-site-header]")).toBeVisible();
+    await expect(page.locator("[data-sample-banner]")).toBeVisible();
+
+    await page.evaluate(() => window.scrollTo(0, 900));
+    const scrolled = await page.evaluate(() => {
+      const header = document.querySelector("[data-site-header]");
+      const notice = document.querySelector("[data-sample-banner]");
+      const filters = document.querySelector(".search-shell .sticky");
+      const toggle = document.querySelector(".search-pane-toggle");
+      const bottom = [...document.querySelectorAll('nav[aria-label="Primary"]')].find(
+        (node) => getComputedStyle(node).position === "fixed",
+      );
+      return {
+        headerBottom: header?.getBoundingClientRect().bottom ?? 0,
+        noticeBottom: notice?.getBoundingClientRect().bottom ?? 0,
+        filtersTop: filters?.getBoundingClientRect().top ?? -1,
+        toggleBottom: toggle?.getBoundingClientRect().bottom ?? 0,
+        bottomTop: bottom?.getBoundingClientRect().top ?? 0,
+        scrollY: window.scrollY,
+      };
+    });
+    expect(scrolled.scrollY).toBeGreaterThan(200);
+    expect(scrolled.headerBottom).toBeLessThanOrEqual(0);
+    expect(scrolled.noticeBottom).toBeLessThanOrEqual(0);
+    expect(scrolled.filtersTop).toBeGreaterThanOrEqual(-1);
+    expect(scrolled.filtersTop).toBeLessThanOrEqual(1);
+    expect(scrolled.toggleBottom).toBeLessThanOrEqual(scrolled.bottomTop + 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.locator("[data-site-header]")).toBeVisible();
+    expect(await page.locator("[data-site-header]").evaluate((node) => node.getBoundingClientRect().top)).toBeGreaterThanOrEqual(-1);
+
+    await page.evaluate(() => window.scrollTo(0, 640));
+    const beforeLeave = await page.evaluate(() => window.scrollY);
+    await page.locator("#listing-results a[href^='/listings/']").first().evaluate((node: HTMLAnchorElement) => node.click());
+    await expect(page).toHaveURL(/\/listings\/.+/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("button", { name: /List ·/ })).toBeVisible();
+    await expect(page.locator("#listing-results").getByText(/\d+ sample homes?/)).toBeVisible();
+    await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(beforeLeave - 40);
+    const restored = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(restored - beforeLeave)).toBeLessThan(40);
+
+    await guards.assertClean();
+  });
+
   test("phone header scrolls away and desktop scrolling matches main", async ({ page }) => {
     const guards = attachRuntimeGuards(page);
 
